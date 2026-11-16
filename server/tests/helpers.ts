@@ -53,3 +53,32 @@ export async function createUser(overrides: NewUser = {}) {
     if (res.status !== 201) throw new Error(`Đăng ký thất bại: ${res.status} ${JSON.stringify(res.body)}`);
     return { user, res };
 }
+
+export async function loginCookies(overrides: NewUser = {}): Promise<string> {
+    const { res } = await createUser(overrides);
+    return cookiesFrom(res);
+}
+
+// Đủ các trường bắt buộc của createProduct (products.controller.js).
+export const defaultProduct = {
+    nameProduct: 'Rolex Submariner',
+    modelNumber: 'RS-001',
+    brand: 'Rolex',
+    origin: 'Thuỵ Sĩ',
+    gender: 'Nam',
+    glassMaterial: 'Sapphire',
+    movement: 'Automatic',
+    dialDiameter: 40,
+    strapMaterial: 'Thép',
+    waterResistance: '10 ATM',
+    price: 1000000,
+    description: 'Mô tả',
+    images: 'image.jpg',
+    stock: 10,
+};
+
+export async function createProduct(overrides: Record<string, unknown> = {}) {
+    const res = await api.post('/api/create-product').send({ ...defaultProduct, ...overrides });
+    if (res.status !== 201) throw new Error(`Tạo sản phẩm thất bại: ${res.status} ${JSON.stringify(res.body)}`);
+    return res.body.metadata;
+}
