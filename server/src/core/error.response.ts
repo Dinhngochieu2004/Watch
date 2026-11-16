@@ -1,42 +1,37 @@
-'use stric';
+'use stric'; // TODO(ts): lỗi chính tả có sẵn, không có tác dụng — dọn ở đợt sau migrate
 
-const statusCodes = require('./statusCodes');
-const reasonPhrases = require('./reasonPhrases');
+import * as statusCodes from './statusCodes';
+import * as reasonPhrases from './reasonPhrases';
 
 class ErrorResponse extends Error {
-    constructor(message, statusCode) {
+    declare statusCode: number;
+
+    constructor(message?: string, statusCode?: number) {
         super(message);
         this.statusCode = statusCode;
     }
 }
 
-class ConflictRequestError extends ErrorResponse {
-    constructor(message = reasonPhrases.CONFLICT, statusCode = statusCodes.FORBIDDEN) {
+export class ConflictRequestError extends ErrorResponse {
+    constructor(message: string = reasonPhrases.CONFLICT, statusCode: number = statusCodes.FORBIDDEN) {
         super(message, statusCode);
     }
 }
 
-class BadRequestError extends ErrorResponse {
-    constructor(message = reasonPhrases.CONFLICT, statusCode = statusCodes.FORBIDDEN) {
+export class BadRequestError extends ErrorResponse {
+    constructor(message: string = reasonPhrases.CONFLICT, statusCode: number = statusCodes.FORBIDDEN) {
         super(message, statusCode);
     }
 }
 
-class BadUserRequestError extends ErrorResponse {
-    constructor(message = reasonPhrases.UNAUTHORIZED, statusCode = statusCodes.UNAUTHORIZED) {
+export class BadUserRequestError extends ErrorResponse {
+    constructor(message: string = reasonPhrases.UNAUTHORIZED, statusCode: number = statusCodes.UNAUTHORIZED) {
         super(message, statusCode);
     }
 }
 
-class BadUser2RequestError extends ErrorResponse {
-    constructor(message = reasonPhrases.FORBIDDEN, statusCode = statusCodes.FORBIDDEN) {
+export class BadUser2RequestError extends ErrorResponse {
+    constructor(message: string = reasonPhrases.FORBIDDEN, statusCode: number = statusCodes.FORBIDDEN) {
         super(message, statusCode);
     }
 }
-
-module.exports = {
-    ConflictRequestError,
-    BadRequestError,
-    BadUserRequestError,
-    BadUser2RequestError,
-};
