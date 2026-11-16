@@ -2,14 +2,16 @@ import React, { useState, useRef, useEffect } from 'react';
 import { MessageCircle, X, Send, Bot, User } from 'lucide-react';
 import { requestChatbot } from '../../config/request';
 
+type ChatMessage = { text: string; sender: 'user' | 'bot'; timestamp: Date };
+
 const Chatbot = () => {
     const [isOpen, setIsOpen] = useState(false);
-    const [messages, setMessages] = useState([
+    const [messages, setMessages] = useState<ChatMessage[]>([
         { text: 'Xin chào! Tôi là trợ lý bán hàng. Tôi có thể giúp gì cho bạn?', sender: 'bot', timestamp: new Date() },
     ]);
     const [inputMessage, setInputMessage] = useState('');
     const [isLoading, setIsLoading] = useState(false);
-    const messagesEndRef = useRef(null);
+    const messagesEndRef = useRef<HTMLDivElement>(null);
 
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -19,7 +21,7 @@ const Chatbot = () => {
         scrollToBottom();
     }, [messages]);
 
-    const handleSubmit = async (e) => {
+    const handleSubmit = async (e: React.SyntheticEvent) => {
         e.preventDefault();
         if (inputMessage.trim() && !isLoading) {
             const userMessage = inputMessage.trim();
@@ -27,6 +29,7 @@ const Chatbot = () => {
             setInputMessage('');
             setIsLoading(true);
 
+            // TODO(ts): bug có sẵn — requestChatbot lỗi thì isLoading kẹt true (chưa sửa trong đợt migrate)
             const res = await requestChatbot({ question: userMessage });
             setMessages((prev) => [...prev, { text: res, sender: 'bot', timestamp: new Date() }]);
             setIsLoading(false);
