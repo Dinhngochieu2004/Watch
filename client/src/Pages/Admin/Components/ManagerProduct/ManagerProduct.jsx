@@ -346,7 +346,7 @@ function ManagerProduct() {
 
                     <Form.Item name="description" label="Mô tả" rules={[{ required: true }]}>
                         <Editor
-                            apiKey="n4hxnmi16uwk9dmdgfx6nscsf8oc30528dlcub1mzsk8deqy"
+                            apiKey={import.meta.env.VITE_TINYMCE_API_KEY_PRODUCT}
                             init={{
                                 plugins:
                                     'anchor autolink charmap codesample emoticons image link lists media table visualblocks wordcount',

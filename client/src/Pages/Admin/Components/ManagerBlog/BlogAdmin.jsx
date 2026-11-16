@@ -279,7 +279,7 @@ function BlogAdmin() {
                     <TabPane tab="Nội dung" key="2">
                         <div className="mb-4">
                             <Editor
-                                apiKey="g2qwk2y6zg5bza6a968m294w0md3zbil24ymnczb48mcys7m"
+                                apiKey={import.meta.env.VITE_TINYMCE_API_KEY_BLOG}
                                 onInit={(evt, editor) => (editorRef.current = editor)}
                                 initialValue={editingBlog ? editingBlog.content : ''}
                                 init={{

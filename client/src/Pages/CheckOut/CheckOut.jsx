@@ -60,7 +60,7 @@ function CheckOut() {
             const response = await axios.get('https://rsapi.goong.io/Place/AutoComplete', {
                 params: {
                     input: value,
-                    api_key: 'oAyJuGlP3ylS5UGBA3HgpppFgwaBhPUUrP7Xv5Ak',
+                    api_key: import.meta.env.VITE_GOONG_API_KEY,
                 },
             });
 
