@@ -3,12 +3,13 @@ import { Typography, Button, Card, Skeleton, Badge, Avatar } from 'antd';
 import { ArrowRightOutlined, CalendarOutlined, EyeOutlined, UserOutlined } from '@ant-design/icons';
 import { requestGetAllBlog } from '../../../config/request';
 import { Link } from 'react-router-dom';
+import type { Blog as BlogData } from '../../../types/blog';
 
 const { Title, Paragraph, Text } = Typography;
 const URL_IMAGE = import.meta.env.VITE_URL_IMAGE_API;
 
 const Blog = () => {
-    const [blogs, setBlogs] = useState([]);
+    const [blogs, setBlogs] = useState<BlogData[]>([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -78,7 +79,7 @@ const Blog = () => {
     const featuredBlog = blogs[0];
     const otherBlogs = blogs.slice(1, 3); // Lấy 3 bài thay vì 2
 
-    const formatDate = (dateString) => {
+    const formatDate = (dateString: string | Date) => {
         return new Date(dateString).toLocaleDateString('vi-VN', {
             day: '2-digit',
             month: '2-digit',
@@ -86,7 +87,7 @@ const Blog = () => {
         });
     };
 
-    const FeaturedBlogCard = ({ blog }) => (
+    const FeaturedBlogCard = ({ blog }: { blog: BlogData }) => (
         <Card
             hoverable
             className="group overflow-hidden border-0 shadow-lg hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2"
@@ -124,6 +125,8 @@ const Blog = () => {
                     {blog.title}
                 </Title>
 
+                {/* TODO(ts): BUG-28 bug có sẵn — blog không có trường `description`, nên đoạn tóm tắt luôn lặp lại tiêu đề (chưa sửa trong đợt migrate) */}
+                {/* @ts-expect-error */}
                 <Paragraph className="text-gray-600 mb-6 line-clamp-3">{blog.description || blog.title}</Paragraph>
                 <Link to={`/blogs/${blog._id}`}>
                     <Button
@@ -140,7 +143,7 @@ const Blog = () => {
         </Card>
     );
 
-    const RegularBlogCard = ({ blog }) => (
+    const RegularBlogCard = ({ blog }: { blog: BlogData }) => (
         <Card
             hoverable
             className="group overflow-hidden border-0 shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
@@ -175,6 +178,8 @@ const Blog = () => {
                 </Title>
 
                 <Paragraph className="text-gray-600 text-sm mb-4 line-clamp-2">
+                    {/* TODO(ts): BUG-28 bug có sẵn — blog không có trường `description`, nên đoạn tóm tắt luôn lặp lại tiêu đề (chưa sửa trong đợt migrate) */}
+                    {/* @ts-expect-error */}
                     {blog.description || blog.title}
                 </Paragraph>
 

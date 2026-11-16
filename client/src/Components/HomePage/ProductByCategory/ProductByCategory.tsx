@@ -7,12 +7,14 @@ const { Meta } = Card;
 import { useStore } from '../../../hooks/userStore';
 import useFetch from '../../../hooks/useFetch';
 import CardBody from '../../CardBody/CardBody';
+import type { Product } from '../../../types/product';
 
 function ProductByCategory() {
     const { category } = useStore();
 
-    const [selectedCategory, setSelectedCategory] = useState({});
-    const [filteredProducts, setFilteredProducts] = useState([]);
+    // TODO(ts): BUG-24 bug có sẵn — khởi tạo `{}` nên lần fetch đầu gọi `?category=[object Object]` (chưa sửa trong đợt migrate)
+    const [selectedCategory, setSelectedCategory] = useState<string | object>({});
+    const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
 
     useEffect(() => {
         setSelectedCategory(category[0]?._id);
@@ -21,7 +23,7 @@ function ProductByCategory() {
     console.log(selectedCategory);
 
     const url = `/api/get-product-by-category?category=${selectedCategory}`;
-    const { data } = useFetch(url);
+    const { data } = useFetch<Product[]>(url);
 
     useEffect(() => {
         console.log(data);

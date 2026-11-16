@@ -1,9 +1,9 @@
-import Slider from 'react-slick';
+import Slider, { type Settings } from 'react-slick';
 import classNames from 'classnames/bind';
 import styles from './Slide.module.scss';
 
 const cx = classNames.bind(styles);
-var settings = {
+var settings: Settings = {
     dots: false,
     infinite: true,
     speed: 500,

@@ -16,6 +16,7 @@ import { useStore } from '../../hooks/userStore';
 import { useEffect, useState } from 'react';
 
 import useDebounce from '../../hooks/useDebounce';
+import type { Product } from '../../types/product';
 
 const cx = classNames.bind(styles);
 function Header() {
@@ -25,7 +26,7 @@ function Header() {
     const [nameCategory, setNameCategory] = useState('Tất cả sản phẩm');
 
     const [valueSearch, setValueSearch] = useState('');
-    const [dataSearch, setDataSearch] = useState([]);
+    const [dataSearch, setDataSearch] = useState<Product[]>([]);
 
     const debound = useDebounce(valueSearch, 800);
 
@@ -102,6 +103,8 @@ function Header() {
                             {dataSearch.length > 0 ? (
                                 <div className={cx('search-result')}>
                                     {dataSearch.map((item) => (
+                                        // TODO(ts): BUG-25 bug có sẵn — sản phẩm chỉ có `_id`, không có `id`, nên `key` luôn undefined (React cảnh báo key) (chưa sửa trong đợt migrate)
+                                        // @ts-expect-error
                                         <Link id={cx('search-result-item')} to={`/product/${item._id}`} key={item.id}>
                                             <div className={cx('search-result-item')}>
                                                 <img

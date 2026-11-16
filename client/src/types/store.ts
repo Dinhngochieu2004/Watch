@@ -23,6 +23,7 @@ export interface CartData {
 export interface ChatMessage {
     senderId?: string;
     receiverId?: string;
+    text?: string;
     [key: string]: unknown;
 }
 

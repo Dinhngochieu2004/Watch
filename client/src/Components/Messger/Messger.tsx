@@ -9,18 +9,20 @@ import {
 } from '@ant-design/icons';
 import { requestCreateMessage, requestGetMessageUser } from '../../config/request';
 import { useStore } from '../../hooks/userStore';
+import type { ChatMessage } from '../../types/store';
 
 function Messger() {
-    const [messages, setMessages] = useState([]);
+    const [messages, setMessages] = useState<ChatMessage[]>([]);
 
     const { dataUser, newMessageUser } = useStore();
     const [inputValue, setInputValue] = useState('');
     const [isOpen, setIsOpen] = useState(false);
     const [isTyping, setIsTyping] = useState(false);
-    const [unreadCount, setUnreadCount] = useState('');
-    const messagesEndRef = useRef(null);
+    const [unreadCount, setUnreadCount] = useState<string | number>('');
+    const messagesEndRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
+        // TODO(ts): BUG-26 bug có sẵn — newMessageUser khởi tạo là `{}` (luôn truthy) nên lúc mount thêm một tin rỗng vào danh sách (chưa sửa trong đợt migrate)
         if (newMessageUser) {
             setMessages((prevMessages) => [...prevMessages, newMessageUser]);
         }
@@ -64,7 +66,7 @@ function Messger() {
         }
     };
 
-    const formatMessageText = (text) => {
+    const formatMessageText = (text: string) => {
         if (!text) return '';
         return text.split('\n').map((line, index) => (
             <span key={index}>
@@ -116,6 +118,8 @@ function Messger() {
 
                         {messages.map((msg, index) => (
                             <div
+                                // TODO(ts): BUG-27 bug có sẵn — tin nhắn chỉ có `_id`, không có `id`, nên `key` luôn undefined (chưa sửa trong đợt migrate)
+                                // @ts-expect-error
                                 key={msg.id}
                                 className={`flex items-end gap-3 mb-4 animate-in slide-in-from-bottom-2 ${
                                     msg.senderId === dataUser._id ? 'justify-end' : ''
@@ -137,6 +141,8 @@ function Messger() {
                                             msg.senderId === dataUser._id ? 'text-right' : 'text-left'
                                         }`}
                                     >
+                                        {/* TODO(ts): BUG-27 bug có sẵn — tin nhắn không có trường `time` (chỉ có `createdAt`), nên giờ gửi luôn trống (chưa sửa trong đợt migrate) */}
+                                        {/* @ts-expect-error */}
                                         {msg.time}
                                     </p>
                                 </div>
