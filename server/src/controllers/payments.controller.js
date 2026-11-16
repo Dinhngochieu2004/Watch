@@ -61,8 +61,8 @@ class controllerPayments {
         if (typePayment === 'VNPAY') {
             const vnpay = await new VNPay({
                 // Thông tin cấu hình bắt buộc
-                tmnCode: 'GS1I559X',
-                secureSecret: 'WWS2Y89FTXLSQKVH54CERAMWNAJMNUB5',
+                tmnCode: process.env.VNPAY_TMN_CODE,
+                secureSecret: process.env.VNPAY_SECRET_KEY,
                 vnpayHost: 'https://sandbox.vnpayment.vn/merchantv2',
                 // Cấu hình tùy chọn
                 testMode: true, // Chế độ test
@@ -104,8 +104,8 @@ class controllerPayments {
 
             var partnerCode = 'MOMO';
 
-            var accessKey = 'F8BBA842ECF85';
-            var secretkey = 'K951B6PE1waDMi640xX08PD3vg6EkVlz';
+            var accessKey = process.env.MOMO_ACCESS_KEY;
+            var secretkey = process.env.MOMO_SECRET_KEY;
             var requestId = partnerCode + new Date().getTime();
             var orderId = requestId;
             var orderInfo = `thanh toan ${findCart._id}`; // nội dung giao dịch thanh toán

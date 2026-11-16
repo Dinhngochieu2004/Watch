@@ -1,7 +1,7 @@
 const modelProduct = require('../models/products.model');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 
-const genAI = new GoogleGenerativeAI('AIzaSyChaT4xn-_8XwXlpQ1flnP9q0LweFQd8FQ');
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
 async function askQuestion(question) {
     try {
