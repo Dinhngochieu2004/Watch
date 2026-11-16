@@ -5,13 +5,14 @@ import { requestAuth, requestGetAllCategory, requestGetCart } from '../config/re
 
 import { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
+import type { AuthUser, CartData, Category, ChatMessage } from '../types/store';
 
-export function Provider({ children }) {
-    const [dataUser, setDataUser] = useState({});
-    const [dataCart, setDataCart] = useState({});
-    const [newMessageAdmin, setNewMessageAdmin] = useState({});
-    const [newMessageUser, setNewMessageUser] = useState({});
-    const [category, setCategory] = useState([]);
+export function Provider({ children }: { children: React.ReactNode }) {
+    const [dataUser, setDataUser] = useState<AuthUser>({});
+    const [dataCart, setDataCart] = useState<CartData>({});
+    const [newMessageAdmin, setNewMessageAdmin] = useState<ChatMessage>({});
+    const [newMessageUser, setNewMessageUser] = useState<ChatMessage>({});
+    const [category, setCategory] = useState<Category[]>([]);
 
     const token = cookies.get('logged');
 
