@@ -12,6 +12,7 @@ import Footer from '../../Components/Footer/Footer';
 import Header from '../../Components/Header/Header';
 import { requestGetAllBlog } from '../../config/request';
 import { Link } from 'react-router-dom';
+import type { Blog } from '../../types/blog';
 
 const { Title, Paragraph, Text } = Typography;
 const { Search } = Input;
@@ -19,12 +20,12 @@ const { Option } = Select;
 const URL_IMAGE = import.meta.env.VITE_URL_IMAGE_API;
 
 function Blogs() {
-    const [blogs, setBlogs] = useState([]);
+    const [blogs, setBlogs] = useState<Blog[]>([]);
     const [loading, setLoading] = useState(true);
     const [currentPage, setCCurrentPage] = useState(1);
     const [searchTerm, setSearchTerm] = useState('');
     const [sortBy, setSortBy] = useState('newest');
-    const [filteredBlogs, setFilteredBlogs] = useState([]);
+    const [filteredBlogs, setFilteredBlogs] = useState<Blog[]>([]);
     const blogsPerPage = 9;
 
     useEffect(() => {
@@ -48,15 +49,21 @@ function Blogs() {
         let filtered = blogs.filter(
             (blog) =>
                 blog.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                // TODO(ts): BUG-28 bug có sẵn — blog không có trường `description`, nên tìm kiếm chỉ khớp theo tiêu đề (chưa sửa trong đợt migrate)
+                // @ts-expect-error
                 (blog.description && blog.description.toLowerCase().includes(searchTerm.toLowerCase())),
         );
 
         // Sort blogs
         switch (sortBy) {
             case 'newest':
+                // TODO(ts): JS tự chuyển Date sang số khi trừ; type TS không cho phép phép trừ giữa hai Date
+                // @ts-expect-error
                 filtered.sort((a, b) => new Date(b.createdAt || new Date()) - new Date(a.createdAt || new Date()));
                 break;
             case 'oldest':
+                // TODO(ts): JS tự chuyển Date sang số khi trừ; type TS không cho phép phép trừ giữa hai Date
+                // @ts-expect-error
                 filtered.sort((a, b) => new Date(a.createdAt || new Date()) - new Date(b.createdAt || new Date()));
                 break;
             case 'title':
@@ -70,7 +77,7 @@ function Blogs() {
         setCCurrentPage(1);
     }, [searchTerm, sortBy, blogs]);
 
-    const formatDate = (dateString) => {
+    const formatDate = (dateString: string | Date) => {
         return new Date(dateString).toLocaleDateString('vi-VN', {
             day: '2-digit',
             month: '2-digit',
@@ -78,7 +85,7 @@ function Blogs() {
         });
     };
 
-    const BlogCard = ({ blog }) => (
+    const BlogCard = ({ blog }: { blog: Blog }) => (
         <Card
             hoverable
             className="group overflow-hidden border-0 shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 h-full"
@@ -122,6 +129,8 @@ function Blogs() {
                 </Title>
 
                 <Paragraph className="text-gray-600 text-sm mb-4 line-clamp-3 flex-grow">
+                    {/* TODO(ts): BUG-28 bug có sẵn — blog không có trường `description`, nên đoạn tóm tắt luôn lặp lại tiêu đề (chưa sửa trong đợt migrate) */}
+                    {/* @ts-expect-error */}
                     {blog.description || blog.title}
                 </Paragraph>
                 <Link to={`/blogs/${blog._id}`}>
@@ -141,7 +150,7 @@ function Blogs() {
     const indexOfFirstBlog = indexOfLastBlog - blogsPerPage;
     const currentBlogs = filteredBlogs.slice(indexOfFirstBlog, indexOfLastBlog);
 
-    const handlePageChange = (page) => {
+    const handlePageChange = (page: number) => {
         setCCurrentPage(page);
         window.scrollTo({ top: 400, behavior: 'smooth' });
     };
@@ -277,6 +286,8 @@ function Blogs() {
                 <Footer />
             </footer>
 
+            {/* TODO(ts): BUG-34 bug có sẵn — `jsx` là cú pháp styled-jsx nhưng dự án không dùng styled-jsx; React bỏ qua và cảnh báo thuộc tính boolean `jsx` (chưa sửa trong đợt migrate) */}
+            {/* @ts-expect-error */}
             <style jsx>{`
                 .custom-pagination .ant-pagination-item-active {
                     background: linear-gradient(135deg, #f97316, #dc2626);

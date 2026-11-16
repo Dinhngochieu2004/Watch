@@ -12,14 +12,16 @@ import Loading from '../../Components/Loading/Loading';
 import CardBody from '../../Components/CardBody/CardBody';
 import { requestCreateCart } from '../../config/request';
 import { useStore } from '../../hooks/userStore';
+import type { PreviewProduct, ProductDetail } from '../../types/product';
 const cx = classNames.bind(styles);
 
 function DetailProduct() {
     const { id } = useParams();
     const [quantity, setQuantity] = useState(1);
-    const { data, loading, error } = useFetch(`/api/get-product-by-id?id=${id}`);
-    const { data: reviewsData, loading: reviewsLoading } = useFetch('/api/get-preview-product-home');
-    const [selectedImage, setSelectedImage] = useState(null);
+    const { data, loading, error } = useFetch<ProductDetail>(`/api/get-product-by-id?id=${id}`);
+    // TODO(ts): BUG-33 bug có sẵn — đánh giá lấy từ `get-preview-product-home` (chỉ 10 đánh giá đầu) thay vì `previewProduct` của chi tiết sản phẩm, nên đa số sản phẩm hiện "Chưa có đánh giá" (chưa sửa trong đợt migrate)
+    const { data: reviewsData, loading: reviewsLoading } = useFetch<PreviewProduct[]>('/api/get-preview-product-home');
+    const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
     const navigate = useNavigate();
 
@@ -29,7 +31,7 @@ function DetailProduct() {
     const relatedProducts = data?.relatedProducts;
     const reviews = reviewsData?.filter((review) => review.productId === id) || [];
 
-    const productRef = useRef(null);
+    const productRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         if (product) {
@@ -39,7 +41,7 @@ function DetailProduct() {
         }
     }, [product]);
 
-    const handleQuantityChange = (value) => {
+    const handleQuantityChange = (value: number) => {
         if (value > product?.stock) {
             message.error('Số lượng sản phẩm không đủ');
             return;
@@ -67,12 +69,12 @@ function DetailProduct() {
         message.success('Đang chuyển đến trang thanh toán');
     };
 
-    const calculateDiscountedPrice = (price, discount) => {
+    const calculateDiscountedPrice = (price: number, discount: number) => {
         if (!price || !discount) return price;
         return price - (price * discount) / 100;
     };
 
-    const formatPrice = (price) => {
+    const formatPrice = (price: number) => {
         return price ? new Intl.NumberFormat('vi-VN').format(price) + 'đ' : '';
     };
 
@@ -113,6 +115,8 @@ function DetailProduct() {
                                     {selectedImage && (
                                         <img
                                             src={`${import.meta.env.VITE_URL_IMAGE_API}/${selectedImage}`}
+                                            // TODO(ts): BUG-31 bug có sẵn — sản phẩm không có trường `name` (chỉ có `nameProduct`), nên `alt` của ảnh chính luôn undefined (chưa sửa trong đợt migrate)
+                                            // @ts-expect-error
                                             alt={product?.name}
                                         />
                                     )}
@@ -216,6 +220,7 @@ function DetailProduct() {
                         <div className={cx('product-specs-layout')}>
                             <div className={cx('product-description')}>
                                 <h2>Mô tả sản phẩm</h2>
+                                {/* TODO(ts): BUG-19 bug có sẵn — render HTML mô tả sản phẩm không qua sanitize (chưa sửa trong đợt migrate) */}
                                 <div dangerouslySetInnerHTML={{ __html: product?.description }} />
                             </div>
                             <div className={cx('product-specs')}>
@@ -281,8 +286,12 @@ function DetailProduct() {
                                                     <div>
                                                         <Rate disabled value={review.rating || 5} />
                                                         <p>{review.content}</p>
+                                                        {/* TODO(ts): BUG-32 bug có sẵn — đánh giá không có trường `image` (model và API đều không có), nên khối ảnh đánh giá không bao giờ hiện (chưa sửa trong đợt migrate) */}
+                                                        {/* @ts-expect-error */}
                                                         {review.image && (
                                                             <div className={cx('review-image')}>
+                                                                {/* TODO(ts): BUG-32 bug có sẵn — đánh giá không có trường `image` (chưa sửa trong đợt migrate) */}
+                                                                {/* @ts-expect-error */}
                                                                 <img src={review.image} alt="Review" />
                                                             </div>
                                                         )}

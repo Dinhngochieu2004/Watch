@@ -7,14 +7,22 @@ import Footer from '../../Components/Footer/Footer';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { requestGetPaymentSuccess } from '../../config/request';
+import type { ColumnsType } from 'antd/es/table';
+import type { PaymentSuccessData, PaymentSuccessProduct } from '../../types/order';
 
 const { Title, Text } = Typography;
 const cx = classNames.bind(styles);
 
+// State khởi tạo `status`/`paymentMethod` là '' trước khi gọi API, nên nới hai trường này thành string.
+type PaymentInfoState = Omit<PaymentSuccessData, 'status' | 'paymentMethod'> & {
+    status: string;
+    paymentMethod: string;
+};
+
 function PaymentSuccess() {
     const navigate = useNavigate();
 
-    const [paymentInfo, setPaymentInfo] = useState({
+    const [paymentInfo, setPaymentInfo] = useState<PaymentInfoState>({
         orderId: '',
         fullName: '',
         phone: '',
@@ -44,7 +52,7 @@ function PaymentSuccess() {
         fetchData();
     }, [id]);
 
-    const getStatusColor = (status) => {
+    const getStatusColor = (status: string) => {
         switch (status) {
             case 'pending':
                 return 'orange';
@@ -61,7 +69,7 @@ function PaymentSuccess() {
         }
     };
 
-    const getStatusText = (status) => {
+    const getStatusText = (status: string) => {
         switch (status) {
             case 'pending':
                 return 'Chờ xác nhận';
@@ -78,7 +86,7 @@ function PaymentSuccess() {
         }
     };
 
-    const getPaymentMethodText = (method) => {
+    const getPaymentMethodText = (method: string) => {
         switch (method) {
             case 'COD':
                 return 'Thanh toán khi nhận hàng';
@@ -91,16 +99,16 @@ function PaymentSuccess() {
         }
     };
 
-    const formatCurrency = (amount) => {
+    const formatCurrency = (amount: number) => {
         return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
     };
 
-    const productColumns = [
+    const productColumns: ColumnsType<PaymentSuccessProduct> = [
         {
             title: 'Sản phẩm',
             dataIndex: 'nameProduct',
             key: 'nameProduct',
-            render: (text, record) => (
+            render: (text: string, record) => (
                 <div className={cx('product-info')}>
                     <img
                         src={`${import.meta.env.VITE_URL_IMAGE_API}/${record.image}`}
@@ -117,7 +125,7 @@ function PaymentSuccess() {
             dataIndex: 'price',
             key: 'price',
             align: 'right',
-            render: (price) => formatCurrency(price),
+            render: (price: number) => formatCurrency(price),
         },
         {
             title: 'Số lượng',
@@ -129,7 +137,8 @@ function PaymentSuccess() {
             title: 'Thành tiền',
             key: 'total',
             align: 'right',
-            render: (record) => formatCurrency(record.price * record.quantity),
+            // Cột không có `dataIndex` nên tham số đầu là cả bản ghi.
+            render: (record: PaymentSuccessProduct) => formatCurrency(record.price * record.quantity),
         },
     ];
 

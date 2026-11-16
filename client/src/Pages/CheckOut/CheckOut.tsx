@@ -11,18 +11,34 @@ import axios from 'axios';
 import useDebounce from '../../hooks/useDebounce';
 import { requestCreatePayment, requestUpdateInfoCart } from '../../config/request';
 import { useNavigate } from 'react-router-dom';
+import type { Coupon } from '../../types/store';
 
 const { Title, Text } = Typography;
 
 const cx = classNames.bind(styles);
 
+// Giá trị form thanh toán (theo `name` của các Form.Item).
+interface CheckOutValues {
+    fullName: string;
+    phone: string;
+    address: string;
+    notes?: string;
+    nameCoupon?: string;
+    payment_method: string;
+}
+
+// Một gợi ý trong `predictions` của Goong Place AutoComplete; chỉ khai báo trường trang dùng.
+interface GoongPrediction {
+    description: string;
+}
+
 function CheckOut() {
-    const [form] = Form.useForm();
-    const [addressOptions, setAddressOptions] = useState([]);
+    const [form] = Form.useForm<CheckOutValues>();
+    const [addressOptions, setAddressOptions] = useState<GoongPrediction[]>([]);
     const [paymentMethod, setPaymentMethod] = useState('COD');
     const [loading, setLoading] = useState(false);
     const [address, setAddress] = useState('');
-    const [coupon, setCoupon] = useState({});
+    const [coupon, setCoupon] = useState<Partial<Coupon>>({});
 
     const debounce = useDebounce(address, 500);
 
@@ -49,7 +65,7 @@ function CheckOut() {
         image: item?.product.images.split(',')[0],
     }));
 
-    const onAddressSearch = (value) => {
+    const onAddressSearch = (value: string) => {
         if (!value || value.length < 3) {
             setAddressOptions([]);
             return;
@@ -72,7 +88,7 @@ function CheckOut() {
 
     const navigate = useNavigate();
 
-    const onFinish = async (values) => {
+    const onFinish = async (values: CheckOutValues) => {
         const data = {
             fullName: values.fullName,
             phone: values.phone,

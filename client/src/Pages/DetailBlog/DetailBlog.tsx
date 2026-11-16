@@ -17,6 +17,7 @@ import Footer from '../../Components/Footer/Footer';
 import Header from '../../Components/Header/Header';
 import { requestGetBlogById, requestGetAllBlog } from '../../config/request';
 import { useParams, useNavigate } from 'react-router-dom';
+import type { Blog } from '../../types/blog';
 
 const { Title, Paragraph, Text } = Typography;
 const URL_IMAGE = import.meta.env.VITE_URL_IMAGE_API;
@@ -24,10 +25,10 @@ const URL_IMAGE = import.meta.env.VITE_URL_IMAGE_API;
 function DetailBlog() {
     const { id } = useParams();
     const navigate = useNavigate();
-    const [blog, setBlog] = useState(null);
-    const [relatedBlogs, setRelatedBlogs] = useState([]);
+    const [blog, setBlog] = useState<Blog | null>(null);
+    const [relatedBlogs, setRelatedBlogs] = useState<Blog[]>([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+    const [error, setError] = useState<string | null>(null);
     const [liked, setLiked] = useState(false);
 
     useEffect(() => {
@@ -42,7 +43,7 @@ function DetailBlog() {
 
                 // Fetch related blogs
                 const allBlogsRes = await requestGetAllBlog();
-                const related = allBlogsRes.metadata.filter((item) => item._id !== id).slice(0, 3);
+                const related = allBlogsRes.metadata.filter((item: Blog) => item._id !== id).slice(0, 3);
                 setRelatedBlogs(related);
             } catch (error) {
                 console.error('Failed to fetch blog:', error);
@@ -57,7 +58,7 @@ function DetailBlog() {
         }
     }, [id]);
 
-    const formatDate = (dateString) => {
+    const formatDate = (dateString: string | Date) => {
         return new Date(dateString).toLocaleDateString('vi-VN', {
             weekday: 'long',
             year: 'numeric',
@@ -66,7 +67,7 @@ function DetailBlog() {
         });
     };
 
-    const handleShare = (platform) => {
+    const handleShare = (platform: 'facebook' | 'twitter' | 'linkedin') => {
         const url = window.location.href;
         const title = blog?.title || 'Bài viết hay';
 
@@ -79,7 +80,7 @@ function DetailBlog() {
         window.open(shareUrls[platform], '_blank', 'width=600,height=400');
     };
 
-    const RelatedBlogCard = ({ blog }) => (
+    const RelatedBlogCard = ({ blog }: { blog: Blog }) => (
         <Card
             hoverable
             className="group border-0 shadow-md hover:shadow-lg transition-all duration-300"
@@ -244,10 +245,13 @@ function DetailBlog() {
                                 <div className="px-8 pb-8">
                                     <div className="prose prose-lg max-w-none">
                                         <Paragraph className="text-gray-700 leading-relaxed text-base mb-6">
+                                            {/* TODO(ts): BUG-28 bug có sẵn — blog không có trường `description`, nên đoạn mở đầu luôn lặp lại tiêu đề (chưa sửa trong đợt migrate) */}
+                                            {/* @ts-expect-error */}
                                             {blog.description || blog.title}
                                         </Paragraph>
 
                                         {/* Mock content - replace with actual blog content */}
+                                        {/* TODO(ts): BUG-19 bug có sẵn — render HTML nội dung blog không qua sanitize (chưa sửa trong đợt migrate) */}
                                         <p
                                             className="text-gray-700 leading-relaxed text-base mb-6"
                                             dangerouslySetInnerHTML={{ __html: blog.content }}
@@ -286,6 +290,8 @@ function DetailBlog() {
 
             <BackTop />
 
+            {/* TODO(ts): BUG-34 bug có sẵn — `jsx` là cú pháp styled-jsx nhưng dự án không dùng styled-jsx; React bỏ qua và cảnh báo thuộc tính boolean `jsx` (chưa sửa trong đợt migrate) */}
+            {/* @ts-expect-error */}
             <style jsx>{`
                 .line-clamp-1 {
                     display: -webkit-box;

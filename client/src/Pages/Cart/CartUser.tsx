@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { useStore } from '../../hooks/userStore';
 import { requestDeleteProductCart, requestUpdateProductCart } from '../../config/request';
 import { useEffect } from 'react';
+import type { CartItem } from '../../types/store';
 
 const cx = classNames.bind(styles);
 
@@ -17,7 +18,7 @@ function CartUser() {
         document.title = 'Giỏ hàng';
     }, []);
 
-    const handleDeleteProductCart = async (productId) => {
+    const handleDeleteProductCart = async (productId: string) => {
         const data = {
             productId,
         };
@@ -25,7 +26,7 @@ function CartUser() {
         await getCart();
     };
 
-    const onIncreaseQuantity = async (product, productId) => {
+    const onIncreaseQuantity = async (product: CartItem['item'], productId: string) => {
         const data = {
             productId,
             quantity: product.quantity + 1,
@@ -34,7 +35,7 @@ function CartUser() {
         await getCart();
     };
 
-    const onDecreaseQuantity = async (product, productId) => {
+    const onDecreaseQuantity = async (product: CartItem['item'], productId: string) => {
         if (product.quantity === 1) return;
         const data = {
             productId,
@@ -181,7 +182,8 @@ function CartUser() {
                                     <span className={cx('check-icon')}>✓</span>
                                     <div>
                                         <span>
-                                            Tất cả sản phẩm được thiết kế bởi các chuyên gia thiết kế đồng hồ đến từ{' '}
+                                            Tất cả sản phẩm được thiết kế bởi các chuyên gia thiết kế đồng hồ đến
+                                            từ{' '}
                                         </span>
                                         <strong>Đan Mạch và Hàn Quốc</strong>
                                     </div>

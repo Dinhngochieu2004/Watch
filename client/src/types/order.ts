@@ -21,3 +21,18 @@ export interface UserOrder {
     totalPrice?: number;
     products: UserOrderProduct[];
 }
+
+// Dữ liệu JSON của `GET /api/get-payment-success` (payments.controller.js `getPaymentSuccess`).
+export interface PaymentSuccessProduct {
+    id: string;
+    nameProduct: string;
+    // Giá sau giảm.
+    price: number;
+    quantity?: number;
+    // Ảnh đầu tiên của sản phẩm.
+    image: string;
+}
+
+export interface PaymentSuccessData extends Omit<UserOrder, 'createdAt' | 'products'> {
+    products: PaymentSuccessProduct[];
+}

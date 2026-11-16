@@ -11,6 +11,7 @@ import { FilterOutlined } from '@ant-design/icons';
 import useFetch from '../../hooks/useFetch';
 import CardBody from '../../Components/CardBody/CardBody';
 import Loading from '../../Components/Loading/Loading';
+import type { Product } from '../../types/product';
 
 const cx = classNames.bind(styles);
 
@@ -23,7 +24,7 @@ function Category() {
     const url = `/api/get-product-by-category?category=${id}${priceFilter !== '0' ? `&price=${priceFilter}` : ''}${
         discountFilter !== '0' ? `&discount=${discountFilter}` : ''
     }`;
-    const { data, error, loading, reFetch } = useFetch(url);
+    const { data, error, loading, reFetch } = useFetch<Product[]>(url);
 
     useEffect(() => {
         const nameCategory = localStorage.getItem('nameCategory');
@@ -31,11 +32,11 @@ function Category() {
         document.title = `${nameCategory} - Đẹp nhất 2025 `;
     }, [id]);
 
-    const handlePriceChange = (value) => {
+    const handlePriceChange = (value: string) => {
         setPriceFilter(value);
     };
 
-    const handleDiscountChange = (value) => {
+    const handleDiscountChange = (value: string) => {
         setDiscountFilter(value);
     };
 

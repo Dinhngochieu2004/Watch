@@ -1,3 +1,5 @@
+import type { Product } from './product';
+
 // Mọi trường tuỳ chọn: state khởi tạo là `{}` trước khi gọi API.
 export interface AuthUser {
     _id?: string;
@@ -14,10 +16,30 @@ export interface AuthUser {
     isOnline?: boolean;
 }
 
+// Dữ liệu JSON của `GET /api/get-cart` (cartUser.controller.js `getCart`): id và ngày tháng là string.
+// cartUser.model.js ghi `require: true` (sai chính tả) nên `quantity` để tuỳ chọn.
+export interface CartItem {
+    item: { _id: string; productId: string; quantity?: number };
+    product: Product;
+}
+
+// Theo server/src/models/coupon.model.js.
+export interface Coupon {
+    _id: string;
+    nameCoupon: string;
+    discount: number;
+    quantity: number;
+    startDate: string;
+    endDate: string;
+    minPrice: number;
+    createdAt?: string;
+    updatedAt?: string;
+}
+
 export interface CartData {
-    cartItems?: Record<string, unknown>[];
+    cartItems?: CartItem[];
     totalPrice?: number;
-    dataCoupon?: Record<string, unknown>[];
+    dataCoupon?: Coupon[];
 }
 
 export interface ChatMessage {
