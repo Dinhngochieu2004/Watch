@@ -13,5 +13,8 @@ export const sendMail = vi.fn(async (options) => {
     return { messageId: `test-${sentMails.length}` };
 });
 
-vi.spyOn(nodemailer, 'createTransport').mockImplementation(() => ({ sendMail }));
-vi.spyOn(google.auth.OAuth2.prototype, 'getAccessToken').mockResolvedValue({ token: 'test-access-token' });
+// Gán thẳng, không dùng vi.spyOn: vitest gọi vi.restoreAllMocks() sau mỗi file test, còn module này chỉ nạp
+// một lần (isolate: false), nên spy sẽ mất từ file thứ hai và test OTP gọi Google thật.
+// sendMail (vi.fn có implementation) vẫn chạy implementation gốc sau khi bị restore.
+nodemailer.createTransport = () => ({ sendMail });
+google.auth.OAuth2.prototype.getAccessToken = async () => ({ token: 'test-access-token' });

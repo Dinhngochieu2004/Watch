@@ -82,3 +82,42 @@ export async function createProduct(overrides: Record<string, unknown> = {}) {
     if (res.status !== 201) throw new Error(`Tạo sản phẩm thất bại: ${res.status} ${JSON.stringify(res.body)}`);
     return res.body.metadata;
 }
+
+// authAdmin đọc isAdmin từ DB mỗi request, nên cookie đăng ký vẫn dùng được sau khi bật cờ.
+export async function adminCookies(overrides: NewUser = {}): Promise<string> {
+    const user = { email: 'admin@example.com', ...overrides };
+    const cookie = await loginCookies(user);
+    await mongoose.model('user').updateOne({ email: user.email }, { isAdmin: true });
+    return cookie;
+}
+
+export const shippingInfo = {
+    fullName: 'Nguyen Van A',
+    phone: '0911111111',
+    address: '2 Street',
+    note: 'Giao giờ hành chính',
+};
+
+// Sản phẩm → giỏ (quantity chiếc) → update-info-cart; trả về sản phẩm và id giỏ.
+export async function cartReadyForPayment(
+    cookie: string,
+    { product: productOverrides = {}, quantity = 2, nameCoupon }: CartOptions = {},
+) {
+    const product = await createProduct(productOverrides);
+    const add = await api.post('/api/create-cart').set('Cookie', cookie).send({ productId: product._id, quantity });
+    if (add.status !== 201) throw new Error(`Thêm giỏ thất bại: ${add.status} ${JSON.stringify(add.body)}`);
+    const info = await api
+        .post('/api/update-info-cart')
+        .set('Cookie', cookie)
+        .send({ ...shippingInfo, nameCoupon });
+    if (info.status !== 200) throw new Error(`Cập nhật giỏ thất bại: ${info.status} ${JSON.stringify(info.body)}`);
+    return { product, cartId: add.body.metadata._id as string, totalPrice: add.body.metadata.totalPrice as number };
+}
+
+type CartOptions = { product?: Record<string, unknown>; quantity?: number; nameCoupon?: string };
+
+// PNG 1×1 hợp lệ, dùng làm file upload (không cần fixture nhị phân trên đĩa).
+export const samplePng = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+    'base64',
+);
