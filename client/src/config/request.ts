@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios, { AxiosError } from 'axios';
 import cookies from 'js-cookie';
 
 import { apiClient } from './axiosClient';
@@ -18,12 +18,12 @@ export const requestChatbot = async (data) => {
     return res.data;
 };
 
-export const requestSearch = async (valueSearch) => {
+export const requestSearch = async (valueSearch: string) => {
     const res = await request.get('/api/search', { params: { valueSearch } });
     return res.data;
 };
 
-export const requestUploadImage = async (formData) => {
+export const requestUploadImage = async (formData: FormData) => {
     const res = await request.post('/api/upload-image', formData);
     return res.data;
 };
@@ -45,7 +45,7 @@ export const requestUpdateCategory = async (data) => {
     return res.data;
 };
 
-export const requestDeleteCategory = async (id) => {
+export const requestDeleteCategory = async (id: string) => {
     const res = await request.delete('/api/delete-category', { params: { id } });
     return res.data;
 };
@@ -65,7 +65,7 @@ export const requestRegister = async (data) => {
     return res.data;
 };
 
-export const requestLoginGoogle = async (credential) => {
+export const requestLoginGoogle = async (credential: string) => {
     const res = await request.post('/api/login-google', { credential });
     return res.data;
 };
@@ -130,7 +130,7 @@ export const requestUpdateInfoCart = async (data) => {
     return res.data;
 };
 
-export const requestGetPaymentSuccess = async (id) => {
+export const requestGetPaymentSuccess = async (id: string) => {
     const res = await apiClient.get('/api/get-payment-success', {
         params: { idPayment: id },
     });
@@ -152,7 +152,7 @@ export const requestCancelOrder = async (data) => {
     return res.data;
 };
 
-export const requestCreateProduct = async (formData) => {
+export const requestCreateProduct = async (formData: FormData) => {
     const res = await apiClient.post('/api/create-product', formData);
     return res.data;
 };
@@ -162,7 +162,7 @@ export const requestUpdateProduct = async (data) => {
     return res.data;
 };
 
-export const requestDeleteProduct = async (id) => {
+export const requestDeleteProduct = async (id: string) => {
     const res = await apiClient.delete('/api/delete-product', { params: { id } });
     return res.data;
 };
@@ -218,7 +218,7 @@ export const requestUpdateCoupon = async (data) => {
     return res.data;
 };
 
-export const requestDeleteCoupon = async (id) => {
+export const requestDeleteCoupon = async (id: string) => {
     const res = await apiClient.delete('/api/delete-coupon', {
         params: {
             id,
@@ -244,7 +244,7 @@ export const requestGetAllMessage = async () => {
     return res.data;
 };
 
-export const requestGetMessage = async (data) => {
+export const requestGetMessage = async (data: { receiverId?: string; senderId?: string }) => {
     const res = await apiClient.get(`${apiMessage}/get-message`, {
         params: {
             receiverId: data.receiverId,
@@ -254,7 +254,7 @@ export const requestGetMessage = async (data) => {
     return res.data;
 };
 
-export const requestGetMessageUser = async (data) => {
+export const requestGetMessageUser = async (data: { receiverId?: string; senderId?: string }) => {
     const res = await apiClient.get(`${apiMessage}/get-message-user`, {
         params: {
             senderId: data.senderId,
@@ -263,7 +263,7 @@ export const requestGetMessageUser = async (data) => {
     return res?.data;
 };
 
-export const requestReadMessage = async (data) => {
+export const requestReadMessage = async (data: { receiverId?: string; senderId?: string }) => {
     const res = await apiClient.get(`${apiMessage}/read-message`, {
         params: {
             receiverId: data.receiverId,
@@ -300,7 +300,7 @@ export const requestDeleteBlog = async (data) => {
     return res.data;
 };
 
-export const requestGetBlogById = async (id) => {
+export const requestGetBlogById = async (id: string) => {
     const res = await request.get(`${apiBlog}/get-by-id`, {
         params: {
             id,
@@ -310,11 +310,11 @@ export const requestGetBlogById = async (id) => {
 };
 
 let isRefreshing = false;
-let failedRequestsQueue = [];
+let failedRequestsQueue: { resolve: () => void; reject: (err: unknown) => void }[] = [];
 
 request.interceptors.response.use(
     (response) => response, // Trả về nếu không có lỗi
-    async (error) => {
+    async (error: AxiosError) => {
         const originalRequest = error.config;
 
         // Nếu lỗi 401 (Unauthorized) và request chưa từng thử refresh
@@ -328,6 +328,7 @@ request.interceptors.response.use(
                     // Gửi yêu cầu refresh token
                     const token = cookies.get('logged');
                     if (!token) {
+                        // TODO(ts): BUG-17 nhánh chưa đăng nhập trả `undefined` thay vì reject lỗi 401; giữ nguyên, không sửa trong đợt migrate
                         return;
                     }
                     await requestRefreshToken();
@@ -348,6 +349,7 @@ request.interceptors.response.use(
 
             // Trả về một Promise để retry request sau khi token mới được cập nhật
             return new Promise((resolve, reject) => {
+                // TODO(ts): BUG-17 request 401 đầu tiên được push SAU khi hàng đợi đã xả nên promise không bao giờ resolve; giữ nguyên, không sửa trong đợt migrate
                 failedRequestsQueue.push({
                     resolve: () => {
                         resolve(request(originalRequest));

@@ -1,9 +1,14 @@
-import axios from 'axios';
+import axios, { AxiosError, AxiosInstance, AxiosRequestConfig } from 'axios';
 import Cookies from 'js-cookie';
 import { requestRefreshToken } from './request';
 
 export class ApiClient {
-    constructor(baseURL) {
+    baseURL: string;
+    axiosInstance: AxiosInstance;
+    isRefreshing: boolean;
+    failedQueue: { resolve: (value?: unknown) => void; reject: (reason?: unknown) => void }[];
+
+    constructor(baseURL?: string) {
         this.baseURL = baseURL || import.meta.env.VITE_URL_API || '';
         this.axiosInstance = axios.create({
             baseURL: this.baseURL,
@@ -27,7 +32,7 @@ export class ApiClient {
         // Response interceptor
         this.axiosInstance.interceptors.response.use(
             (response) => response,
-            async (error) => {
+            async (error: AxiosError) => {
                 const originalRequest = error.config;
                 if (error.response?.status === 401 && !originalRequest._retry) {
                     if (!this.isLoggedIn()) {
@@ -98,6 +103,7 @@ export class ApiClient {
 
     async logout() {
         try {
+            // TODO(ts): BUG-16 gọi '/api/users/logout' nhưng route server là '/api/logout' (404); giữ nguyên, không sửa trong đợt migrate
             await this.axiosInstance.get('/api/users/logout');
         } catch (error) {
             console.error('Logout error:', error);
@@ -108,23 +114,23 @@ export class ApiClient {
         return this.isLoggedIn();
     }
 
-    get(url, config) {
+    get(url: string, config?: AxiosRequestConfig) {
         return this.axiosInstance.get(url, config);
     }
 
-    post(url, data, config) {
+    post(url: string, data?: unknown, config?: AxiosRequestConfig) {
         return this.axiosInstance.post(url, data, config);
     }
 
-    put(url, data, config) {
+    put(url: string, data?: unknown, config?: AxiosRequestConfig) {
         return this.axiosInstance.put(url, data, config);
     }
 
-    delete(url, config) {
+    delete(url: string, config?: AxiosRequestConfig) {
         return this.axiosInstance.delete(url, config);
     }
 
-    patch(url, data, config) {
+    patch(url: string, data?: unknown, config?: AxiosRequestConfig) {
         return this.axiosInstance.patch(url, data, config);
     }
 }
