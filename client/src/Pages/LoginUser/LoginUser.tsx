@@ -4,7 +4,7 @@ import styles from './LoginUser.module.scss';
 import Header from '../../Components/Header/Header';
 import Footer from '../../Components/Footer/Footer';
 
-import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
+import { GoogleOAuthProvider, GoogleLogin, type CredentialResponse } from '@react-oauth/google';
 
 import { UserOutlined, LockOutlined } from '@ant-design/icons';
 import { Link, useNavigate } from 'react-router-dom';
@@ -16,6 +16,11 @@ import { requestLogin, requestLoginGoogle } from '../../config/request';
 
 const cx = classNames.bind(styles);
 
+interface LoginValues {
+    email: string;
+    password: string;
+}
+
 function LoginUser() {
     useEffect(() => {
         document.title = 'Đăng nhập tài khoản';
@@ -23,7 +28,7 @@ function LoginUser() {
 
     const navigate = useNavigate();
 
-    const onFinish = async (values) => {
+    const onFinish = async (values: LoginValues) => {
         try {
             await requestLogin(values);
             message.success('Đăng nhập thành công!');
@@ -36,7 +41,7 @@ function LoginUser() {
         }
     };
 
-    const handleSuccess = async (response) => {
+    const handleSuccess = async (response: CredentialResponse) => {
         const { credential } = response; // Nhận ID Token từ Google
         try {
             const res = await requestLoginGoogle(credential);

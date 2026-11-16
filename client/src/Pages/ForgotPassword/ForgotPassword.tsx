@@ -10,7 +10,18 @@ import { useNavigate } from 'react-router-dom';
 const cx = classNames.bind(styles);
 const { Title, Text } = Typography;
 
+interface ForgotPasswordValues {
+    email: string;
+}
+
+interface ResetPasswordValues {
+    otp: string;
+    password: string;
+    confirmPassword: string;
+}
+
 function ForgotPassword() {
+    // Không truyền generic: một form instance dùng cho cả hai bước, mỗi bước có giá trị form khác nhau.
     const [form] = Form.useForm();
     const [step, setStep] = useState(1);
     const [email, setEmail] = useState('');
@@ -18,7 +29,7 @@ function ForgotPassword() {
 
     const navigate = useNavigate();
 
-    const handleSendOTP = async (values) => {
+    const handleSendOTP = async (values: ForgotPasswordValues) => {
         try {
             setLoading(true);
             // TODO: Call API to send OTP
@@ -35,7 +46,7 @@ function ForgotPassword() {
         }
     };
 
-    const handleVerifyAndReset = async (values) => {
+    const handleVerifyAndReset = async (values: ResetPasswordValues) => {
         try {
             setLoading(true);
             const data = {

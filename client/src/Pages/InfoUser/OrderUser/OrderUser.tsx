@@ -4,16 +4,21 @@ import style from './OrderUser.module.scss';
 import classNames from 'classnames/bind';
 import { requestCancelOrder, requestGetOrderUser, requestCreatePreviewProduct } from '../../../config/request';
 import { StarOutlined, CloseCircleOutlined } from '@ant-design/icons';
+import type { ColumnsType } from 'antd/es/table';
+import type { UserOrder, UserOrderProduct } from '../../../types/order';
 
 const cx = classNames.bind(style);
 
+// Dòng bảng: `fetchOrder` đổi `orderId` → `_id`, `products` → `product` khi nhận dữ liệu.
+type OrderRow = Omit<UserOrder, 'orderId' | 'products'> & { _id: string; product: UserOrderProduct[] };
+
 function OrderUser() {
     const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
-    const [currentOrder, setCurrentOrder] = useState(null);
+    const [currentOrder, setCurrentOrder] = useState<OrderRow | null>(null);
     const [selectedProductIndex, setSelectedProductIndex] = useState(0);
     const [rating, setRating] = useState(5);
     const [reviewComment, setReviewComment] = useState('');
-    const [orders, setOrders] = useState([]);
+    const [orders, setOrders] = useState<OrderRow[]>([]);
     const [loading, setLoading] = useState(true);
     const { TextArea } = Input;
 
@@ -23,7 +28,7 @@ function OrderUser() {
             const res = await requestGetOrderUser();
             if (res.metadata && Array.isArray(res.metadata)) {
                 setOrders(
-                    res.metadata.map((order) => ({
+                    res.metadata.map((order: UserOrder) => ({
                         _id: order.orderId,
                         createdAt: order.createdAt,
                         product: order.products,
@@ -66,6 +71,8 @@ function OrderUser() {
         };
 
         await requestCreatePreviewProduct(data);
+        // TODO(ts): BUG-29 bug có sẵn — sản phẩm trong đơn chỉ có `nameProduct`, không có `name`, nên thông báo hiện "undefined" (chưa sửa trong đợt migrate)
+        // @ts-expect-error
         message.success(`Đánh giá sản phẩm "${selectedProduct.name}" đã được gửi thành công!`);
 
         if (selectedProductIndex < currentOrder.product.length - 1) {
@@ -93,7 +100,7 @@ function OrderUser() {
         }
     };
 
-    const columns = [
+    const columns: ColumnsType<OrderRow> = [
         {
             title: 'Mã đơn hàng',
             dataIndex: '_id',
@@ -123,6 +130,7 @@ function OrderUser() {
                 <div className={cx('order-products')}>
                     {products.map((item, index) => (
                         <div key={index} className={cx('order-product-item')}>
+                            {/* TODO(ts): BUG-30 bug có sẵn — thiếu `/` giữa VITE_URL_IMAGE_API và đường dẫn ảnh, khác mọi chỗ khác (kể cả modal bên dưới) (chưa sửa trong đợt migrate) */}
                             <img
                                 src={`${import.meta.env.VITE_URL_IMAGE_API}${item?.images?.split(',')[0]}`}
                                 alt={item.nameProduct}
@@ -270,6 +278,8 @@ function OrderUser() {
                                                 src={`${import.meta.env.VITE_URL_IMAGE_API}/${
                                                     item?.images?.split(',')[0]
                                                 }`}
+                                                // TODO(ts): BUG-29 bug có sẵn — sản phẩm trong đơn chỉ có `nameProduct`, không có `name`, nên `alt` luôn undefined (chưa sửa trong đợt migrate)
+                                                // @ts-expect-error
                                                 alt={item.name}
                                                 className={cx('product-thumbnail')}
                                             />

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Layout, Menu, Typography, Avatar, Card, Input, Button, Form, message } from 'antd';
+import { Layout, Menu, Typography, Avatar, Card, Input, Button, Form, message, type MenuProps } from 'antd';
 import {
     UserOutlined,
     ShoppingOutlined,
@@ -22,11 +22,18 @@ const cx = classNames.bind(style);
 const { Content, Sider } = Layout;
 const { Title } = Typography;
 
+interface UpdateUserValues {
+    fullName: string;
+    address: string;
+    phone: string;
+    email: string;
+}
+
 function InfoUser() {
     const [selectedKey, setSelectedKey] = useState('1');
     const [isEditing, setIsEditing] = useState(false);
     const { dataUser, getAuthUser } = useStore();
-    const [form] = Form.useForm();
+    const [form] = Form.useForm<UpdateUserValues>();
 
     const handleEdit = () => {
         form.setFieldsValue({
@@ -166,7 +173,7 @@ function InfoUser() {
         }
     };
 
-    const handleMenuClick = (e) => {
+    const handleMenuClick: MenuProps['onClick'] = (e) => {
         setSelectedKey(e.key);
         if (e.key === '4') {
             // Xử lý đăng xuất ở đây
