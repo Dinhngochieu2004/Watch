@@ -5,6 +5,7 @@ services:
         build: ./server
         container_name: backend
         restart: always
+        env_file: ./server/.env
         expose:
             - '3000'
         volumes:
