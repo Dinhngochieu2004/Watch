@@ -1,0 +1,12 @@
+{
+  "stage": "code-generation",
+  "unit": "u3-secrets-server",
+  "version": 1,
+  "writes": [
+    { "path": "server/src/utils/chatbot.js" },
+    { "path": "server/src/controllers/payments.controller.js" },
+    { "path": "server/.env.example" },
+    { "path": "server/.dockerignore" },
+    { "path": "docker-compose.yaml" }
+  ]
+}

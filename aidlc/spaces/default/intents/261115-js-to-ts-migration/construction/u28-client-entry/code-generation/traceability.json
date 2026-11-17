@@ -1,0 +1,32 @@
+{
+  "stage": "code-generation",
+  "unit": "u28-client-entry",
+  "upstream_ids": [
+    "FR6.1",
+    "FR6.4",
+    "FR6.5",
+    "FR7.1"
+  ],
+  "coverage": [
+    {
+      "id": "FR6.1",
+      "status": "OK",
+      "target": "client/src/App.tsx"
+    },
+    {
+      "id": "FR6.4",
+      "status": "OK",
+      "target": "client/index.html"
+    },
+    {
+      "id": "FR6.5",
+      "status": "Deferred",
+      "target": "checklist C1–C10 chạy thủ công sau khi code build xong; kết quả ghi vào code-summary.md"
+    },
+    {
+      "id": "FR7.1",
+      "status": "OK",
+      "target": "client/src/ (git ls-files client/src -- '*.js' '*.jsx' trả rỗng sau U28)"
+    }
+  ]
+}

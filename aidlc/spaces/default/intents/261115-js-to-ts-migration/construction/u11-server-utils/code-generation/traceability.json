@@ -1,0 +1,28 @@
+{
+  "unit": "u11-server-utils",
+  "stage": "code-generation",
+  "commit": "50ade27",
+  "retroactive": true,
+  "requirements": [
+    {
+      "id": "FR4.4",
+      "evidence": "server/src/utils/chatbot.ts, server/src/utils/SendMail/sendMailForgotPassword.ts"
+    },
+    {
+      "id": "FR4.6",
+      "evidence": "67/67 server tests pass post-migration"
+    },
+    {
+      "id": "FR7.1",
+      "evidence": "git ls-files server/src/utils -- '*.js' returns empty (scoped subset)"
+    },
+    {
+      "id": "NFR1",
+      "evidence": "No runtime behavior change; same side effects, same return shapes"
+    },
+    {
+      "id": "NFR2",
+      "evidence": "No any / @ts-ignore added"
+    }
+  ]
+}

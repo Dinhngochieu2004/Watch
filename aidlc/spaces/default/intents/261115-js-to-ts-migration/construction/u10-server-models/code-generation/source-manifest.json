@@ -1,0 +1,19 @@
+{
+  "stage": "code-generation",
+  "unit": "u10-server-models",
+  "version": 1,
+  "writes": [
+    { "path": "server/src/models/apiKey.model.ts" },
+    { "path": "server/src/models/blog.model.ts" },
+    { "path": "server/src/models/cartUser.model.ts" },
+    { "path": "server/src/models/category.model.ts" },
+    { "path": "server/src/models/coupon.model.ts" },
+    { "path": "server/src/models/message.model.ts" },
+    { "path": "server/src/models/otp.model.ts" },
+    { "path": "server/src/models/payments.model.ts" },
+    { "path": "server/src/models/previewProduct.model.ts" },
+    { "path": "server/src/models/products.model.ts" },
+    { "path": "server/src/models/users.model.ts" },
+    { "path": "server/src/types/models.ts" }
+  ]
+}

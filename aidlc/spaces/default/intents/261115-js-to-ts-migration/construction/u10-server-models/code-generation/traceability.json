@@ -1,0 +1,32 @@
+{
+  "stage": "code-generation",
+  "unit": "u10-server-models",
+  "upstream_ids": [
+    "FR5.1",
+    "FR5.2",
+    "FR5.5",
+    "FR5.7"
+  ],
+  "coverage": [
+    {
+      "id": "FR5.1",
+      "status": "OK",
+      "target": "server/src/models/apiKey.model.ts"
+    },
+    {
+      "id": "FR5.2",
+      "status": "OK",
+      "target": "server/src/models/users.model.ts"
+    },
+    {
+      "id": "FR5.5",
+      "status": "OK",
+      "target": "server/src/types/models.ts"
+    },
+    {
+      "id": "FR5.7",
+      "status": "OK",
+      "target": "server/src/types/models.ts"
+    }
+  ]
+}

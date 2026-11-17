@@ -1,0 +1,28 @@
+{
+  "unit": "u15-server-ctrl-users",
+  "stage": "code-generation",
+  "commit": "24eb385",
+  "status": "complete",
+  "requirements": [
+    {
+      "id": "FR4.5",
+      "evidence": "server/src/controllers/users.controller.ts (12 methods typed; 66 insertions / 65 deletions)"
+    },
+    {
+      "id": "FR4.6",
+      "evidence": "67/67 tests pass post-commit (auth 20, catalog 24, orders 17, env 3, upload 3)"
+    },
+    {
+      "id": "FR7.1",
+      "evidence": "git ls-files server/src/controllers -- 'users.controller.js' is empty"
+    },
+    {
+      "id": "NFR1",
+      "evidence": "No behavior change: BadRequestError still 403; Set-Cookie sameSite='Strict' header preserved verbatim; Unicode NFD preserved"
+    },
+    {
+      "id": "NFR2",
+      "evidence": "14 TODO(ts) + 18 any/as any occurrences, each paired with TODO(ts)"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "name": "test-pro",
+  "files": [
+    {
+      "path": ".claude/agents/test-pro-metrics-agent.md",
+      "sha256": "sha256:b9b0a464eaae8e2dd4315f0c7fbc6e5d910c6b367cc71ef753c8d04ab500ad4d"
+    },
+    {
+      "path": ".claude/aidlc-common/stages/construction/test-pro-integration.md",
+      "sha256": "sha256:5d757f3ec68ce287486faf7a1d4f1a75bd1f50b75d7054c6b27124a65e9f01f2"
+    },
+    {
+      "path": ".claude/aidlc-common/stages/operation/test-pro-full-suite.md",
+      "sha256": "sha256:ff3478dd68c8d68722b576bdf8faca709d41c44a8d09d7a3cf0b7a29d312e726"
+    },
+    {
+      "path": ".claude/knowledge/test-pro-metrics-agent/methodology.md",
+      "sha256": "sha256:b85b9e3d68b248fe78dd7ea66a41f9be7eb39562fc0bb0b1b04fb6081b0992b8"
+    },
+    {
+      "path": ".claude/scopes/test-pro-validation.md",
+      "sha256": "sha256:d6d60f2d22445af25592b37746075a3f7902c5546e5261d4c51dc73697249dae"
+    },
+    {
+      "path": ".claude/sensors/aidlc-coverage-threshold.md",
+      "sha256": "sha256:4df42b79ea1d76c82ecb448e259a9965435d5eff7460e16e840c84b5d809997b"
+    },
+    {
+      "path": ".claude/sensors/aidlc-requirement-coverage.md",
+      "sha256": "sha256:3d7b2888839f6df4c777bb5e522bdea6b7fbc943b10221efa42ec5e4111f2cb2"
+    },
+    {
+      "path": ".claude/tools/aidlc-sensor-coverage-threshold.ts",
+      "sha256": "sha256:4dc6382dc4331c941e093947bf25f7fbe7b4c0a403189fce1dedda46f7ea7c45"
+    },
+    {
+      "path": ".claude/tools/aidlc-sensor-requirement-coverage.ts",
+      "sha256": "sha256:d0a68866773fbc0743a6355aca308f1fac5bd8f7ff6cd0736d8deae1044bee5a"
+    },
+    {
+      "path": ".claude/tools/test-pro-doctor.ts",
+      "sha256": "sha256:c918f88eaf7a7db87c284a5de7c19563823ce8b293d95f97da13ad200ca2c571"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "stage": "code-generation",
+  "unit": "u23-client-components",
+  "upstream_ids": ["FR6.1", "FR6.3", "FR6.5"],
+  "coverage": [
+    {
+      "id": "FR6.1",
+      "status": "OK",
+      "target": "client/src/Components/Header/Header.tsx",
+      "note": "git mv .jsx → .tsx cho 10 file Components/** (commit 8f778e4); git log --follow cả 10 file in commit cũ b2a0691"
+    },
+    {
+      "id": "FR6.3",
+      "status": "OK",
+      "target": "client/src/types/product.ts",
+      "note": "Product (product.ts), Blog (blog.ts) theo dữ liệu JSON API; props CardBody/FeaturedBlogCard/RegularBlogCard, generic useFetch/useState/useRef; tsc --noEmit client exit 0"
+    },
+    {
+      "id": "FR6.5",
+      "status": "OK",
+      "target": "client/src/Components/Messger/Messger.tsx",
+      "note": "5 @ts-expect-error mới (Header 1, Messger 2, Blog 2), mỗi chỗ có // TODO(ts): BUG-25/27/28; BUG-24, BUG-26 chỉ ghi TODO; không any/@ts-ignore"
+    }
+  ]
+}

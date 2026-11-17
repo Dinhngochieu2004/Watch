@@ -1,0 +1,4 @@
+manifest	992836a9f930fc31a16ecc416e29eea1d233e9993ec6f875aacd4873d61e745c	-
+	client/src/config/axiosClient.ts	100644	94e5e5797f9a143147bea5fd51c838f03fffa211a581735bc4850edde098e270
+	client/src/config/request.ts	100644	73207d07932d4bebd273fe9d2ababb4f467993cf8e8c98be748fdd7d8219d6cd
+	client/src/types/axios.d.ts	100644	a0909cef063790a2df21342cfddfc81ba6332c58c694d72364ad9a2e0c83da57

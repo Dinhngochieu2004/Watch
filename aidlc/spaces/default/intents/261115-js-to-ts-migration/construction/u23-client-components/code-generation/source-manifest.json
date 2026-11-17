@@ -1,0 +1,32 @@
+{
+  "stage": "code-generation",
+  "unit": "u23-client-components",
+  "version": 1,
+  "writes": [
+    { "path": "client/src/Components/CardBody/CardBody.tsx" },
+    { "path": "client/src/Components/CardBody/CardBody.jsx" },
+    { "path": "client/src/Components/Loading/Loading.tsx" },
+    { "path": "client/src/Components/Loading/Loading.jsx" },
+    { "path": "client/src/Components/Footer/Footer.tsx" },
+    { "path": "client/src/Components/Footer/Footer.jsx" },
+    { "path": "client/src/Components/Header/Header.tsx" },
+    { "path": "client/src/Components/Header/Header.jsx" },
+    { "path": "client/src/Components/Messger/Messger.tsx" },
+    { "path": "client/src/Components/Messger/Messger.jsx" },
+    { "path": "client/src/Components/HomePage/HomePage.tsx" },
+    { "path": "client/src/Components/HomePage/HomePage.jsx" },
+    { "path": "client/src/Components/HomePage/Slide/Slide.tsx" },
+    { "path": "client/src/Components/HomePage/Slide/Slide.jsx" },
+    { "path": "client/src/Components/HomePage/ProductNew/ProductNew.tsx" },
+    { "path": "client/src/Components/HomePage/ProductNew/ProductNew.jsx" },
+    { "path": "client/src/Components/HomePage/ProductByCategory/ProductByCategory.tsx" },
+    { "path": "client/src/Components/HomePage/ProductByCategory/ProductByCategory.jsx" },
+    { "path": "client/src/Components/HomePage/Blog/Blog.tsx" },
+    { "path": "client/src/Components/HomePage/Blog/Blog.jsx" },
+    { "path": "client/src/types/product.ts" },
+    { "path": "client/src/types/blog.ts" },
+    { "path": "client/src/types/store.ts" },
+    { "path": "client/package.json" },
+    { "path": "client/package-lock.json" }
+  ]
+}

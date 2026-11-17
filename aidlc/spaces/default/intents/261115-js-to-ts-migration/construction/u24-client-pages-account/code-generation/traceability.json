@@ -1,0 +1,25 @@
+{
+  "stage": "code-generation",
+  "unit": "u24-client-pages-account",
+  "upstream_ids": ["FR6.1", "FR6.3", "FR6.5"],
+  "coverage": [
+    {
+      "id": "FR6.1",
+      "status": "OK",
+      "target": "client/src/Pages/LoginUser/LoginUser.tsx",
+      "note": "git mv .jsx → .tsx cho 5 trang LoginUser, Register, ForgotPassword, InfoUser, InfoUser/OrderUser (commit 5800f98); git log --follow cả 5 file in commit cũ b2a0691"
+    },
+    {
+      "id": "FR6.3",
+      "status": "OK",
+      "target": "client/src/types/order.ts",
+      "note": "UserOrder, UserOrderProduct (order.ts) theo JSON của GET /api/get-order-user; type giá trị form, CredentialResponse, MenuProps, ColumnsType<OrderRow>; tsc --noEmit client exit 0"
+    },
+    {
+      "id": "FR6.5",
+      "status": "OK",
+      "target": "client/src/Pages/InfoUser/OrderUser/OrderUser.tsx",
+      "note": "2 @ts-expect-error mới trong OrderUser, mỗi chỗ có // TODO(ts): BUG-29; BUG-30 chỉ ghi TODO; không any/@ts-ignore"
+    }
+  ]
+}

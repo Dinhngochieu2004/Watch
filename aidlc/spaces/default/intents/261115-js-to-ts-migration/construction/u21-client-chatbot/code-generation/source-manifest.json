@@ -1,0 +1,9 @@
+{
+  "stage": "code-generation",
+  "unit": "u21-client-chatbot",
+  "version": 1,
+  "writes": [
+    { "path": "client/src/utils/Chatbot/Chatbot.tsx" },
+    { "path": "client/src/utils/Chatbot/Chatbot.jsx" }
+  ]
+}

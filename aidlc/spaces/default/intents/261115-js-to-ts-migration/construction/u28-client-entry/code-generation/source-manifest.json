@@ -1,0 +1,11 @@
+{
+  "stage": "code-generation",
+  "unit": "u28-client-entry",
+  "version": 1,
+  "writes": [
+    { "path": "client/src/App.tsx" },
+    { "path": "client/src/main.tsx" },
+    { "path": "client/src/Routes/index.tsx" },
+    { "path": "client/index.html" }
+  ]
+}

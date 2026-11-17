@@ -1,0 +1,12 @@
+{
+  "unit": "u9-server-types",
+  "stage": "code-generation",
+  "upstream_ids": ["FR-TS-9"],
+  "files_changed": [
+    "server/src/types/auth.ts",
+    "server/src/types/express.d.ts",
+    "server/src/types/socket.d.ts",
+    "server/package.json"
+  ],
+  "commit": "1da535d"
+}

@@ -1,0 +1,21 @@
+{
+  "stage": "code-generation",
+  "unit": "u27-client-admin-b",
+  "version": 1,
+  "writes": [
+    { "path": "client/src/Pages/Admin/Components/ManagerBlog/BlogAdmin.tsx" },
+    { "path": "client/src/Pages/Admin/Components/ManagerBlog/BlogAdmin.jsx" },
+    { "path": "client/src/Pages/Admin/Components/ManagerStatistical/ManagerStatistical.tsx" },
+    { "path": "client/src/Pages/Admin/Components/ManagerStatistical/ManagerStatistical.jsx" },
+    { "path": "client/src/Pages/Admin/Components/ManagerUser/ManagerUser.tsx" },
+    { "path": "client/src/Pages/Admin/Components/ManagerUser/ManagerUser.jsx" },
+    { "path": "client/src/Pages/Admin/Components/Messager/Messager.tsx" },
+    { "path": "client/src/Pages/Admin/Components/Messager/Messager.jsx" },
+    { "path": "client/src/Pages/Admin/Components/Messager/components/ChatWindow.tsx" },
+    { "path": "client/src/Pages/Admin/Components/Messager/components/ChatWindow.jsx" },
+    { "path": "client/src/Pages/Admin/Components/Messager/components/UserSidebar.tsx" },
+    { "path": "client/src/Pages/Admin/Components/Messager/components/UserSidebar.jsx" },
+    { "path": "client/src/types/message.ts" },
+    { "path": "client/src/types/statistical.ts" }
+  ]
+}

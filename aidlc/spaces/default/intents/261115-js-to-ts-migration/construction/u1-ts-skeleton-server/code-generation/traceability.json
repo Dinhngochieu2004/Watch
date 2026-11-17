@@ -1,0 +1,12 @@
+{
+  "stage": "code-generation",
+  "unit": "u1-ts-skeleton-server",
+  "upstream_ids": ["FR2.1", "FR2.2", "FR2.5", "FR5.3", "FR5.8"],
+  "coverage": [
+    { "id": "FR2.1", "status": "OK", "target": "server/tsconfig.json" },
+    { "id": "FR2.2", "status": "Deferred", "target": "u19-server-entry", "note": "U1: npm start (tsx) trả 200; chạy từ dist/ để tới U19 theo mốc Deployment của project.md" },
+    { "id": "FR2.5", "status": "OK", "target": "docker-compose.yaml" },
+    { "id": "FR5.3", "status": "OK", "target": "server/tsconfig.json" },
+    { "id": "FR5.8", "status": "OK", "target": "server/tsconfig.json" }
+  ]
+}

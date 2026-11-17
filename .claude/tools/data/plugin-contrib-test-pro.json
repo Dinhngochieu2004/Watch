@@ -1,0 +1,136 @@
+{
+  "aidlc-quality-agent": {
+    "fragments": [
+      {
+        "anchor": "after-preflight",
+        "order": 90,
+        "hash": "376252f5"
+      },
+      {
+        "anchor": "in:Collaboration",
+        "order": 100,
+        "hash": "4e17cc82"
+      }
+    ]
+  },
+  "build-and-test": {
+    "produces": [
+      "test-pro-api-contract-instructions",
+      "test-pro-branch-coverage-instructions",
+      "test-pro-edge-case-instructions",
+      "test-pro-regression-suite",
+      "test-pro-requirement-traceability-matrix"
+    ],
+    "sensors": [
+      "coverage-threshold",
+      "requirement-coverage"
+    ],
+    "consumes": [
+      {
+        "artifact": "test-pro-test-harness-design",
+        "required": false
+      },
+      {
+        "artifact": "test-pro-testability-requirements",
+        "required": false
+      }
+    ],
+    "requires_stage": [
+      "nfr-design"
+    ],
+    "required_sections": [
+      "API Positive and Negative",
+      "Branch Coverage",
+      "Edge Cases",
+      "Requirement Traceability"
+    ],
+    "required_sections_created": true,
+    "fragments": [
+      {
+        "anchor": "after-step:8",
+        "order": 100,
+        "hash": "f915186e"
+      },
+      {
+        "anchor": "after-step:8",
+        "order": 110,
+        "hash": "55d0a6d0"
+      },
+      {
+        "anchor": "after-step:8",
+        "order": 120,
+        "hash": "950bdeb5"
+      },
+      {
+        "anchor": "after-step:9",
+        "order": 130,
+        "hash": "ed853137"
+      },
+      {
+        "anchor": "after-step:9",
+        "order": 140,
+        "hash": "1298f72f"
+      },
+      {
+        "anchor": "in:Sensors",
+        "order": 150,
+        "hash": "e1e6712c"
+      }
+    ]
+  },
+  "nfr-design": {
+    "produces": [
+      "test-pro-test-harness-design"
+    ],
+    "consumes": [
+      {
+        "artifact": "test-pro-testability-requirements",
+        "required": false
+      }
+    ],
+    "required_sections": [
+      "Test Harness Design"
+    ],
+    "required_sections_created": true,
+    "fragments": [
+      {
+        "anchor": "end-of-steps",
+        "order": 100,
+        "hash": "4b87e803"
+      }
+    ]
+  },
+  "nfr-requirements": {
+    "produces": [
+      "test-pro-testability-requirements"
+    ],
+    "required_sections": [
+      "Coverage Targets",
+      "Testability Requirements"
+    ],
+    "required_sections_created": true,
+    "fragments": [
+      {
+        "anchor": "after-step:6",
+        "order": 100,
+        "hash": "4ebe1db8"
+      }
+    ]
+  },
+  "performance-validation": {
+    "produces": [
+      "test-pro-load-regression-matrix"
+    ],
+    "required_sections": [
+      "Load Regression"
+    ],
+    "required_sections_created": true,
+    "fragments": [
+      {
+        "anchor": "end-of-steps",
+        "order": 100,
+        "hash": "42199cbb"
+      }
+    ]
+  }
+}

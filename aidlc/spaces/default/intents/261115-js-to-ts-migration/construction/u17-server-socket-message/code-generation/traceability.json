@@ -1,0 +1,28 @@
+{
+  "unit": "u17-server-socket-message",
+  "stage": "code-generation",
+  "commit": "bf313ee",
+  "status": "complete",
+  "requirements": [
+    {
+      "id": "FR4.5",
+      "evidence": "server/src/socket.ts + server/src/controllers/message.controller.ts"
+    },
+    {
+      "id": "FR4.6",
+      "evidence": "67/67 tests pass post-commit (25.50s)"
+    },
+    {
+      "id": "FR7.1",
+      "evidence": "git ls-files server/src -- 'socket.js' 'controllers/message.controller.js' empty"
+    },
+    {
+      "id": "NFR1",
+      "evidence": "Socket event names and payloads unchanged; aggregation pipeline unchanged"
+    },
+    {
+      "id": "NFR2",
+      "evidence": "4 TODO(ts) notes for null-deref kept per NEVER rule; 0 bare any"
+    }
+  ]
+}
