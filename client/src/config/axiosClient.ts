@@ -103,8 +103,7 @@ export class ApiClient {
 
     async logout() {
         try {
-            // TODO(ts): BUG-16 gọi '/api/users/logout' nhưng route server là '/api/logout' (404); giữ nguyên, không sửa trong đợt migrate
-            await this.axiosInstance.get('/api/users/logout');
+            await this.axiosInstance.get('/api/logout');
         } catch (error) {
             console.error('Logout error:', error);
         }
