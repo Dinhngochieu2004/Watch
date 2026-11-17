@@ -11,7 +11,7 @@ import PaymentSuccess from '../Pages/PaymentSuccess/PaymentSuccess';
 import InfoUser from '../Pages/InfoUser/InfoUser';
 import ForgotPassword from '../Pages/ForgotPassword/ForgotPassword';
 import Blogs from '../Pages/Blogs/Blogs';
-import DetailBlog from '../Pages/DetailBlog/DetailBlog';
+import DetailBlog from '../Pages/DetailBlog/DetailBlog'; 
 
 export interface PublicRoute {
     path: string;
