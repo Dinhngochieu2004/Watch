@@ -1,6 +1,0 @@
-manifest	88f5f5b6cb3ac3d4a546c97a04cf080e9927680a6c037a5687536648554f2bda	-
-	client/.env.example	100644	e3c5e963affe9581d61c36857790609765de6ed45860d27f0fbeedb7383b1156
-	client/src/Pages/Admin/Components/ManagerBlog/BlogAdmin.jsx	100644	a7655c6ec630f82d7d750a7a969b83500cd07e62de301d7f861d7e553141cd9a
-	client/src/Pages/Admin/Components/ManagerProduct/ManagerProduct.jsx	100644	d61c7bf1e6fa3f5fa1c949336fdc08f44ffc87bead0293f5601717644486e950
-	client/src/Pages/CheckOut/CheckOut.jsx	100644	9e316c6be654bd94f318f3575f1913cf7ae8c476ccce128f8388a2971341a5bd
-	client/src/vite-env.d.ts	100644	80121cd435980fe5bb0016dbd8f8ac406d45239d1e497c7fc9235308956fa52d

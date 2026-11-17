@@ -1,7 +1,0 @@
-{
-  "schema_version": 1,
-  "plugin": "test-pro",
-  "knowledge": [
-    "test-pro-metrics-agent/methodology.md"
-  ]
-}
