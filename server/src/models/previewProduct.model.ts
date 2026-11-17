@@ -1,8 +1,7 @@
-const mongoose = require('mongoose');
+import mongoose, { Schema } from 'mongoose';
+import { IPreviewProduct } from '../types/models';
 
-const Schema = mongoose.Schema;
-
-const modelPreviewProduct = new Schema(
+const modelPreviewProduct = new Schema<IPreviewProduct>(
     {
         userId: { type: Schema.Types.ObjectId, ref: 'users', require: true },
         productId: { type: Schema.Types.ObjectId, ref: 'products', require: true },
@@ -14,4 +13,4 @@ const modelPreviewProduct = new Schema(
     },
 );
 
-module.exports = mongoose.model('previewProduct', modelPreviewProduct);
+export = mongoose.model<IPreviewProduct>('previewProduct', modelPreviewProduct);

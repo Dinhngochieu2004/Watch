@@ -1,8 +1,7 @@
-const mongoose = require('mongoose');
+import mongoose, { Schema } from 'mongoose';
+import { ICartUser } from '../types/models';
 
-const Schema = mongoose.Schema;
-
-const modelCartUser = new Schema(
+const modelCartUser = new Schema<ICartUser>(
     {
         userId: { type: String, require: true, ref: 'user' },
         product: [
@@ -24,4 +23,4 @@ const modelCartUser = new Schema(
     },
 );
 
-module.exports = mongoose.model('cartUser', modelCartUser);
+export = mongoose.model<ICartUser>('cartUser', modelCartUser);

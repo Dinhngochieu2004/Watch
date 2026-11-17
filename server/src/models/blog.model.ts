@@ -1,8 +1,7 @@
-const mongoose = require('mongoose');
+import mongoose, { Schema } from 'mongoose';
+import { IBlog } from '../types/models';
 
-const Schema = mongoose.Schema;
-
-const modelBlog = new Schema(
+const modelBlog = new Schema<IBlog>(
     {
         title: { type: String, require: true },
         content: { type: String, require: true },
@@ -13,4 +12,4 @@ const modelBlog = new Schema(
     },
 );
 
-module.exports = mongoose.model('blog', modelBlog);
+export = mongoose.model<IBlog>('blog', modelBlog);

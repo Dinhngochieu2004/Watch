@@ -1,8 +1,7 @@
-const mongoose = require('mongoose');
+import mongoose, { Schema } from 'mongoose';
+import { IApiKey } from '../types/models';
 
-const Schema = mongoose.Schema;
-
-const modelApiKey = new Schema(
+const modelApiKey = new Schema<IApiKey>(
     {
         userId: { type: String, require: true, ref: 'user' },
         publicKey: { type: String, require: true },
@@ -13,4 +12,4 @@ const modelApiKey = new Schema(
     },
 );
 
-module.exports = mongoose.model('apikey', modelApiKey);
+export = mongoose.model<IApiKey>('apikey', modelApiKey);

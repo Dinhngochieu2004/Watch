@@ -1,8 +1,7 @@
-const mongoose = require('mongoose');
+import mongoose, { Schema } from 'mongoose';
+import { ICoupon } from '../types/models';
 
-const Schema = mongoose.Schema;
-
-const modelCoupon = new Schema(
+const modelCoupon = new Schema<ICoupon>(
     {
         nameCoupon: { type: String, required: true },
         discount: { type: Number, required: true },
@@ -16,4 +15,4 @@ const modelCoupon = new Schema(
     },
 );
 
-module.exports = mongoose.model('coupon', modelCoupon);
+export = mongoose.model<ICoupon>('coupon', modelCoupon);

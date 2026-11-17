@@ -1,8 +1,7 @@
-const mongoose = require('mongoose');
+import mongoose, { Schema } from 'mongoose';
+import { IProduct } from '../types/models';
 
-const Schema = mongoose.Schema;
-
-const modelProduct = new Schema(
+const modelProduct = new Schema<IProduct>(
     {
         nameProduct: { type: String, required: true }, // Tên đồng hồ
         modelNumber: { type: String, required: true }, // Số hiệu sản phẩm
@@ -33,4 +32,4 @@ const modelProduct = new Schema(
     },
 );
 
-module.exports = mongoose.model('products', modelProduct);
+export = mongoose.model<IProduct>('products', modelProduct);

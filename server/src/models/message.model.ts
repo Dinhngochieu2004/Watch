@@ -1,6 +1,7 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
+import { IMessage } from '../types/models';
 
-const messageSchema = new mongoose.Schema(
+const messageSchema = new mongoose.Schema<IMessage>(
     {
         senderId: {
             type: mongoose.Schema.Types.ObjectId,
@@ -36,4 +37,4 @@ const messageSchema = new mongoose.Schema(
     },
 );
 
-module.exports = mongoose.model('Message', messageSchema);
+export = mongoose.model<IMessage>('Message', messageSchema);

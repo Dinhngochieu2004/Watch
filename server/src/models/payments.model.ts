@@ -1,8 +1,7 @@
-const mongoose = require('mongoose');
+import mongoose, { Schema } from 'mongoose';
+import { IPayment } from '../types/models';
 
-const Schema = mongoose.Schema;
-
-const modelPayments = new Schema(
+const modelPayments = new Schema<IPayment>(
     {
         userId: { type: Schema.Types.ObjectId, ref: 'users', require: true },
         product: [
@@ -25,4 +24,4 @@ const modelPayments = new Schema(
     },
 );
 
-module.exports = mongoose.model('payments', modelPayments);
+export = mongoose.model<IPayment>('payments', modelPayments);

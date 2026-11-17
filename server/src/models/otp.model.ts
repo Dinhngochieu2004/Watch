@@ -1,8 +1,7 @@
-const mongoose = require('mongoose');
+import mongoose, { Schema } from 'mongoose';
+import { IOtp } from '../types/models';
 
-const Schema = mongoose.Schema;
-
-const modelOtp = new Schema(
+const modelOtp = new Schema<IOtp>(
     {
         email: { type: String, require: true, ref: 'user' },
         otp: { type: String, require: true },
@@ -14,4 +13,4 @@ const modelOtp = new Schema(
     },
 );
 
-module.exports = mongoose.model('otp', modelOtp);
+export = mongoose.model<IOtp>('otp', modelOtp);

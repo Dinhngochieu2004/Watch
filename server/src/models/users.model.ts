@@ -1,8 +1,7 @@
-const mongoose = require('mongoose');
+import mongoose, { Schema } from 'mongoose';
+import { IUser } from '../types/models';
 
-const Schema = mongoose.Schema;
-
-const modelUser = new Schema(
+const modelUser = new Schema<IUser>(
     {
         fullName: { type: String, require: true },
         phone: { type: String, require: true },
@@ -19,4 +18,4 @@ const modelUser = new Schema(
     },
 );
 
-module.exports = mongoose.model('user', modelUser);
+export = mongoose.model<IUser>('user', modelUser);
