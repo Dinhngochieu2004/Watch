@@ -32,6 +32,7 @@ export interface Coupon {
     startDate: string;
     endDate: string;
     minPrice: number;
+    isActive?: boolean;
     createdAt?: string;
     updatedAt?: string;
 }

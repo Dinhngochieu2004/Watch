@@ -103,6 +103,8 @@ function AdminLayout() {
     const getSelectedKey = () => {
         const path = location.pathname;
         const key = path.split('/').pop();
+        // TODO(ts): BUG-35 bug có sẵn — `[key]` luôn truthy nên không bao giờ rơi về `['dashboard']`; key lấy từ URL, không theo mục đã bấm (chưa sửa trong đợt migrate)
+        // @ts-expect-error
         return [key] || ['dashboard'];
     };
 
@@ -176,6 +178,8 @@ function AdminLayout() {
                     <div
                         style={{
                             background: colorBgContainer,
+                            // TODO(ts): token `borderRadius` của antd là number; parseInt nhận string nhưng JS tự đổi number sang chuỗi
+                            // @ts-expect-error
                             borderRadius: parseInt(borderRadius),
                         }}
                         className={cx('content-container')}

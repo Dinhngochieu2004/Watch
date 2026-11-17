@@ -1,14 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { Table, Tag, Select, Button, Card, Typography, Space, Modal, Divider, Row, Col, message, Image } from 'antd';
+import type { ColumnsType } from 'antd/es/table';
 import { requestGetOrderAdmin, requestUpdateOrderStatus } from '../../../../config/request';
+import type { AdminOrder, OrderStatus } from '../../../../types/order';
+import type { Product } from '../../../../types/product';
 
 const { Title, Text } = Typography;
 const { Option } = Select;
 
 function ManagerOrder() {
-    const [orders, setOrders] = useState([]);
+    const [orders, setOrders] = useState<AdminOrder[]>([]);
     const [loading, setLoading] = useState(true);
-    const [selectedOrder, setSelectedOrder] = useState(null);
+    const [selectedOrder, setSelectedOrder] = useState<AdminOrder | null>(null);
     const [isModalVisible, setIsModalVisible] = useState(false);
 
     useEffect(() => {
@@ -28,7 +31,7 @@ function ManagerOrder() {
         }
     };
 
-    const handleStatusChange = async (orderId, newStatus) => {
+    const handleStatusChange = async (orderId: string, newStatus: OrderStatus) => {
         try {
             const data = {
                 idOrder: orderId,
@@ -50,7 +53,7 @@ function ManagerOrder() {
         }
     };
 
-    const viewOrderDetails = (order) => {
+    const viewOrderDetails = (order: AdminOrder) => {
         setSelectedOrder(order);
         setIsModalVisible(true);
     };
@@ -59,7 +62,7 @@ function ManagerOrder() {
         setIsModalVisible(false);
     };
 
-    const getStatusColor = (status) => {
+    const getStatusColor = (status: string) => {
         switch (status) {
             case 'pending':
                 return 'warning';
@@ -76,7 +79,7 @@ function ManagerOrder() {
         }
     };
 
-    const translateStatus = (status) => {
+    const translateStatus = (status: string) => {
         switch (status) {
             case 'pending':
                 return 'Chờ xác nhận';
@@ -93,7 +96,7 @@ function ManagerOrder() {
         }
     };
 
-    const translatePaymentMethod = (method) => {
+    const translatePaymentMethod = (method: string) => {
         switch (method) {
             case 'COD':
                 return 'Thanh toán khi nhận hàng';
@@ -106,20 +109,20 @@ function ManagerOrder() {
         }
     };
 
-    const formatDate = (dateString) => {
+    const formatDate = (dateString: string) => {
         return new Date(dateString).toLocaleString('vi-VN');
     };
 
-    const formatPrice = (price) => {
+    const formatPrice = (price: number) => {
         return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(price);
     };
 
-    const columns = [
+    const columns: ColumnsType<AdminOrder> = [
         {
             title: 'Mã đơn hàng',
             dataIndex: '_id',
             key: '_id',
-            render: (id) => id.substring(0, 8) + '...',
+            render: (id: string) => id.substring(0, 8) + '...',
         },
         {
             title: 'Khách hàng',
@@ -130,25 +133,25 @@ function ManagerOrder() {
             title: 'Ngày đặt',
             dataIndex: 'createdAt',
             key: 'createdAt',
-            render: (date) => formatDate(date),
+            render: (date: string) => formatDate(date),
         },
         {
             title: 'Tổng tiền',
             dataIndex: 'totalPrice',
             key: 'totalPrice',
-            render: (price) => formatPrice(price),
+            render: (price: number) => formatPrice(price),
         },
         {
             title: 'Phương thức thanh toán',
             dataIndex: 'paymentMethod',
             key: 'paymentMethod',
-            render: (method) => translatePaymentMethod(method),
+            render: (method: string) => translatePaymentMethod(method),
         },
         {
             title: 'Trạng thái',
             dataIndex: 'status',
             key: 'status',
-            render: (status) => <Tag color={getStatusColor(status)}>{translateStatus(status)}</Tag>,
+            render: (status: string) => <Tag color={getStatusColor(status)}>{translateStatus(status)}</Tag>,
         },
         {
             title: 'Thao tác',
@@ -175,12 +178,12 @@ function ManagerOrder() {
         },
     ];
 
-    const orderItemColumns = [
+    const orderItemColumns: ColumnsType<Product> = [
         {
             title: 'Hình ảnh',
             dataIndex: 'images',
             key: 'image',
-            render: (images) => (
+            render: (images: string) => (
                 <Image
                     width={70}
                     height={70}

@@ -29,6 +29,13 @@ export interface Product {
     updatedAt?: string;
 }
 
+// Một phần tử của `GET /api/get-all-product` (products.controller.js `getAllProduct`):
+// `category` ở đây là tên danh mục, id danh mục nằm ở `categoryId`.
+export interface AdminProduct extends Product {
+    category: string;
+    categoryId: string;
+}
+
 // Một đánh giá trong `previewProduct` của `GET /api/get-product-by-id` (products.controller.js `getProductById`).
 // previewProduct.model.js ghi `require: true` (sai chính tả) nên các trường lấy từ model để tuỳ chọn.
 export interface ProductDetailReview {

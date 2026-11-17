@@ -16,6 +16,7 @@ import {
     Badge,
     Progress,
 } from 'antd';
+import type { ColumnsType } from 'antd/es/table';
 import {
     EditOutlined,
     DeleteOutlined,
@@ -28,6 +29,7 @@ import {
 import classNames from 'classnames/bind';
 import styles from './CouponManagement.module.scss';
 import dayjs from 'dayjs';
+import type { Dayjs } from 'dayjs';
 import {
     requestCreateCoupon,
     requestDeleteCoupon,
@@ -35,17 +37,31 @@ import {
     requestGetAllProduct,
     requestUpdateCoupon,
 } from '../../../../config/request';
+import type { AdminProduct } from '../../../../types/product';
+import type { Coupon } from '../../../../types/store';
 
 const cx = classNames.bind(styles);
+
+// Giá trị form (trường có `Form.Item`); `dateRange` là giá trị của RangePicker.
+interface CouponFormValues {
+    nameCoupon: string;
+    discount: number;
+    quantity: number;
+    dateRange: [Dayjs, Dayjs];
+    minPrice: number;
+    // TODO(ts): isActive và productUsed không có Form.Item tương ứng; code gốc set chúng vào form nhưng không dùng
+    isActive?: boolean;
+    productUsed?: string[];
+}
 const { RangePicker } = DatePicker;
 const { Option } = Select;
 const { Search } = Input;
 
 function CouponManagement() {
     // Mock data
-    const [products, setProducts] = useState([]);
+    const [products, setProducts] = useState<AdminProduct[]>([]);
 
-    const [coupons, setCoupons] = useState([]);
+    const [coupons, setCoupons] = useState<Coupon[]>([]);
 
     const fetchData = async () => {
         const res = await requestGetAllProduct();
@@ -63,10 +79,10 @@ function CouponManagement() {
     }, []);
 
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [form] = Form.useForm();
-    const [editingCoupon, setEditingCoupon] = useState(null);
+    const [form] = Form.useForm<CouponFormValues>();
+    const [editingCoupon, setEditingCoupon] = useState<Coupon | null>(null);
 
-    const showModal = (coupon = null) => {
+    const showModal = (coupon: Coupon | null = null) => {
         setEditingCoupon(coupon);
         if (coupon) {
             form.setFieldsValue({
@@ -133,7 +149,7 @@ function CouponManagement() {
             });
     };
 
-    const handleDelete = async (id) => {
+    const handleDelete = async (id: string) => {
         Modal.confirm({
             title: 'Bạn có chắc chắn muốn xóa mã giảm giá này?',
             content: 'Hành động này không thể hoàn tác.',
@@ -148,7 +164,7 @@ function CouponManagement() {
         });
     };
 
-    const getProductNames = (productIds) => {
+    const getProductNames = (productIds: string[]) => {
         if (productIds.includes('all')) {
             return 'Tất cả sản phẩm';
         }
@@ -161,12 +177,12 @@ function CouponManagement() {
             .join(', ');
     };
 
-    const columns = [
+    const columns: ColumnsType<Coupon> = [
         {
             title: 'Mã giảm giá',
             dataIndex: 'nameCoupon',
             key: 'nameCoupon',
-            render: (text) => (
+            render: (text: string) => (
                 <div className={cx('coupon-code')}>
                     <TagOutlined className={cx('coupon-icon')} />
                     <span className={cx('code')}>{text}</span>
@@ -177,7 +193,7 @@ function CouponManagement() {
             title: 'Giảm giá',
             dataIndex: 'discount',
             key: 'discount',
-            render: (discount) => (
+            render: (discount: number) => (
                 <Tag color="#f50" className={cx('discount-tag')}>
                     {discount.toLocaleString('vi-VN')}đ
                 </Tag>
@@ -210,7 +226,7 @@ function CouponManagement() {
             title: 'Đơn tối thiểu',
             dataIndex: 'minPrice',
             key: 'minPrice',
-            render: (minPrice) => (
+            render: (minPrice: number) => (
                 <div className={cx('min-price')}>
                     <DollarOutlined className={cx('price-icon')} />
                     {minPrice.toLocaleString('vi-VN')}đ
@@ -370,7 +386,7 @@ function CouponManagement() {
                             },
                         ]}
                     >
-                        <InputNumber
+                        <InputNumber<string | number>
                             min={0}
                             style={{ width: '100%' }}
                             formatter={(value) => `${value} đ`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}

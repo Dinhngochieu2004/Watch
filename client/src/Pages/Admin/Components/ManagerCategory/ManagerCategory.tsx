@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Table, Button, Modal, Form, Input, Space, Popconfirm, message } from 'antd';
+import type { ColumnsType } from 'antd/es/table';
 import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import classNames from 'classnames/bind';
 import styles from './ManagerCategory.module.scss';
@@ -9,11 +10,16 @@ import {
     requestGetAllCategory,
     requestUpdateCategory,
 } from '../../../../config/request';
+import type { Category } from '../../../../types/store';
 
 const cx = classNames.bind(styles);
 
+interface CategoryFormValues {
+    name: string;
+}
+
 // Function for deleting category - would require backend route implementation
-const deleteCategory = async (id) => {
+const deleteCategory = async (id: string) => {
     // This route would need to be implemented on the backend
     try {
         const res = await requestDeleteCategory(id);
@@ -26,11 +32,11 @@ const deleteCategory = async (id) => {
 };
 
 function ManagerCategory() {
-    const [categories, setCategories] = useState([]);
+    const [categories, setCategories] = useState<Category[]>([]);
     const [loading, setLoading] = useState(false);
     const [isModalVisible, setIsModalVisible] = useState(false);
-    const [form] = Form.useForm();
-    const [editingCategory, setEditingCategory] = useState(null);
+    const [form] = Form.useForm<CategoryFormValues>();
+    const [editingCategory, setEditingCategory] = useState<Category | null>(null);
 
     // Fetch all categories
     const fetchCategories = async () => {
@@ -51,7 +57,7 @@ function ManagerCategory() {
     }, []);
 
     // Handle modal
-    const showModal = (category = null) => {
+    const showModal = (category: Category | null = null) => {
         setEditingCategory(category);
         if (category) {
             form.setFieldsValue({ name: category.name });
@@ -68,7 +74,7 @@ function ManagerCategory() {
     };
 
     // Handle form submission
-    const handleSubmit = async (values) => {
+    const handleSubmit = async (values: CategoryFormValues) => {
         try {
             if (editingCategory) {
                 // Update existing category
@@ -94,7 +100,7 @@ function ManagerCategory() {
     };
 
     // Handle category deletion
-    const handleDelete = async (id) => {
+    const handleDelete = async (id: string) => {
         try {
             await deleteCategory(id);
             message.success('Xóa danh mục thành công');
@@ -105,7 +111,7 @@ function ManagerCategory() {
     };
 
     // Table columns
-    const columns = [
+    const columns: ColumnsType<Category> = [
         {
             title: 'STT',
             dataIndex: 'index',

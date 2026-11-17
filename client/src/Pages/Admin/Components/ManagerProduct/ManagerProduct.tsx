@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Button, Table, Modal, Form, Input, InputNumber, Select, Space, Popconfirm, Upload, message } from 'antd';
+import type { UploadFile, UploadProps } from 'antd';
+import type { ColumnsType } from 'antd/es/table';
 import { PlusOutlined, EditOutlined, DeleteOutlined, UploadOutlined } from '@ant-design/icons';
 import { Editor } from '@tinymce/tinymce-react';
 import {
@@ -10,16 +12,27 @@ import {
     requestUpdateProduct,
     requestUploadImage,
 } from '../../../../config/request';
+import type { AdminProduct } from '../../../../types/product';
+import type { Category } from '../../../../types/store';
+
+// Giá trị form: các trường có `Form.Item` (cùng tên trường model sản phẩm), `category` là id danh mục.
+type ProductFormValues = Omit<AdminProduct, '_id' | 'categoryId' | 'images' | 'soldCount' | 'createdAt' | 'updatedAt'>;
+
+// Dữ liệu gửi lên `create-product` / `update-product`.
+interface ProductPayload extends ProductFormValues {
+    id?: string;
+    images: string;
+}
 
 function ManagerProduct() {
-    const [products, setProducts] = useState([]);
+    const [products, setProducts] = useState<AdminProduct[]>([]);
     const [loading, setLoading] = useState(false);
     const [modalVisible, setModalVisible] = useState(false);
-    const [form] = Form.useForm();
-    const [editingId, setEditingId] = useState(null);
-    const [fileList, setFileList] = useState([]);
+    const [form] = Form.useForm<ProductFormValues>();
+    const [editingId, setEditingId] = useState<string | null>(null);
+    const [fileList, setFileList] = useState<UploadFile[]>([]);
     const [editorContent, setEditorContent] = useState('');
-    const [categories, setCategories] = useState([]);
+    const [categories, setCategories] = useState<Category[]>([]);
 
     useEffect(() => {
         const fetchCategories = async () => {
@@ -45,10 +58,10 @@ function ManagerProduct() {
     }, []);
 
     // Handle form submission
-    const handleSubmit = async (values) => {
+    const handleSubmit = async (values: ProductFormValues) => {
         form.validateFields();
         try {
-            let imageUrls = [];
+            let imageUrls: string[] = [];
 
             // Handle image uploads only if there are new images
             const newImages = fileList.filter((file) => file.originFileObj);
@@ -67,7 +80,7 @@ function ManagerProduct() {
                 imageUrls = fileList.map((file) => file.url);
             }
 
-            const formData = {
+            const formData: ProductPayload = {
                 ...values,
                 images: imageUrls.join(','),
                 description: editorContent,
@@ -80,6 +93,8 @@ function ManagerProduct() {
                 message.success('Cập nhật sản phẩm thành công');
             } else {
                 // Create new product
+                // @ts-expect-error
+                // TODO(ts): requestCreateProduct khai báo nhận FormData nhưng code gốc gửi object thường
                 await requestCreateProduct(formData);
                 message.success('Thêm sản phẩm thành công');
             }
@@ -97,7 +112,7 @@ function ManagerProduct() {
     };
 
     // Delete a product
-    const handleDelete = async (id) => {
+    const handleDelete = async (id: string) => {
         try {
             await requestDeleteProduct(id);
             message.success('Xóa sản phẩm thành công');
@@ -109,21 +124,25 @@ function ManagerProduct() {
     };
 
     // Edit a product
-    const handleEdit = (record) => {
+    const handleEdit = (record: AdminProduct) => {
         setEditingId(record._id);
         form.setFieldsValue({
+            // @ts-expect-error
+            // TODO(ts): BUG-9 code gốc ghi `name` và `size` nhưng AdminProduct không có trường này; form field là `nameProduct`
             name: record.name,
             price: record.price,
             discount: record.discount,
             description: record.description,
             category: record.categoryId,
+            // @ts-expect-error
+            // TODO(ts): BUG-9 `size` không tồn tại trên AdminProduct
             size: record.size,
             stock: record.stock,
         });
 
         // Set image files
         if (record.images && record.images.length > 0) {
-            const imageFiles = record.images.split(',').map((url, index) => ({
+            const imageFiles = record.images.split(',').map((url, index): UploadFile => ({
                 uid: `-${index}`,
                 name: `image-${index}.jpg`,
                 status: 'done',
@@ -145,7 +164,7 @@ function ManagerProduct() {
 
     // Upload props
 
-    const uploadProps = {
+    const uploadProps: UploadProps = {
         onRemove: (file) => {
             const index = fileList.indexOf(file);
             const newFileList = fileList.slice();
@@ -163,7 +182,7 @@ function ManagerProduct() {
     };
 
     // Table columns
-    const columns = [
+    const columns: ColumnsType<AdminProduct> = [
         {
             title: 'Tên sản phẩm',
             dataIndex: 'nameProduct',
@@ -173,7 +192,7 @@ function ManagerProduct() {
             title: 'Giá (VND)',
             dataIndex: 'price',
             key: 'price',
-            render: (price) => new Intl.NumberFormat('vi-VN').format(price),
+            render: (price: number) => new Intl.NumberFormat('vi-VN').format(price),
         },
         {
             title: 'Giảm giá (%)',
