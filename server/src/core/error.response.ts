@@ -13,7 +13,7 @@ class ErrorResponse extends Error {
 }
 
 export class ConflictRequestError extends ErrorResponse {
-    constructor(message: string = reasonPhrases.CONFLICT, statusCode: number = statusCodes.FORBIDDEN) {
+    constructor(message: string = reasonPhrases.CONFLICT, statusCode: number = statusCodes.CONFLICT) {
         super(message, statusCode);
     }
 }
