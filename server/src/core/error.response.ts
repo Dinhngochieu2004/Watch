@@ -19,7 +19,7 @@ export class ConflictRequestError extends ErrorResponse {
 }
 
 export class BadRequestError extends ErrorResponse {
-    constructor(message: string = reasonPhrases.CONFLICT, statusCode: number = statusCodes.FORBIDDEN) {
+    constructor(message: string = reasonPhrases.BAD_REQUEST, statusCode: number = statusCodes.BAD_REQUEST) {
         super(message, statusCode);
     }
 }
