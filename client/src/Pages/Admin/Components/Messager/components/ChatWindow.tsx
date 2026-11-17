@@ -3,6 +3,8 @@ import { Avatar, Input, Button, Typography, Empty } from 'antd';
 import { SendOutlined, UserOutlined } from '@ant-design/icons';
 import { useStore } from '../../../../../hooks/userStore';
 import { requestCreateMessageAdmin } from '../../../../../config/request';
+import type { MessageUser } from '../../../../../types/message';
+import type { ChatMessage } from '../../../../../types/store';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import 'dayjs/locale/vi';
@@ -12,9 +14,15 @@ dayjs.locale('vi');
 
 const { Text, Title } = Typography;
 
-function ChatWindow({ selectedUser, messages, setMessages }) {
+interface ChatWindowProps {
+    selectedUser: MessageUser;
+    messages: ChatMessage[];
+    setMessages: React.Dispatch<React.SetStateAction<ChatMessage[]>>;
+}
+
+function ChatWindow({ selectedUser, messages, setMessages }: ChatWindowProps) {
     const [inputValue, setInputValue] = useState('');
-    const messagesEndRef = useRef(null);
+    const messagesEndRef = useRef<HTMLDivElement>(null);
     const { dataUser, newMessageAdmin } = useStore();
 
     const scrollToBottom = () => {

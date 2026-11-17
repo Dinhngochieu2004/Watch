@@ -18,13 +18,14 @@ import { Line, Pie, Column } from '@ant-design/plots';
 
 import { requestAdmin, requestStatistical } from '../../../../config/request';
 import { useNavigate } from 'react-router-dom';
+import type { StatisticalData } from '../../../../types/statistical';
 
 const { Title, Text } = Typography;
 const { TabPane } = Tabs;
 const cx = classNames.bind(styles);
 
 function ManagerStatistical() {
-    const [statistical, setStatistical] = useState(null);
+    const [statistical, setStatistical] = useState<StatisticalData | null>(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Avatar, Badge, Input, List, Typography } from 'antd';
 import { SearchOutlined, UserOutlined } from '@ant-design/icons';
+import type { MessageUser } from '../../../../../types/message';
 
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
@@ -11,7 +12,15 @@ dayjs.locale('vi');
 
 const { Text } = Typography;
 
-function UserSidebar({ listUserMessage, selectedUser, onSelectUser, searchTerm, onSearchChange }) {
+interface UserSidebarProps {
+    listUserMessage: MessageUser[];
+    selectedUser: MessageUser | null;
+    onSelectUser: (user: MessageUser) => void;
+    searchTerm: string;
+    onSearchChange: (value: string) => void;
+}
+
+function UserSidebar({ listUserMessage, selectedUser, onSelectUser, searchTerm, onSearchChange }: UserSidebarProps) {
     const filteredUsers = listUserMessage.filter((user) =>
         user.fullName.toLowerCase().includes(searchTerm.toLowerCase()),
     );

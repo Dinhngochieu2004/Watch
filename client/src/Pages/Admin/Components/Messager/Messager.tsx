@@ -8,12 +8,14 @@ import {
     requestReadMessage,
 } from '../../../../config/request';
 import { useStore } from '../../../../hooks/userStore';
+import type { MessageUser } from '../../../../types/message';
+import type { ChatMessage } from '../../../../types/store';
 
 const Messager = () => {
-    const [selectedUser, setSelectedUser] = useState(null);
+    const [selectedUser, setSelectedUser] = useState<MessageUser | null>(null);
     const [searchTerm, setSearchTerm] = useState('');
-    const [messages, setMessages] = useState([]);
-    const [listUserMessage, setListUserMessage] = useState([]);
+    const [messages, setMessages] = useState<ChatMessage[]>([]);
+    const [listUserMessage, setListUserMessage] = useState<MessageUser[]>([]);
     const { dataUser, newMessageAdmin } = useStore();
 
     const fetchData = async () => {

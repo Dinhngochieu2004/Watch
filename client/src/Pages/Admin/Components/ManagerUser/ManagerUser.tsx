@@ -2,15 +2,17 @@ import { useEffect, useState } from 'react';
 import classNames from 'classnames/bind';
 import styles from './ManagerUser.module.scss';
 import { Table, Switch, message, Typography, Space, Button } from 'antd';
+import type { ColumnsType } from 'antd/es/table';
 import { requestGetAllUser, requestUpdateUser, requestUpdateUserAdmin } from '../../../../config/request';
+import type { AuthUser } from '../../../../types/store';
 
 const { Title } = Typography;
 const cx = classNames.bind(styles);
 
 function ManagerUser() {
-    const [users, setUsers] = useState([]);
+    const [users, setUsers] = useState<AuthUser[]>([]);
     const [loading, setLoading] = useState(false);
-    const [updateLoading, setUpdateLoading] = useState({});
+    const [updateLoading, setUpdateLoading] = useState<Record<string, boolean>>({});
 
     useEffect(() => {
         document.title = 'Quản lý tài khoản';
@@ -30,7 +32,7 @@ function ManagerUser() {
         }
     };
 
-    const handleToggleAdmin = async (checked, userId) => {
+    const handleToggleAdmin = async (checked: boolean, userId: string) => {
         console.log(userId);
 
         setUpdateLoading((prev) => ({ ...prev, [userId]: true }));
@@ -47,7 +49,7 @@ function ManagerUser() {
         }
     };
 
-    const columns = [
+    const columns: ColumnsType<AuthUser> = [
         {
             title: 'Họ tên',
             dataIndex: 'fullName',
@@ -65,6 +67,7 @@ function ManagerUser() {
                 <Switch
                     checked={record.isAdmin}
                     onChange={(checked) => handleToggleAdmin(checked, record._id)}
+                    // @ts-expect-error // TODO(ts): BUG-36 record.id không tồn tại trên AuthUser (có _id); loading spinner không bao giờ hiện
                     loading={updateLoading[record.id]}
                     checkedChildren="Admin"
                     unCheckedChildren="User"

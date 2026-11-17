@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Table, Button, Space, Modal, Form, Input, Upload, Tabs, Tag, Popconfirm } from 'antd';
+import type { ColumnsType } from 'antd/es/table';
+import type { UploadFile } from 'antd/es/upload/interface';
 import { PlusOutlined, EditOutlined, DeleteOutlined, UploadOutlined, EyeOutlined } from '@ant-design/icons';
 import { Editor } from '@tinymce/tinymce-react';
 // import { toast, ToastContainer } from 'react-toastify';
@@ -11,20 +13,21 @@ import {
     requestUploadImage,
     requestUploadImageBlog,
 } from '../../../../config/request';
+import type { Blog } from '../../../../types/blog';
 
 const { TabPane } = Tabs;
 
 function BlogAdmin() {
-    const [blogs, setBlogs] = useState([]);
+    const [blogs, setBlogs] = useState<Blog[]>([]);
     const [loading, setLoading] = useState(false);
     const [isModalVisible, setIsModalVisible] = useState(false);
-    const [editingBlog, setEditingBlog] = useState(null);
+    const [editingBlog, setEditingBlog] = useState<Blog | null>(null);
     const [form] = Form.useForm();
     const [activeTab, setActiveTab] = useState('1');
     const [previewVisible, setPreviewVisible] = useState(false);
-    const [previewBlog, setPreviewBlog] = useState(null);
+    const [previewBlog, setPreviewBlog] = useState<Blog | null>(null);
     const editorRef = useRef(null);
-    const [fileList, setFileList] = useState([]);
+    const [fileList, setFileList] = useState<UploadFile[]>([]);
 
     // Fetch blogs
     useEffect(() => {
@@ -108,6 +111,7 @@ function BlogAdmin() {
             const blogData = {
                 ...values,
                 content,
+                // @ts-expect-error // TODO(ts): image khởi tạo string nhưng requestUploadImageBlog trả object có .metadata
                 image: image?.metadata || values.image,
                 createdAt: new Date().toISOString(),
                 updatedAt: new Date().toISOString(),
@@ -150,7 +154,7 @@ function BlogAdmin() {
         return false; // Ngăn upload tự động
     };
 
-    const columns = [
+    const columns: ColumnsType<Blog> = [
         {
             title: 'Tiêu đề',
             dataIndex: 'title',
