@@ -1,11 +1,12 @@
-const modelCart = require('../models/cartUser.model');
-const modelProduct = require('../models/products.model');
-const modelCoupon = require('../models/coupon.model');
+import { Request, Response } from 'express';
+import modelCart from '../models/cartUser.model';
+import modelProduct from '../models/products.model';
+import modelCoupon from '../models/coupon.model';
 
-const { BadRequestError } = require('../core/error.response');
-const { Created, OK } = require('../core/success.response');
+import { BadRequestError } from '../core/error.response';
+import { Created, OK } from '../core/success.response';
 
-function calculateItemPrice(price, quantity, discount) {
+function calculateItemPrice(price: number, quantity: number, discount: number) {
     if (discount) {
         return Number(price * quantity - (price * quantity * discount) / 100);
     } else {
@@ -13,7 +14,7 @@ function calculateItemPrice(price, quantity, discount) {
     }
 }
 
-async function quantityProduct(productId, quantity) {
+async function quantityProduct(productId: string, quantity: number) {
     const findProduct = await modelProduct.findById(productId);
     if (!findProduct) {
         throw new BadRequestError('Sản phẩm không tồn tại');
@@ -26,8 +27,8 @@ async function quantityProduct(productId, quantity) {
 }
 
 class controllerCartUser {
-    async addToCart(req, res) {
-        const { id } = req.user;
+    async addToCart(req: Request, res: Response) {
+        const { id } = req.user!;
         const { productId, quantity } = req.body;
 
         if (!id || !productId) {
@@ -50,7 +51,7 @@ class controllerCartUser {
 
         if (findCartUser) {
             // Nếu đã có giỏ hàng
-            const findProduct = findCartUser.product.find((item) => item.productId.toString() === productId);
+            const findProduct = findCartUser.product.find((item: any) => item.productId.toString() === productId);
 
             if (findProduct) {
                 // Nếu sản phẩm đã có trong giỏ hàng, cập nhật số lượng
@@ -65,7 +66,7 @@ class controllerCartUser {
 
             // Lấy toàn bộ thông tin sản phẩm trong giỏ hàng
             const cartItems = await Promise.all(
-                findCartUser.product.map(async (item) => {
+                findCartUser.product.map(async (item: any) => {
                     const product = await modelProduct.findById(item.productId);
                     return {
                         item,
@@ -110,8 +111,8 @@ class controllerCartUser {
         }
     }
 
-    async getCart(req, res) {
-        const { id } = req.user;
+    async getCart(req: Request, res: Response) {
+        const { id } = req.user!;
         const findCartUser = await modelCart.findOne({ userId: id });
         const currentDate = new Date();
         const dataCoupon = await modelCoupon.find({
@@ -129,7 +130,7 @@ class controllerCartUser {
         }
 
         const cartItems = await Promise.all(
-            findCartUser.product.map(async (item) => {
+            findCartUser.product.map(async (item: any) => {
                 const product = await modelProduct.findById(item.productId);
                 return {
                     item,
@@ -145,8 +146,8 @@ class controllerCartUser {
         }).send(res);
     }
 
-    async deleteProductCart(req, res) {
-        const { id } = req.user;
+    async deleteProductCart(req: Request, res: Response) {
+        const { id } = req.user!;
         const { productId } = req.body;
 
         const findCartUser = await modelCart.findOne({ userId: id });
@@ -154,7 +155,7 @@ class controllerCartUser {
             throw new BadRequestError('Giỏ hàng không tồn tại');
         }
 
-        const findProduct = findCartUser.product.find((item) => item.productId.toString() === productId);
+        const findProduct = findCartUser.product.find((item: any) => item.productId.toString() === productId);
         if (!findProduct) {
             throw new BadRequestError('Sản phẩm không tồn tại trong giỏ hàng');
         }
@@ -169,7 +170,9 @@ class controllerCartUser {
         const itemPrice = calculateItemPrice(productInfo.price, findProduct.quantity, productInfo.discount);
 
         // Xóa sản phẩm khỏi giỏ hàng
-        findCartUser.product = findCartUser.product.filter((item) => item.productId.toString() !== productId);
+        findCartUser.product = findCartUser.product.filter(
+            (item: any) => item.productId.toString() !== productId,
+        );
         await modelProduct.findByIdAndUpdate(productId, { $inc: { stock: findProduct.quantity } });
         // Cập nhật tổng giá
         findCartUser.totalPrice = findCartUser.totalPrice - itemPrice;
@@ -182,8 +185,8 @@ class controllerCartUser {
         }).send(res);
     }
 
-    async updateProductCart(req, res) {
-        const { id } = req.user;
+    async updateProductCart(req: Request, res: Response) {
+        const { id } = req.user!;
         const { productId, quantity } = req.body;
 
         const findCartUser = await modelCart.findOne({ userId: id });
@@ -191,7 +194,7 @@ class controllerCartUser {
             throw new BadRequestError('Giỏ hàng không tồn tại');
         }
 
-        const findProduct = findCartUser.product.find((item) => item.productId.toString() === productId);
+        const findProduct = findCartUser.product.find((item: any) => item.productId.toString() === productId);
         if (!findProduct) {
             throw new BadRequestError('Sản phẩm không tồn tại trong giỏ hàng');
         }
@@ -220,8 +223,8 @@ class controllerCartUser {
         }).send(res);
     }
 
-    async updateInfoCart(req, res) {
-        const { id } = req.user;
+    async updateInfoCart(req: Request, res: Response) {
+        const { id } = req.user!;
         const { fullName, phone, address, note, nameCoupon } = req.body;
 
         const findCartUser = await modelCart.findOne({ userId: id });
@@ -244,4 +247,4 @@ class controllerCartUser {
     }
 }
 
-module.exports = new controllerCartUser();
+export = new controllerCartUser();

@@ -1,18 +1,17 @@
-const modelProduct = require('../models/products.model');
-const modelCategory = require('../models/category.model');
-const modelPreviewProduct = require('../models/previewProduct.model');
-const modelUser = require('../models/users.model');
-const modelCoupon = require('../models/coupon.model');
-
-const { BadRequestError } = require('../core/error.response');
-const { Created, OK } = require('../core/success.response');
-
-const dayjs = require('dayjs');
+import { Request, Response, NextFunction } from 'express';
+import modelProduct from '../models/products.model';
+import modelCategory from '../models/category.model';
+import modelPreviewProduct from '../models/previewProduct.model';
+import modelUser from '../models/users.model';
+import modelCoupon from '../models/coupon.model';
+import { BadRequestError } from '../core/error.response';
+import { Created, OK } from '../core/success.response';
+import dayjs from 'dayjs';
 
 class controllerProducts {
-    async uploadImages(req, res) {}
+    async uploadImages(req: Request, res: Response) {}
 
-    async createProduct(req, res) {
+    async createProduct(req: Request, res: Response) {
         const {
             nameProduct,
             modelNumber,
@@ -90,7 +89,7 @@ class controllerProducts {
         }).send(res);
     }
 
-    async getProductNew(req, res) {
+    async getProductNew(req: Request, res: Response) {
         // Lấy sản phẩm tạo trong 3 ngày trước
 
         const product = await modelProduct.find({});
@@ -107,7 +106,7 @@ class controllerProducts {
         }).send(res);
     }
 
-    async getProductById(req, res) {
+    async getProductById(req: Request, res: Response) {
         const { id } = req.query;
         const product = await modelProduct.findById(id);
         const relatedProducts = await modelProduct.find({
@@ -129,10 +128,10 @@ class controllerProducts {
         }).send(res);
     }
 
-    async getProductByCategory(req, res) {
+    async getProductByCategory(req: Request, res: Response) {
         const { category, price, discount } = req.query;
 
-        let query = { category };
+        let query: any = { category };
 
         if (category === 'all') {
             query = {};
@@ -140,7 +139,7 @@ class controllerProducts {
 
         // Add discount filter
         if (discount && discount !== '0') {
-            const discountValue = parseInt(discount) * 10; // Convert to percentage (1 -> 10%, 2 -> 20%, etc.)
+            const discountValue = parseInt(discount as string) * 10; // Convert to percentage (1 -> 10%, 2 -> 20%, etc.)
             query.discount = discountValue;
         }
 
@@ -175,7 +174,7 @@ class controllerProducts {
         }).send(res);
     }
 
-    async getAllProduct(req, res) {
+    async getAllProduct(req: Request, res: Response) {
         const products = await modelProduct.find();
         const data = await Promise.all(
             products.map(async (product) => {
@@ -190,7 +189,7 @@ class controllerProducts {
         }).send(res);
     }
 
-    async updateProduct(req, res) {
+    async updateProduct(req: Request, res: Response) {
         const { id, name, price, discount, description, category, size, stock, images } = req.body;
         const product = await modelProduct.findByIdAndUpdate(
             id,
@@ -204,7 +203,7 @@ class controllerProducts {
         }).send(res);
     }
 
-    async deleteProduct(req, res) {
+    async deleteProduct(req: Request, res: Response) {
         const { id } = req.query;
         const product = await modelProduct.findByIdAndDelete(id);
         if (!product) {
@@ -217,7 +216,7 @@ class controllerProducts {
         }).send(res);
     }
 
-    async getProductManufactured(req, res) {
+    async getProductManufactured(req: Request, res: Response) {
         const product = await modelProduct.find({ discount: { $gte: 10 } });
         new OK({
             message: 'Lấy sản phẩm sản xuất thành công',
@@ -226,7 +225,7 @@ class controllerProducts {
         }).send(res);
     }
 
-    async searchProduct(req, res, next) {
+    async searchProduct(req: Request, res: Response, next: NextFunction) {
         const { valueSearch } = req.query;
 
         const data = await modelProduct.find({
@@ -241,4 +240,4 @@ class controllerProducts {
     }
 }
 
-module.exports = new controllerProducts();
+export = new controllerProducts();
