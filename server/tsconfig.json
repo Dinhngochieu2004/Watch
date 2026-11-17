@@ -3,6 +3,7 @@
         "target": "ES2022",
         "module": "commonjs",
         "moduleResolution": "node10",
+        "ignoreDeprecations": "5.0",
         "allowJs": true,
         "checkJs": false,
         "strict": false,
