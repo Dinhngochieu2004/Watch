@@ -12,15 +12,12 @@ import type { Product } from '../../../types/product';
 function ProductByCategory() {
     const { category } = useStore();
 
-    // TODO(ts): BUG-24 bug có sẵn — khởi tạo `{}` nên lần fetch đầu gọi `?category=[object Object]` (chưa sửa trong đợt migrate)
-    const [selectedCategory, setSelectedCategory] = useState<string | object>({});
+    const [selectedCategory, setSelectedCategory] = useState<string>('');
     const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
 
     useEffect(() => {
         setSelectedCategory(category[0]?._id);
     }, [category]);
-
-    console.log(selectedCategory);
 
     const url = `/api/get-product-by-category?category=${selectedCategory}`;
     const { data } = useFetch<Product[]>(url);
