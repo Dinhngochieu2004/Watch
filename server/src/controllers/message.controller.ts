@@ -1,31 +1,33 @@
-const modelUser = require('../models/users.model');
-const modelMessage = require('../models/message.model');
+import { Request, Response } from 'express';
+import modelUser from '../models/users.model';
+import modelMessage from '../models/message.model';
 
-const { BadRequestError } = require('../core/error.response');
-const { Created, OK } = require('../core/success.response');
-const { getIO, connectedUsers } = require('../socket');
+import { BadRequestError } from '../core/error.response';
+import { Created, OK } from '../core/success.response';
+import { getIO, connectedUsers } from '../socket';
 
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
-function getConversationId(userA, userB) {
+function getConversationId(userA: string, userB: string): string {
     return [userA.toString(), userB.toString()].sort().join('_');
 }
 
 class MessageController {
-    async createMessage(req, res) {
+    async createMessage(req: Request, res: Response) {
         const findAdmin = await modelUser.findOne({ isAdmin: true });
-        const { id } = req.user;
+        const { id } = req.user!;
         const { text } = req.body;
+        // TODO(ts): findAdmin có thể null; giữ hành vi gốc (ném TypeError)
         const newMessage = await modelMessage.create({
             senderId: id,
-            receiverId: findAdmin.id,
-            conversationId: getConversationId(id, findAdmin.id),
+            receiverId: findAdmin!.id,
+            conversationId: getConversationId(id, findAdmin!.id),
             text,
         });
 
         const io = getIO();
 
-        const receiverSocketId = connectedUsers.get(findAdmin._id.toString());
+        const receiverSocketId = connectedUsers.get(findAdmin!._id!.toString());
 
         if (receiverSocketId) {
             io.to(receiverSocketId).emit('newMessage', newMessage);
@@ -39,8 +41,8 @@ class MessageController {
         }).send(res);
     }
 
-    async createMessageAdmin(req, res) {
-        const { id } = req.user;
+    async createMessageAdmin(req: Request, res: Response) {
+        const { id } = req.user!;
         const { receiverId, text } = req.body;
         const newMessage = await modelMessage.create({
             senderId: id,
@@ -65,8 +67,8 @@ class MessageController {
         }).send(res);
     }
 
-    async getAllUserMessage(req, res) {
-        const { id } = req.user;
+    async getAllUserMessage(req: Request, res: Response) {
+        const { id } = req.user!;
 
         const result = await modelMessage.aggregate([
             {
@@ -150,26 +152,27 @@ class MessageController {
         new OK({ message: 'Lấy tin nhắn thành công', metadata: result }).send(res);
     }
 
-    async getMessage(req, res) {
-        const { senderId, receiverId } = req.query;
+    async getMessage(req: Request, res: Response) {
+        const { senderId, receiverId } = req.query as Record<string, string>;
         const convId = getConversationId(senderId, receiverId);
         const data = await modelMessage.find({ conversationId: convId });
 
         new OK({ message: 'Lấy tin nhắn thành công', metadata: data }).send(res);
     }
 
-    async getMessageUser(req, res) {
-        const { id } = req.user;
+    async getMessageUser(req: Request, res: Response) {
+        const { id } = req.user!;
         const data = await modelMessage.findOne({ senderId: id });
-        const convId = getConversationId(id, data.receiverId);
+        // TODO(ts): data có thể null; giữ hành vi gốc (ném TypeError)
+        const convId = getConversationId(id, data!.receiverId!.toString());
         const dataMessage = await modelMessage.find({ conversationId: convId });
 
         new OK({ message: 'Lấy tin nhắn thành công', metadata: dataMessage }).send(res);
     }
 
-    async readMessage(req, res) {
-        const { id } = req.user;
-        const { receiverId } = req.query;
+    async readMessage(req: Request, res: Response) {
+        const { id } = req.user!;
+        const { receiverId } = req.query as Record<string, string>;
         const convId = getConversationId(id, receiverId);
         const data = await modelMessage.updateMany(
             { conversationId: convId, isRead: false },
@@ -180,4 +183,4 @@ class MessageController {
     }
 }
 
-module.exports = new MessageController();
+export = new MessageController();

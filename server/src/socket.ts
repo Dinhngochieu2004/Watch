@@ -1,14 +1,16 @@
-const { Server } = require('socket.io');
-const { verifyToken } = require('./services/tokenSevices');
-const modelUser = require('./models/users.model');
+import { Server, Socket } from 'socket.io';
+import type { Server as HttpServer } from 'http';
+import { verifyToken } from './services/tokenSevices';
+import modelUser from './models/users.model';
+import type { AuthPayload } from './types/auth';
 
-require('dotenv').config();
+import 'dotenv/config';
 
-let io;
+let io: Server | undefined;
 
-const connectedUsers = new Map();
+const connectedUsers: Map<string, string> = new Map();
 
-async function initSocket(server) {
+async function initSocket(server: HttpServer): Promise<Server> {
     io = new Server(server, {
         cors: {
             origin: process.env.DOMAIN_URL,
@@ -16,12 +18,13 @@ async function initSocket(server) {
         },
     });
 
-    io.on('connection', async (socket) => {
+    io.on('connection', async (socket: Socket) => {
         console.log('A user connected:', socket.id);
 
         const cookieHeader = socket.handshake.headers.cookie;
 
-        const tokenCookie = cookieHeader
+        // TODO(ts): cookieHeader có thể undefined; giữ hành vi gốc (ném TypeError khi không có cookie)
+        const tokenCookie = cookieHeader!
             .split(';')
             .map((c) => c.trim())
             .find((c) => c.startsWith('token='));
@@ -30,15 +33,15 @@ async function initSocket(server) {
 
         const token = tokenCookie.split('=')[1];
 
-        const { id } = await verifyToken(token);
+        const { id } = (await verifyToken(token)) as AuthPayload;
 
         socket.userId = id;
 
-        connectedUsers.set(socket.userId, socket.id);
+        connectedUsers.set(socket.userId!, socket.id);
 
         await modelUser.updateOne({ _id: socket.userId }, { lastLoginAt: new Date(), isOnline: true });
 
-        socket.on('userConnected', async (userId) => {
+        socket.on('userConnected', async (userId: string) => {
             console.log(`User ${userId} connected with socket ID: ${socket.id}`);
         });
 
@@ -51,16 +54,16 @@ async function initSocket(server) {
                 console.log('User not found');
             }
             console.log('User disconnected:', socket.id);
-            connectedUsers.delete(socket.userId);
+            connectedUsers.delete(socket.userId!);
         });
     });
 
     return io;
 }
 
-function getIO() {
+function getIO(): Server {
     if (!io) throw new Error('Socket.io chưa được khởi tạo!');
     return io;
 }
 
-module.exports = { initSocket, getIO, connectedUsers };
+export { initSocket, getIO, connectedUsers };
