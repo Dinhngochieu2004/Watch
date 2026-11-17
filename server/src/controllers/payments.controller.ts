@@ -1,31 +1,33 @@
-const modelPayments = require('../models/payments.model');
-const modelCart = require('../models/cartUser.model');
-const modelProduct = require('../models/products.model');
-const modelCoupon = require('../models/coupon.model');
+import { Request, Response, NextFunction } from 'express';
+import modelPayments from '../models/payments.model';
+import modelCart from '../models/cartUser.model';
+import modelProduct from '../models/products.model';
+import modelCoupon from '../models/coupon.model';
 
-const { BadRequestError } = require('../core/error.response');
-const { Created, OK } = require('../core/success.response');
+import { BadRequestError } from '../core/error.response';
+import { Created, OK } from '../core/success.response';
 
-const querystring = require('querystring');
+import querystring from 'querystring';
 
-const crypto = require('crypto');
-const axios = require('axios');
+import * as crypto from 'crypto';
+import axios from 'axios';
 
-const { VNPay, ignoreLogger, ProductCode, VnpLocale, dateFormat } = require('vnpay');
+import { VNPay, ignoreLogger, ProductCode, VnpLocale, dateFormat } from 'vnpay';
 
-require('dotenv').config();
+import 'dotenv/config';
 
-async function caclulateTotalPrice(cart) {
+async function caclulateTotalPrice(cart: any) {
     if (cart.nameCoupon) {
         const findCoupon = await modelCoupon.findOne({ _id: cart.nameCoupon });
-        return cart.totalPrice - findCoupon.discount;
+        // TODO(ts): findCoupon có thể null; giữ hành vi gốc (ném TypeError nếu không tìm thấy coupon)
+        return cart.totalPrice - findCoupon!.discount;
     }
     return cart.totalPrice;
 }
 
 class controllerPayments {
-    async createPayment(req, res) {
-        const { id } = req.user;
+    async createPayment(req: Request, res: Response) {
+        const { id } = req.user!;
         const { typePayment } = req.body;
         if (!typePayment) {
             throw new BadRequestError('Vui lòng chọn phương thức thanh toán');
@@ -59,14 +61,14 @@ class controllerPayments {
             }).send(res);
         }
         if (typePayment === 'VNPAY') {
-            const vnpay = await new VNPay({
+            const vnpay = new VNPay({
                 // Thông tin cấu hình bắt buộc
-                tmnCode: process.env.VNPAY_TMN_CODE,
-                secureSecret: process.env.VNPAY_SECRET_KEY,
+                tmnCode: process.env.VNPAY_TMN_CODE as string,
+                secureSecret: process.env.VNPAY_SECRET_KEY as string,
                 vnpayHost: 'https://sandbox.vnpayment.vn/merchantv2',
                 // Cấu hình tùy chọn
                 testMode: true, // Chế độ test
-                hashAlgorithm: 'SHA512', // Thuật toán mã hóa
+                hashAlgorithm: 'SHA512' as any, // TODO(ts): vnpay đổi sang enum HashAlgorithm; giữ string để không đổi hành vi
                 enableLog: true, // Bật/tắt ghi log
                 loggerFn: ignoreLogger, // Hàm xử lý log tùy chỉnh
             });
@@ -76,8 +78,8 @@ class controllerPayments {
             const resVnpay = vnpay.buildPaymentUrl({
                 vnp_Amount: await caclulateTotalPrice(findCart), //
                 vnp_IpAddr: '127.0.0.1', //
-                vnp_TxnRef: findCart._id, //
-                vnp_OrderInfo: findCart._id, //
+                vnp_TxnRef: findCart._id as any, // TODO(ts): Mongoose ObjectId, VNPay lib muốn string
+                vnp_OrderInfo: findCart._id as any, // TODO(ts): Mongoose ObjectId, VNPay lib muốn string
                 vnp_OrderType: ProductCode.Other,
                 vnp_ReturnUrl: `http://localhost:3000/api/check-payment-vnpay`, //
                 vnp_Locale: VnpLocale.VN, // 'vn' hoặc 'en'
@@ -92,7 +94,7 @@ class controllerPayments {
             }).send(res);
         }
         if (typePayment === 'MOMO') {
-            const { id } = req.user;
+            const { id } = req.user!;
             const findCart = await modelCart.findOne({ userId: id });
             if (!findCart) {
                 throw new BadRequestError('Giỏ hàng không tồn tại');
@@ -140,7 +142,10 @@ class controllerPayments {
             //puts raw signature
 
             //signature
-            var signature = crypto.createHmac('sha256', secretkey).update(rawSignature).digest('hex');
+            var signature = crypto
+                .createHmac('sha256', secretkey as string)
+                .update(rawSignature)
+                .digest('hex');
 
             //json object send to MoMo endpoint
             const requestBody = JSON.stringify({
@@ -167,26 +172,27 @@ class controllerPayments {
         }
     }
 
-    async checkPaymentVnpay(req, res) {
-        const { vnp_OrderInfo, vnp_ResponseCode } = req.query;
+    async checkPaymentVnpay(req: Request, res: Response) {
+        const { vnp_OrderInfo, vnp_ResponseCode } = req.query as Record<string, string>;
         try {
             if (vnp_ResponseCode === '00') {
                 const findCart = await modelCart.findOne({ _id: vnp_OrderInfo });
+                // TODO(ts): findCart có thể null; giữ hành vi gốc (ném TypeError)
                 const newPayment = new modelPayments({
-                    fullName: findCart.fullName,
-                    phone: findCart.phone,
-                    address: findCart.address,
-                    product: findCart.product,
+                    fullName: findCart!.fullName,
+                    phone: findCart!.phone,
+                    address: findCart!.address,
+                    product: findCart!.product,
                     total: findCart?.totalPrice,
                     paymentMethod: 'VNPAY',
-                    userId: findCart.userId,
+                    userId: findCart!.userId,
                     status: 'pending',
-                    nameCoupon: findCart.nameCoupon,
-                    note: findCart.note,
+                    nameCoupon: findCart!.nameCoupon,
+                    note: findCart!.note,
                 });
                 await newPayment.save();
-                await modelCoupon.updateOne({ _id: findCart.nameCoupon }, { $inc: { quantity: -1 } });
-                await findCart.deleteOne();
+                await modelCoupon.updateOne({ _id: findCart!.nameCoupon }, { $inc: { quantity: -1 } });
+                await findCart!.deleteOne();
                 return res.redirect(`${process.env.DOMAIN_URL}/payments/${newPayment._id}`);
             }
         } catch (error) {
@@ -195,51 +201,54 @@ class controllerPayments {
         }
     }
 
-    async checkPaymentMomo(req, res, next) {
-        const { orderInfo, resultCode } = req.query;
+    async checkPaymentMomo(req: Request, res: Response, next: NextFunction) {
+        const { orderInfo, resultCode } = req.query as Record<string, string>;
         if (resultCode === '0') {
             const result = orderInfo.split(' ')[2];
 
             const findCart = await modelCart.findOne({ _id: result });
 
+            // TODO(ts): findCart có thể null; giữ hành vi gốc
             const newPayment = new modelPayments({
-                fullName: findCart.fullName,
-                phone: findCart.phone,
-                address: findCart.address,
-                product: findCart.product,
+                fullName: findCart!.fullName,
+                phone: findCart!.phone,
+                address: findCart!.address,
+                product: findCart!.product,
                 total: findCart?.totalPrice,
-                nameCoupon: findCart.nameCoupon,
+                nameCoupon: findCart!.nameCoupon,
                 paymentMethod: 'MOMO',
-                userId: findCart.userId,
-                note: findCart.note,
+                userId: findCart!.userId,
+                note: findCart!.note,
                 status: 'pending',
             });
 
             await newPayment.save();
-            await modelCoupon.updateOne({ _id: findCart.nameCoupon }, { $inc: { quantity: -1 } });
-            await findCart.deleteOne();
+            await modelCoupon.updateOne({ _id: findCart!.nameCoupon }, { $inc: { quantity: -1 } });
+            await findCart!.deleteOne();
             return res.redirect(`${process.env.DOMAIN_URL}/payments/${newPayment._id}`);
         }
     }
 
-    async getPaymentSuccess(req, res) {
-        const { idPayment } = req.query;
-        const { id } = req.user;
+    async getPaymentSuccess(req: Request, res: Response) {
+        const { idPayment } = req.query as Record<string, string>;
+        const { id } = req.user!;
         const findPayment = await modelPayments.findOne({ _id: idPayment, userId: id });
         if (!findPayment) {
             throw new BadRequestError('Không tìm thấy đơn hàng');
         }
 
         const products = await Promise.all(
-            findPayment.product.map(async (item) => {
+            findPayment.product.map(async (item: any) => {
                 const product = await modelProduct.findOne({ _id: item.productId });
-                const price = product.discount > 0 ? product.price * (1 - product.discount / 100) : product.price;
+                // TODO(ts): product có thể null; giữ hành vi gốc (ném TypeError)
+                const price =
+                    product!.discount > 0 ? product!.price * (1 - product!.discount / 100) : product!.price;
                 return {
                     id: item.productId,
-                    nameProduct: product.nameProduct,
+                    nameProduct: product!.nameProduct,
                     price: price,
                     quantity: item.quantity,
-                    image: product.images.split(',')[0],
+                    image: product!.images.split(',')[0],
                 };
             }),
         );
@@ -263,15 +272,15 @@ class controllerPayments {
         }).send(res);
     }
 
-    async getOrderUser(req, res) {
+    async getOrderUser(req: Request, res: Response) {
         try {
-            const { id } = req.user;
+            const { id } = req.user!;
             const orders = await modelPayments.find({ userId: id }).sort({ createdAt: -1 });
 
             const ordersWithProducts = await Promise.all(
                 orders.map(async (order) => {
                     const productsDetails = await Promise.all(
-                        order.product.map(async (item) => {
+                        order.product.map(async (item: any) => {
                             const product = await modelProduct.findOne({ _id: item.productId });
                             if (!product) return null;
 
@@ -290,7 +299,7 @@ class controllerPayments {
 
                     return {
                         orderId: order._id,
-                        createdAt: order.createdAt,
+                        createdAt: (order as any).createdAt, // TODO(ts): timestamps không có trong IPayment; Mongoose sinh runtime
                         fullName: order.fullName,
                         phone: order.phone,
                         address: order.address,
@@ -314,8 +323,8 @@ class controllerPayments {
         }
     }
 
-    async cancelOrder(req, res) {
-        const { id } = req.user;
+    async cancelOrder(req: Request, res: Response) {
+        const { id } = req.user!;
         const { idOrder } = req.body;
         const findOrder = await modelPayments.findOne({ _id: idOrder, userId: id });
         if (!findOrder) {
@@ -327,31 +336,36 @@ class controllerPayments {
         new OK({ message: 'Đơn hàng đã được hủy bỏ' }).send(res);
     }
 
-    async getOrderAdmin(req, res) {
+    async getOrderAdmin(req: Request, res: Response) {
         const orders = await modelPayments.find().sort({ createdAt: -1 });
         const data = await Promise.all(
             orders.map(async (order) => {
-                const products = await modelProduct.find({ _id: { $in: order.product.map((item) => item.productId) } });
+                const products = await modelProduct.find({
+                    _id: { $in: order.product.map((item: any) => item.productId) },
+                });
+                // @ts-expect-error // TODO(ts): _doc là internal của Mongoose; giữ hành vi gốc
                 return { ...order._doc, products };
             }),
         );
         new OK({ message: 'Lấy đơn hàng thành công', metadata: data }).send(res);
     }
 
-    async updateOrderStatus(req, res) {
+    async updateOrderStatus(req: Request, res: Response) {
         const { status, idOrder } = req.body;
 
         const findOrder = await modelPayments.findOne({ _id: idOrder });
 
-        findOrder.status = status;
-        await findOrder.save();
+        // TODO(ts): findOrder có thể null; giữ hành vi gốc
+        findOrder!.status = status;
+        await findOrder!.save();
 
         if (status === 'delivered') {
             await Promise.all(
-                findOrder.product.map(async (item) => {
+                findOrder!.product.map(async (item: any) => {
                     const product = await modelProduct.findOne({ _id: item.productId });
-                    product.soldCount += item.quantity;
-                    await product.save();
+                    // TODO(ts): product có thể null; giữ hành vi gốc
+                    (product as any).soldCount += item.quantity;
+                    await product!.save();
                 }),
             );
         }
@@ -359,4 +373,4 @@ class controllerPayments {
     }
 }
 
-module.exports = new controllerPayments();
+export = new controllerPayments();
