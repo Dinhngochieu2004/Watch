@@ -1,12 +1,11 @@
-const jwt = require('jsonwebtoken');
-const crypto = require('crypto');
-const modelApiKey = require('../models/apiKey.model');
-const { BadUserRequestError } = require('../core/error.response');
-const { jwtDecode } = require('jwt-decode');
+import jwt from 'jsonwebtoken';
+import crypto from 'crypto';
+import modelApiKey from '../models/apiKey.model';
+import { BadUserRequestError } from '../core/error.response';
+import { jwtDecode } from 'jwt-decode';
+import 'dotenv/config';
 
-require('dotenv').config();
-
-const createApiKey = async (userId) => {
+const createApiKey = async (userId: string) => {
     const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
 
     const privateKeyString = privateKey.export({ type: 'pkcs8', format: 'pem' });
@@ -16,7 +15,7 @@ const createApiKey = async (userId) => {
     return await newApiKey.save();
 };
 
-const createToken = async (payload) => {
+const createToken = async (payload: { id: string }) => {
     const findApiKey = await modelApiKey.findOne({ userId: payload.id.toString() });
 
     if (!findApiKey?.privateKey) {
@@ -24,12 +23,12 @@ const createToken = async (payload) => {
     }
 
     return jwt.sign(payload, findApiKey.privateKey, {
-        algorithm: 'RS256', // Quan trọng: Phải chỉ định thuật toán khi dùng RSA
+        algorithm: 'RS256',
         expiresIn: '15m',
     });
 };
 
-const createRefreshToken = async (payload) => {
+const createRefreshToken = async (payload: { id: string }) => {
     const findApiKey = await modelApiKey.findOne({ userId: payload.id.toString() });
 
     if (!findApiKey?.privateKey) {
@@ -42,16 +41,16 @@ const createRefreshToken = async (payload) => {
     });
 };
 
-const verifyToken = async (token) => {
+const verifyToken = async (token: string) => {
     try {
-        const { id } = jwtDecode(token);
+        const { id } = jwtDecode<{ id: string }>(token);
         const findApiKey = await modelApiKey.findOne({ userId: id });
 
         if (!findApiKey) {
             throw new BadUserRequestError('Vui lòng đăng nhập lại');
         }
 
-        return jwt.verify(token, findApiKey.publicKey, {
+        return jwt.verify(token, findApiKey.publicKey!, {
             algorithms: ['RS256'],
         });
     } catch (error) {
@@ -59,9 +58,4 @@ const verifyToken = async (token) => {
     }
 };
 
-module.exports = {
-    createApiKey,
-    createToken,
-    createRefreshToken,
-    verifyToken,
-};
+export { createApiKey, createToken, createRefreshToken, verifyToken };

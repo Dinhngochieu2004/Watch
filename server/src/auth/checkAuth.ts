@@ -1,46 +1,44 @@
-const { BadUserRequestError } = require('../core/error.response');
-const { verifyToken } = require('../services/tokenSevices');
-const modelUser = require('../models/users.model');
+import { Request, Response, NextFunction } from 'express';
+import { BadUserRequestError } from '../core/error.response';
+import { verifyToken } from '../services/tokenSevices';
+import modelUser from '../models/users.model';
+import { AuthPayload } from '../types/auth';
 
-const asyncHandler = (fn) => {
-    return (req, res, next) => {
+const asyncHandler = (fn: (req: Request, res: Response, next: NextFunction) => Promise<void>) => {
+    return (req: Request, res: Response, next: NextFunction) => {
         fn(req, res, next).catch(next);
     };
 };
 
-const authUser = async (req, res, next) => {
+const authUser = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const user = req.cookies.token;
         if (!user) throw new BadUserRequestError('Vui lòng đăng nhập');
         const token = user;
         const decoded = await verifyToken(token);
-        req.user = decoded;
+        req.user = decoded as AuthPayload;
         next();
     } catch (error) {
         next(error);
     }
 };
 
-const authAdmin = async (req, res, next) => {
+const authAdmin = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const user = req.cookies.token;
         if (!user) throw new BadUserRequestError('Bạn không có quyền truy cập');
         const token = user;
         const decoded = await verifyToken(token);
-        const { id } = decoded;
+        const { id } = decoded as AuthPayload;
         const findUser = await modelUser.findById(id);
         if (findUser?.isAdmin === false) {
             throw new BadUserRequestError('Bạn không có quyền truy cập');
         }
-        req.user = decoded;
+        req.user = decoded as AuthPayload;
         next();
     } catch (error) {
         next(error);
     }
 };
 
-module.exports = {
-    asyncHandler,
-    authUser,
-    authAdmin,
-};
+export { asyncHandler, authUser, authAdmin };
