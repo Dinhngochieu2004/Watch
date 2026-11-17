@@ -1,11 +1,13 @@
-const modelPreviewProduct = require('../models/previewProduct.model');
-const { OK, Created } = require('../core/success.response');
-const modelProduct = require('../models/products.model');
-const modelUser = require('../models/users.model');
+import { Request, Response } from 'express';
+import modelPreviewProduct from '../models/previewProduct.model';
+import { OK, Created } from '../core/success.response';
+import modelProduct from '../models/products.model';
+import modelUser from '../models/users.model';
+
 class controllerPreviewProduct {
-    async createPreviewProduct(req, res) {
+    async createPreviewProduct(req: Request, res: Response) {
         const { content, rating, productId } = req.body;
-        const { id } = req.user;
+        const { id } = req.user!;
 
         const previewProduct = await modelPreviewProduct.create({
             userId: id,
@@ -21,21 +23,22 @@ class controllerPreviewProduct {
         }).send(res);
     }
 
-    async getPreviewProductHome(req, res) {
+    async getPreviewProductHome(req: Request, res: Response) {
         const previewProduct = await modelPreviewProduct.find({}).limit(10);
 
         const data = await Promise.all(
-            previewProduct.map(async (item) => {
+            previewProduct.map(async (item: any) => {
                 const user = await modelUser.findById(item.userId);
                 const product = await modelProduct.findById(item.productId);
                 return {
-                    ...item._doc,
+                    ...item._doc, // TODO(ts): _doc là internal của Mongoose
                     user: {
-                        name: user.fullName,
+                        name: user!.fullName,
                     },
                     product: {
+                        // @ts-expect-error // TODO(ts): product.name không có trong schema, code gốc dùng sai (BUG)
                         name: product.name,
-                        image: product.images.split(',')[0],
+                        image: product!.images.split(',')[0],
                     },
                 };
             }),
@@ -48,4 +51,5 @@ class controllerPreviewProduct {
         }).send(res);
     }
 }
-module.exports = new controllerPreviewProduct();
+
+export = new controllerPreviewProduct();

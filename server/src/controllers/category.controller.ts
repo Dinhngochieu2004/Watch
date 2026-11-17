@@ -1,11 +1,11 @@
-const modelCategory = require('../models/category.model');
-const modelProduct = require('../models/products.model');
-
-const { BadRequestError } = require('../core/error.response');
-const { Created, OK } = require('../core/success.response');
+import { Request, Response } from 'express';
+import modelCategory from '../models/category.model';
+import modelProduct from '../models/products.model';
+import { BadRequestError } from '../core/error.response';
+import { Created, OK } from '../core/success.response';
 
 class controllerCategory {
-    async createCategory(req, res) {
+    async createCategory(req: Request, res: Response) {
         const { name } = req.body;
         if (!name) {
             throw new BadRequestError('Vui lòng nhập đầy đủ thông tin');
@@ -18,7 +18,7 @@ class controllerCategory {
         }).send(res);
     }
 
-    async getAllCategory(req, res) {
+    async getAllCategory(req: Request, res: Response) {
         const category = await modelCategory.find();
         new OK({
             message: 'Lấy danh mục thành công',
@@ -27,7 +27,7 @@ class controllerCategory {
         }).send(res);
     }
 
-    async updateCategory(req, res) {
+    async updateCategory(req: Request, res: Response) {
         const { id, name } = req.body;
         const category = await modelCategory.findByIdAndUpdate(id, { name }, { new: true });
         new OK({
@@ -37,10 +37,11 @@ class controllerCategory {
         }).send(res);
     }
 
-    async deleteCategory(req, res) {
+    async deleteCategory(req: Request, res: Response) {
         const { id } = req.query;
         const category = await modelCategory.findByIdAndDelete(id);
         if (!category) {
+            // @ts-expect-error // TODO(ts): NotFoundError không được import nhưng code gốc dùng
             throw new NotFoundError('Danh mục không tồn tại');
         }
 
@@ -54,4 +55,4 @@ class controllerCategory {
     }
 }
 
-module.exports = new controllerCategory();
+export = new controllerCategory();

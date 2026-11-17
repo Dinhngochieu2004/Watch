@@ -1,13 +1,13 @@
-const modelCoupon = require('../models/coupon.model');
-const modelCart = require('../models/cartUser.model');
-const modelProduct = require('../models/products.model');
-const { BadRequestError } = require('../core/error.response');
-const { OK } = require('../core/success.response');
-
-const dayjs = require('dayjs');
+import { Request, Response } from 'express';
+import modelCoupon from '../models/coupon.model';
+import modelCart from '../models/cartUser.model';
+import modelProduct from '../models/products.model';
+import { BadRequestError } from '../core/error.response';
+import { OK } from '../core/success.response';
+import dayjs from 'dayjs';
 
 class controllerCoupon {
-    async createCoupon(req, res) {
+    async createCoupon(req: Request, res: Response) {
         const { nameCoupon, discount, quantity, startDate, endDate, minPrice } = req.body;
         if (!nameCoupon || !discount || !quantity || !startDate || !endDate || !minPrice) {
             return res.status(400).json({ message: 'Vui lòng nhập đầy đủ thông tin' });
@@ -24,8 +24,8 @@ class controllerCoupon {
         return res.status(201).json({ message: 'Tạo mã giảm giá thành công' });
     }
 
-    async getCoupons(req, res) {
-        const { id } = req.user;
+    async getCoupons(req: Request, res: Response) {
+        const { id } = req.user!;
         const today = dayjs().toDate(); // Lấy ngày hiện tại dạng `Date`
 
         const findCart = await modelCart.findOne({ userId: id });
@@ -38,6 +38,7 @@ class controllerCoupon {
             startDate: { $lte: today }, // Ngày bắt đầu <= hôm nay
             endDate: { $gte: today }, // Ngày kết thúc >= hôm nay
             quantity: { $gt: 0 }, // Số lượng > 0
+            // @ts-expect-error // TODO(ts): totalCartBefore không có trong schema nhưng code gốc dùng
             minPrice: { $lte: findCart.totalCartBefore },
         });
 
@@ -47,12 +48,12 @@ class controllerCoupon {
         });
     }
 
-    async getAllCoupon(req, res) {
+    async getAllCoupon(req: Request, res: Response) {
         const dataCoupon = await modelCoupon.find();
 
         const data = await Promise.all(
             dataCoupon.map(async (coupon) => {
-                return { ...coupon._doc };
+                return { ...(coupon as any)._doc }; // TODO(ts): _doc là internal của Mongoose
             }),
         );
         return res.status(200).json({
@@ -61,7 +62,7 @@ class controllerCoupon {
         });
     }
 
-    async deleteCoupon(req, res) {
+    async deleteCoupon(req: Request, res: Response) {
         try {
             const { id } = req.query;
             await modelCoupon.findByIdAndDelete(id);
@@ -71,7 +72,7 @@ class controllerCoupon {
         }
     }
 
-    async updateCoupon(req, res) {
+    async updateCoupon(req: Request, res: Response) {
         const { _id, nameCoupon, discount, quantity, startDate, endDate, minPrice, productUsed } = req.body;
         await modelCoupon.findByIdAndUpdate(_id, {
             nameCoupon,
@@ -86,4 +87,4 @@ class controllerCoupon {
     }
 }
 
-module.exports = new controllerCoupon();
+export = new controllerCoupon();

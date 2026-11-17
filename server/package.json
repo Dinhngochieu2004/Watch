@@ -43,6 +43,7 @@
         "@biomejs/biome": "^1.9.4",
         "@types/express": "^4.17.25",
         "@types/jsonwebtoken": "^9.0.10",
+        "@types/multer": "^2.3.0",
         "@types/node": "^20.19.43",
         "@types/supertest": "^7.2.1",
         "mongodb-memory-server": "^10.4.3",

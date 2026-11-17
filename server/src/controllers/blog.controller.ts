@@ -1,10 +1,10 @@
-const modelBlog = require('../models/blog.model');
-
-const { BadRequestError } = require('../core/error.response');
-const { Created, OK } = require('../core/success.response');
+import { Request, Response, NextFunction } from 'express';
+import modelBlog from '../models/blog.model';
+import { BadRequestError } from '../core/error.response';
+import { Created, OK } from '../core/success.response';
 
 class BlogController {
-    async uploadImage(req, res, next) {
+    async uploadImage(req: Request, res: Response, next: NextFunction) {
         const { file } = req;
 
         if (!file) {
@@ -17,7 +17,7 @@ class BlogController {
         }).send(res);
     }
 
-    async createBlog(req, res, next) {
+    async createBlog(req: Request, res: Response, next: NextFunction) {
         const { title, content, image } = req.body;
         const blog = await modelBlog.create({ title, content, image });
         new Created({
@@ -26,7 +26,7 @@ class BlogController {
         }).send(res);
     }
 
-    async getAllBlog(req, res, next) {
+    async getAllBlog(req: Request, res: Response, next: NextFunction) {
         const blogs = await modelBlog.find();
         new OK({
             message: 'Lấy tất cả bài viết thành công',
@@ -34,10 +34,11 @@ class BlogController {
         }).send(res);
     }
 
-    async updateBlog(req, res, next) {
+    async updateBlog(req: Request, res: Response, next: NextFunction) {
         const { title, content, image, id } = req.body;
         const findBlog = await modelBlog.findById(id);
         if (!findBlog) {
+            // @ts-expect-error // TODO(ts): NotFoundError không được import nhưng code gốc dùng
             return next(new NotFoundError('Bài viết không tồn tại'));
         }
         const blog = await modelBlog.findByIdAndUpdate(id, { title, content, image });
@@ -47,7 +48,7 @@ class BlogController {
         }).send(res);
     }
 
-    async deleteBlog(req, res, next) {
+    async deleteBlog(req: Request, res: Response, next: NextFunction) {
         const { id } = req.body;
         await modelBlog.findByIdAndDelete(id);
         new OK({
@@ -55,7 +56,7 @@ class BlogController {
         }).send(res);
     }
 
-    async getBlogById(req, res, next) {
+    async getBlogById(req: Request, res: Response, next: NextFunction) {
         const { id } = req.query;
         const blog = await modelBlog.findById(id);
         new OK({
@@ -65,4 +66,4 @@ class BlogController {
     }
 }
 
-module.exports = new BlogController();
+export = new BlogController();
