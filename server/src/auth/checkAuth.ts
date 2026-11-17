@@ -4,7 +4,8 @@ import { verifyToken } from '../services/tokenSevices';
 import modelUser from '../models/users.model';
 import { AuthPayload } from '../types/auth';
 
-const asyncHandler = (fn: (req: Request, res: Response, next: NextFunction) => Promise<void>) => {
+// TODO(ts): widened to Promise<any> because several handlers `return res.redirect(...)` or `return res.status(...).json(...)` which yields Promise<Response>; runtime is unchanged (the returned value is discarded via .catch(next))
+const asyncHandler = (fn: (req: Request, res: Response, next: NextFunction) => Promise<any>) => {
     return (req: Request, res: Response, next: NextFunction) => {
         fn(req, res, next).catch(next);
     };

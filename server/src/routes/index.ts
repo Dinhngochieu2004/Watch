@@ -1,15 +1,17 @@
-const routesUser = require('../routes/users.routes');
-const routesCategory = require('../routes/category.routes');
-const routesProducts = require('../routes/products.routes');
-const routesCartUser = require('../routes/cartUser.routes');
-const routesPayments = require('../routes/payments.route');
-const routesPreviewProduct = require('../routes/previewProduct.routes');
-const routesCoupon = require('../routes/coupon.routes');
-const routesMessage = require('../routes/message.routes');
-const routesBlog = require('../routes/blog.routes');
+import type { Express, Request, Response } from 'express';
 
-const multer = require('multer');
-const path = require('path');
+import routesUser from '../routes/users.routes';
+import routesCategory from '../routes/category.routes';
+import routesProducts from '../routes/products.routes';
+import routesCartUser from '../routes/cartUser.routes';
+import routesPayments from '../routes/payments.route';
+import routesPreviewProduct from '../routes/previewProduct.routes';
+import routesCoupon from '../routes/coupon.routes';
+import routesMessage from '../routes/message.routes';
+import routesBlog from '../routes/blog.routes';
+
+import multer from 'multer';
+import path from 'path';
 
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
@@ -22,7 +24,7 @@ const storage = multer.diskStorage({
 
 var upload = multer({ storage: storage });
 
-function routes(app) {
+function routes(app: Express) {
     app.post('/api/register', routesUser);
     app.post('/api/login', routesUser);
     app.get('/api/auth', routesUser);
@@ -32,6 +34,7 @@ function routes(app) {
     app.get('/api/logout', routesUser);
     app.post('/api/update-user', routesUser);
     app.get('/api/statistical', routesUser);
+    // TODO(ts): BUG-5 duplicate /api/users registration; deferred to post-migration-cleanup
     app.get('/api/users', routesUser);
     app.post('/api/update-user-admin', routesUser);
 
@@ -87,8 +90,8 @@ function routes(app) {
 
     app.use('/api/message', routesMessage);
 
-    app.post('/api/upload-image', upload.array('images'), (req, res) => {
-        const file = req.files;
+    app.post('/api/upload-image', upload.array('images'), (req: Request, res: Response) => {
+        const file = req.files as Express.Multer.File[] | undefined;
         if (!file) {
             return res.status(400).json({ message: 'No file uploaded' });
         }
@@ -104,4 +107,4 @@ function routes(app) {
     app.get('/admin', routesUser);
 }
 
-module.exports = routes;
+export = routes;

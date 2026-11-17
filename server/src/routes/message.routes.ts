@@ -1,9 +1,9 @@
-const express = require('express');
-const router = express.Router();
+import { Router } from 'express';
+const router = Router();
 
-const messageController = require('../controllers/message.controller');
+import messageController from '../controllers/message.controller';
 
-const { asyncHandler, authUser, authAdmin } = require('../auth/checkAuth');
+import { asyncHandler, authUser, authAdmin } from '../auth/checkAuth';
 
 router.post('/create', authUser, asyncHandler(messageController.createMessage));
 router.post('/create-admin', authAdmin, asyncHandler(messageController.createMessageAdmin));
@@ -13,4 +13,4 @@ router.get('/get-message', authAdmin, asyncHandler(messageController.getMessage)
 router.get('/get-message-user', authUser, asyncHandler(messageController.getMessageUser));
 router.get('/read-message', authUser, asyncHandler(messageController.readMessage));
 
-module.exports = router;
+export = router;

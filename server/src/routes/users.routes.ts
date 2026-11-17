@@ -1,9 +1,9 @@
-const express = require('express');
-const router = express.Router();
+import { Router, Request, Response } from 'express';
+const router = Router();
 
-const { asyncHandler, authUser, authAdmin } = require('../auth/checkAuth');
+import { asyncHandler, authUser, authAdmin } from '../auth/checkAuth';
 
-const controllerUser = require('../controllers/users.controller');
+import controllerUser from '../controllers/users.controller';
 
 router.post('/api/register', asyncHandler(controllerUser.register));
 router.post('/api/login', asyncHandler(controllerUser.login));
@@ -20,8 +20,8 @@ router.get('/api/statistical', authAdmin, asyncHandler(controllerUser.getStatist
 router.get('/api/users', authAdmin, asyncHandler(controllerUser.findAllUser));
 router.post('/api/update-user-admin', authAdmin, asyncHandler(controllerUser.updateUserAdmin));
 
-router.get('/admin', authUser, authAdmin, (req, res) => {
+router.get('/admin', authUser, authAdmin, (req: Request, res: Response) => {
     return res.status(200).json({ message: true });
 });
 
-module.exports = router;
+export = router;

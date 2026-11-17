@@ -1,9 +1,9 @@
-const express = require('express');
-const router = express.Router();
+import { Router } from 'express';
+const router = Router();
 
-const controllerCoupon = require('../controllers/coupon.controller');
+import controllerCoupon from '../controllers/coupon.controller';
 
-const { asyncHandler, authUser, authAdmin } = require('../auth/checkAuth');
+import { asyncHandler, authUser, authAdmin } from '../auth/checkAuth';
 
 router.post('/api/create-coupon', asyncHandler(controllerCoupon.createCoupon));
 router.get('/api/coupon', asyncHandler(controllerCoupon.getCoupons));
@@ -11,4 +11,4 @@ router.get('/api/coupons', asyncHandler(controllerCoupon.getAllCoupon));
 router.delete('/api/delete-coupon', asyncHandler(controllerCoupon.deleteCoupon));
 router.post('/api/update-coupon', asyncHandler(controllerCoupon.updateCoupon));
 
-module.exports = router;
+export = router;

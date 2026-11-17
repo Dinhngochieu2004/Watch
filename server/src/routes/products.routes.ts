@@ -1,9 +1,9 @@
-const express = require('express');
-const router = express.Router();
+import { Router } from 'express';
+const router = Router();
 
-const { asyncHandler, authUser, authAdmin } = require('../auth/checkAuth');
+import { asyncHandler, authUser, authAdmin } from '../auth/checkAuth';
 
-const controllerProducts = require('../controllers/products.controller');
+import controllerProducts from '../controllers/products.controller';
 
 router.post('/api/create-product', asyncHandler(controllerProducts.createProduct));
 router.get('/api/get-product-new', asyncHandler(controllerProducts.getProductNew));
@@ -16,4 +16,4 @@ router.get('/api/get-all-product', asyncHandler(controllerProducts.getAllProduct
 router.post('/api/update-product', asyncHandler(controllerProducts.updateProduct));
 router.delete('/api/delete-product', asyncHandler(controllerProducts.deleteProduct));
 
-module.exports = router;
+export = router;

@@ -1,10 +1,10 @@
-const express = require('express');
-const router = express.Router();
+import { Router } from 'express';
+const router = Router();
 
-const { authUser } = require('../auth/checkAuth');
+import { authUser } from '../auth/checkAuth';
 
-const multer = require('multer');
-const path = require('path');
+import multer from 'multer';
+import path from 'path';
 
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
@@ -17,7 +17,7 @@ const storage = multer.diskStorage({
 
 var upload = multer({ storage: storage });
 
-const controllerBlog = require('../controllers/blog.controller');
+import controllerBlog from '../controllers/blog.controller';
 
 router.post('/upload-image', upload.single('image'), controllerBlog.uploadImage);
 router.post('/create', authUser, controllerBlog.createBlog);
@@ -26,4 +26,4 @@ router.post('/update', authUser, controllerBlog.updateBlog);
 router.post('/delete', authUser, controllerBlog.deleteBlog);
 router.get('/get-by-id', controllerBlog.getBlogById);
 
-module.exports = router;
+export = router;
