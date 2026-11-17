@@ -321,42 +321,44 @@ request.interceptors.response.use(
         if (error.response?.status === 401 && !originalRequest._retry) {
             originalRequest._retry = true;
 
-            if (!isRefreshing) {
-                isRefreshing = true;
-
-                try {
-                    // Gửi yêu cầu refresh token
-                    const token = cookies.get('logged');
-                    if (!token) {
-                        // TODO(ts): BUG-17 nhánh chưa đăng nhập trả `undefined` thay vì reject lỗi 401; giữ nguyên, không sửa trong đợt migrate
-                        return;
-                    }
-                    await requestRefreshToken();
-
-                    // Xử lý lại tất cả các request bị lỗi 401 trước đó
-                    failedRequestsQueue.forEach((req) => req.resolve());
-                    failedRequestsQueue = [];
-                } catch (refreshError) {
-                    // Nếu refresh thất bại, đăng xuất
-                    failedRequestsQueue.forEach((req) => req.reject(refreshError));
-                    failedRequestsQueue = [];
-                    localStorage.clear();
-                    window.location.href = '/login'; // Chuyển về trang đăng nhập
-                } finally {
-                    isRefreshing = false;
-                }
+            if (isRefreshing) {
+                // Request đến khi refresh đang chạy: xếp hàng, chờ xả
+                return new Promise((resolve, reject) => {
+                    failedRequestsQueue.push({
+                        resolve: () => {
+                            resolve(request(originalRequest));
+                        },
+                        reject: (err) => reject(err),
+                    });
+                });
             }
 
-            // Trả về một Promise để retry request sau khi token mới được cập nhật
-            return new Promise((resolve, reject) => {
-                // TODO(ts): BUG-17 request 401 đầu tiên được push SAU khi hàng đợi đã xả nên promise không bao giờ resolve; giữ nguyên, không sửa trong đợt migrate
-                failedRequestsQueue.push({
-                    resolve: () => {
-                        resolve(request(originalRequest));
-                    },
-                    reject: (err) => reject(err),
-                });
-            });
+            const token = cookies.get('logged');
+            if (!token) {
+                return Promise.reject(error);
+            }
+
+            isRefreshing = true;
+            try {
+                // Gửi yêu cầu refresh token
+                await requestRefreshToken();
+
+                // Xử lý lại tất cả các request bị lỗi 401 trước đó
+                failedRequestsQueue.forEach((req) => req.resolve());
+                failedRequestsQueue = [];
+
+                // Retry request đầu tiên trực tiếp sau khi refresh xong
+                return request(originalRequest);
+            } catch (refreshError) {
+                // Nếu refresh thất bại, đăng xuất
+                failedRequestsQueue.forEach((req) => req.reject(refreshError));
+                failedRequestsQueue = [];
+                localStorage.clear();
+                window.location.href = '/login'; // Chuyển về trang đăng nhập
+                return Promise.reject(refreshError);
+            } finally {
+                isRefreshing = false;
+            }
         }
 
         return Promise.reject(error);
