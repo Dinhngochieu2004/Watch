@@ -1,6 +1,6 @@
-const { google } = require('googleapis');
-const nodemailer = require('nodemailer');
-require('dotenv').config();
+import { google } from 'googleapis';
+import nodemailer from 'nodemailer';
+import 'dotenv/config';
 
 const CLIENT_ID = process.env.GOOGLE_CLIENT;
 const CLIENT_SECRET = process.env.GOOGLE_SECRET;
@@ -10,7 +10,7 @@ const REFRESH_TOKEN = process.env.REFRESH_TOKEN;
 const oAuth2Client = new google.auth.OAuth2(CLIENT_ID, CLIENT_SECRET, REDIRECT_URI);
 oAuth2Client.setCredentials({ refresh_token: REFRESH_TOKEN });
 
-const SendMailForgotPassword = async (email, otp) => {
+const SendMailForgotPassword = async (email: string, otp: string) => {
     try {
         const accessToken = await oAuth2Client.getAccessToken();
         const transport = nodemailer.createTransport({
@@ -21,7 +21,7 @@ const SendMailForgotPassword = async (email, otp) => {
                 clientId: CLIENT_ID,
                 clientSecret: CLIENT_SECRET,
                 refreshToken: REFRESH_TOKEN,
-                accessToken: accessToken,
+                accessToken: accessToken.token!,
             },
         });
 
@@ -122,4 +122,4 @@ const SendMailForgotPassword = async (email, otp) => {
     }
 };
 
-module.exports = SendMailForgotPassword;
+export = SendMailForgotPassword;
