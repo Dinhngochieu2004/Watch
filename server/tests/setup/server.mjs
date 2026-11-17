@@ -32,7 +32,7 @@ if (!globalThis.__watchServerLoaded) {
     globalThis.__watchServerLoaded = true;
     // Hook CJS của tsx: khi các file trong src chuyển dần sang .ts, server.js vẫn require được chúng.
     register();
-    require('../../src/server.js');
+    require('../../src/server.ts');
 }
 
 const mongoose = require('mongoose');
