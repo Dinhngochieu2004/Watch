@@ -1,30 +1,31 @@
-const modelUser = require('../models/users.model');
-const modelApiKey = require('../models/apiKey.model');
+import { Request, Response } from 'express';
+import modelUser from '../models/users.model';
+import modelApiKey from '../models/apiKey.model';
 
-const modelProduct = require('../models/products.model');
-const modelPayment = require('../models/payments.model');
-const modelPreviewProduct = require('../models/previewProduct.model');
-const modelOtp = require('../models/otp.model');
+import modelProduct from '../models/products.model';
+import modelPayment from '../models/payments.model';
+import modelPreviewProduct from '../models/previewProduct.model';
+import modelOtp from '../models/otp.model';
 
-const sendMailForgotPassword = require('../utils/SendMail/sendMailForgotPassword');
+import sendMailForgotPassword from '../utils/SendMail/sendMailForgotPassword';
 
-const bcrypt = require('bcrypt');
+import bcrypt from 'bcrypt';
 
-const CryptoJS = require('crypto-js');
+import CryptoJS from 'crypto-js';
 
-const { BadRequestError } = require('../core/error.response');
-const { Created, OK } = require('../core/success.response');
+import { BadRequestError } from '../core/error.response';
+import { Created, OK } from '../core/success.response';
 
-const { createApiKey, createRefreshToken, createToken, verifyToken } = require('../services/tokenSevices');
+import { createApiKey, createRefreshToken, createToken, verifyToken } from '../services/tokenSevices';
 
-const { jwtDecode } = require('jwt-decode');
-const jwt = require('jsonwebtoken');
-const otpGenerator = require('otp-generator');
+import { jwtDecode } from 'jwt-decode';
+import jwt from 'jsonwebtoken';
+import otpGenerator from 'otp-generator';
 
-require('dotenv').config();
+import 'dotenv/config';
 
 class controllerUser {
-    async register(req, res) {
+    async register(req: Request, res: Response) {
         const { fullName, email, password, phone, address } = req.body;
 
         if (!fullName || !email || !password || !phone) {
@@ -46,20 +47,20 @@ class controllerUser {
                 phone,
             });
             await newUser.save();
-            await createApiKey(newUser._id);
-            const token = await createToken({ id: newUser._id });
-            const refreshToken = await createRefreshToken({ id: newUser._id });
+            await createApiKey(newUser._id.toString());
+            const token = await createToken({ id: newUser._id.toString() });
+            const refreshToken = await createRefreshToken({ id: newUser._id.toString() });
             res.cookie('token', token, {
                 httpOnly: true, // Chặn truy cập từ JavaScript (bảo mật hơn)
                 secure: true, // Chỉ gửi trên HTTPS (để đảm bảo an toàn)
-                sameSite: 'Strict', // Chống tấn công CSRF
+                sameSite: 'Strict' as any, // TODO(ts): giữ 'Strict' thay vì 'strict' để không đổi hành vi
                 maxAge: 15 * 60 * 1000, // 15 phút
             });
 
-            res.cookie('logged', 1, {
+            res.cookie('logged', 1 as any, {
                 httpOnly: false, // Chặn truy cập từ JavaScript (bảo mật hơn)
                 secure: true, // Chỉ gửi trên HTTPS (để đảm bảo an toàn)
-                sameSite: 'Strict', // Chống tấn công CSRF
+                sameSite: 'Strict' as any, // TODO(ts): giữ 'Strict' thay vì 'strict' để không đổi hành vi
                 maxAge: 7 * 24 * 60 * 60 * 1000, // 7 ngày
             });
 
@@ -67,37 +68,37 @@ class controllerUser {
             res.cookie('refreshToken', refreshToken, {
                 httpOnly: true,
                 secure: true,
-                sameSite: 'Strict',
+                sameSite: 'Strict' as any, // TODO(ts): giữ 'Strict' thay vì 'strict' để không đổi hành vi
                 maxAge: 7 * 24 * 60 * 60 * 1000, // 7 ngày
             });
             new Created({ message: 'Đăng ký thành công', metadata: { token, refreshToken } }).send(res);
         }
     }
 
-    async loginGoogle(req, res) {
+    async loginGoogle(req: Request, res: Response) {
         const { credential } = req.body;
-        const dataToken = jwtDecode(credential);
+        const dataToken: any = jwtDecode(credential);
         const user = await modelUser.findOne({ email: dataToken.email });
         if (user) {
-            await createApiKey(user._id);
-            const token = await createToken({ id: user._id });
-            const refreshToken = await createRefreshToken({ id: user._id });
+            await createApiKey(user._id.toString());
+            const token = await createToken({ id: user._id.toString() });
+            const refreshToken = await createRefreshToken({ id: user._id.toString() });
             res.cookie('token', token, {
                 httpOnly: true, // Chặn truy cập từ JavaScript (bảo mật hơn)
                 secure: true, // Chỉ gửi trên HTTPS (để đảm bảo an toàn)
-                sameSite: 'Strict', // Chống tấn công CSRF
+                sameSite: 'Strict' as any, // TODO(ts): giữ 'Strict' thay vì 'strict' để không đổi hành vi (RFC case-insensitive)
                 maxAge: 15 * 60 * 1000, // 15 phút
             });
             res.cookie('logged', 1, {
                 httpOnly: false, // Chặn truy cập từ JavaScript (bảo mật hơn)
                 secure: true, // Chỉ gửi trên HTTPS (để đảm bảo an toàn)
-                sameSite: 'Strict', // Chống tấn công CSRF
+                sameSite: 'Strict' as any, // TODO(ts): giữ 'Strict' thay vì 'strict' để không đổi hành vi (RFC case-insensitive)
                 maxAge: 7 * 24 * 60 * 60 * 1000, // 7 ngày
             });
             res.cookie('refreshToken', refreshToken, {
                 httpOnly: true,
                 secure: true,
-                sameSite: 'Strict',
+                sameSite: 'Strict' as any, // TODO(ts): giữ 'Strict' thay vì 'strict' để không đổi hành vi (RFC case-insensitive)
                 maxAge: 7 * 24 * 60 * 60 * 1000, // 7 ngày
             });
             new OK({ message: 'Đăng nhập thành công', metadata: { token, refreshToken } }).send(res);
@@ -108,32 +109,32 @@ class controllerUser {
                 typeLogin: 'google',
             });
             await newUser.save();
-            await createApiKey(newUser._id);
-            const token = await createToken({ id: newUser._id });
-            const refreshToken = await createRefreshToken({ id: newUser._id });
+            await createApiKey(newUser._id.toString());
+            const token = await createToken({ id: newUser._id.toString() });
+            const refreshToken = await createRefreshToken({ id: newUser._id.toString() });
             res.cookie('token', token, {
                 httpOnly: true, // Chặn truy cập từ JavaScript (bảo mật hơn)
                 secure: true, // Chỉ gửi trên HTTPS (để đảm bảo an toàn)
-                sameSite: 'Strict', // ChONGL tấn công CSRF
+                sameSite: 'Strict' as any, // TODO(ts): giữ 'Strict' thay vì 'strict' để không đổi hành vi (RFC case-insensitive)
                 maxAge: 15 * 60 * 1000, // 15 phút
             });
             res.cookie('logged', 1, {
                 httpOnly: false, // Chặn truy cập từ JavaScript (bảo mật hơn)
                 secure: true, // Chỉ gửi trên HTTPS (để đảm bảo an toàn)
-                sameSite: 'Strict', // ChONGL tấn công CSRF
+                sameSite: 'Strict' as any, // TODO(ts): giữ 'Strict' thay vì 'strict' để không đổi hành vi (RFC case-insensitive)
                 maxAge: 7 * 24 * 60 * 60 * 1000, // 7 ngày
             });
             res.cookie('refreshToken', refreshToken, {
                 httpOnly: true,
                 secure: true,
-                sameSite: 'Strict',
+                sameSite: 'Strict' as any, // TODO(ts): giữ 'Strict' thay vì 'strict' để không đổi hành vi (RFC case-insensitive)
                 maxAge: 7 * 24 * 60 * 60 * 1000, // 7 ngày
             });
             new OK({ message: 'Đăng nhập thành công', metadata: { token, refreshToken } }).send(res);
         }
     }
 
-    async login(req, res) {
+    async login(req: Request, res: Response) {
         const { email, password } = req.body;
         const findUser = await modelUser.findOne({ email });
         if (!findUser) {
@@ -150,20 +151,20 @@ class controllerUser {
             throw new BadRequestError('Tài khoản hoặc mật khẩu không chính xác !!!');
         }
         if (result) {
-            await createApiKey(findUser._id);
-            const token = await createToken({ id: findUser._id });
-            const refreshToken = await createRefreshToken({ id: findUser._id });
+            await createApiKey(findUser._id.toString());
+            const token = await createToken({ id: findUser._id.toString() });
+            const refreshToken = await createRefreshToken({ id: findUser._id.toString() });
             res.cookie('token', token, {
                 httpOnly: true, // Chặn truy cập từ JavaScript (bảo mật hơn)
                 secure: true, // Chỉ gửi trên HTTPS (để đảm bảo an toàn)
-                sameSite: 'Strict', // Chống tấn công CSRF
+                sameSite: 'Strict' as any, // TODO(ts): giữ 'Strict' thay vì 'strict' để không đổi hành vi (RFC case-insensitive)
                 maxAge: 15 * 60 * 1000, // 15 phút
             });
 
             res.cookie('logged', 1, {
                 httpOnly: false, // Chặn truy cập từ JavaScript (bảo mật hơn)
                 secure: true, // Chỉ gửi trên HTTPS (để đảm bảo an toàn)
-                sameSite: 'Strict', // Chống tấn công CSRF
+                sameSite: 'Strict' as any, // TODO(ts): giữ 'Strict' thay vì 'strict' để không đổi hành vi (RFC case-insensitive)
                 maxAge: 7 * 24 * 60 * 60 * 1000, // 7 ngày
             });
 
@@ -171,50 +172,50 @@ class controllerUser {
             res.cookie('refreshToken', refreshToken, {
                 httpOnly: true,
                 secure: true,
-                sameSite: 'Strict',
+                sameSite: 'Strict' as any, // TODO(ts): giữ 'Strict' thay vì 'strict' để không đổi hành vi (RFC case-insensitive)
                 maxAge: 7 * 24 * 60 * 60 * 1000, // 7 ngày
             });
             new OK({ message: 'Đăng nhập thành công', metadata: { token, refreshToken } }).send(res);
         }
     }
 
-    async authUser(req, res) {
-        const user = req.user;
+    async authUser(req: Request, res: Response) {
+        const user = req.user!;
         const findUser = await modelUser.findOne({ _id: user.id });
         if (!findUser) {
             throw new BadRequestError('Tài khoản hoặc mật khẩu không chính xác');
         }
         const userString = JSON.stringify(findUser);
-        const auth = CryptoJS.AES.encrypt(userString, process.env.SECRET_CRYPTO).toString();
+        const auth = CryptoJS.AES.encrypt(userString, process.env.SECRET_CRYPTO!).toString();
         new OK({ message: 'success', metadata: { auth } }).send(res);
     }
 
-    async refreshToken(req, res) {
+    async refreshToken(req: Request, res: Response) {
         const refreshToken = req.cookies.refreshToken;
 
-        const decoded = await verifyToken(refreshToken);
+        const decoded: any = await verifyToken(refreshToken);
 
         const user = await modelUser.findById(decoded.id);
-        const token = await createToken({ id: user._id });
+        const token = await createToken({ id: user._id.toString() });
         res.cookie('token', token, {
             httpOnly: true, // Chặn truy cập từ JavaScript (bảo mật hơn)
             secure: true, // Chỉ gửi trên HTTPS (để đảm bảo an toàn)
-            sameSite: 'Strict', // Chống tấn công CSRF
+            sameSite: 'Strict' as any, // TODO(ts): giữ 'Strict' thay vì 'strict' để không đổi hành vi (RFC case-insensitive)
             maxAge: 15 * 60 * 1000, // 15 phút
         });
 
         res.cookie('logged', 1, {
             httpOnly: false, // Chặn truy cập từ JavaScript (bảo mật hơn)
             secure: true, // Chỉ gửi trên HTTPS (để đảm bảo an toàn)
-            sameSite: 'Strict', // Chống tấn công CSRF
+            sameSite: 'Strict' as any, // TODO(ts): giữ 'Strict' thay vì 'strict' để không đổi hành vi (RFC case-insensitive)
             maxAge: 7 * 24 * 60 * 60 * 1000, // 7 ngày
         });
 
         new OK({ message: 'Refresh token thành công', metadata: { token } }).send(res);
     }
 
-    async logout(req, res) {
-        const { id } = req.user;
+    async logout(req: Request, res: Response) {
+        const { id } = req.user!;
         await modelApiKey.deleteOne({ userId: id });
         res.clearCookie('token');
         res.clearCookie('refreshToken');
@@ -223,14 +224,14 @@ class controllerUser {
         new OK({ message: 'Đăng xuất thành công' }).send(res);
     }
 
-    async updateUser(req, res) {
-        const { id } = req.user;
+    async updateUser(req: Request, res: Response) {
+        const { id } = req.user!;
         const { fullName, address, phone } = req.body;
         const user = await modelUser.findByIdAndUpdate(id, { fullName, address, phone }, { new: true });
         new OK({ message: 'Cập nhật thông tin thành công', metadata: user }).send(res);
     }
 
-    async getStatistical(req, res) {
+    async getStatistical(req: Request, res: Response) {
         try {
             // Get user statistics
             const users = await modelUser.aggregate([
@@ -401,12 +402,12 @@ class controllerUser {
         }
     }
 
-    async findAllUser(req, res) {
+    async findAllUser(req: Request, res: Response) {
         const users = await modelUser.find();
         new OK({ message: 'Lấy tất cả người dùng thành công', metadata: users }).send(res);
     }
 
-    async updateUserAdmin(req, res) {
+    async updateUserAdmin(req: Request, res: Response) {
         const { id, isAdminUser } = req.body;
         const findAdmin = await modelUser.findOne({ isAdmin: true });
         if (isAdminUser) {
@@ -418,7 +419,7 @@ class controllerUser {
         }
     }
 
-    async forgotPassword(req, res) {
+    async forgotPassword(req: Request, res: Response) {
         const { email } = req.body;
         if (!email) {
             throw new BadRequestError('Vui lòng nhập email');
@@ -429,7 +430,7 @@ class controllerUser {
             throw new BadRequestError('Email không tồn tại');
         }
 
-        const token = jwt.sign({ id: user._id, email: user.email }, process.env.JWT_SECRET, { expiresIn: '15m' });
+        const token = jwt.sign({ id: user._id, email: user.email }, process.env.JWT_SECRET!, { expiresIn: '15m' });
         const otp = await otpGenerator.generate(6, {
             digits: true,
             lowerCaseAlphabets: false,
@@ -460,7 +461,7 @@ class controllerUser {
         });
     }
 
-    async resetPassword(req, res) {
+    async resetPassword(req: Request, res: Response) {
         const token = req.cookies.tokenResetPassword;
         const { otp, password } = req.body;
 
@@ -468,7 +469,7 @@ class controllerUser {
             throw new BadRequestError('Vui lòng gửi yêu cầu quên mật khẩu');
         }
 
-        const decode = jwt.verify(token, process.env.JWT_SECRET);
+        const decode: any = jwt.verify(token, process.env.JWT_SECRET!);
         if (!decode) {
             throw new BadRequestError('Sai mã OTP hoặc đã hết hạn, vui lòng lấy OTP mới');
         }
@@ -505,4 +506,4 @@ class controllerUser {
     }
 }
 
-module.exports = new controllerUser();
+export = new controllerUser();
