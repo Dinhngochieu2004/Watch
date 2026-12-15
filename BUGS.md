@@ -26,14 +26,161 @@ Format: one row per finding. Severity: P0 broken/unsafe, P1 wrong behaviour, P2 
 
 ### Backend
 <!-- agent: backend -->
+| Location | Sev | Category | Defect |
+|---|---|---|---|
+| server/src/controllers/blog.controller.ts:60 | P0 | error-handling | getBlogById runs findById on the raw query id with no try or asyncHandler, so a malformed id rejects unhandled and crashes the process unauthenticated. |
+| server/src/controllers/users.controller.ts:150 | P1 | nosql-injection | login passes raw req.body email into findOne, so an operator object selects any account for password guessing. |
+| server/src/controllers/payments.controller.ts:65 | P1 | money | COD path decrements coupon quantity even when findValidCoupon rejected the code, and no quantity greater-than-zero guard lets it go negative. |
+| server/src/controllers/payments.controller.ts:400 | P1 | race | cancelOrder checks status then saves non-atomically, so concurrent cancels release stock and restore coupon twice. |
+| server/src/controllers/cartUser.controller.ts:183 | P1 | stock | updateProductCart checks stock then applies an unconditional $inc, so concurrent increases drive stock negative. |
+| server/src/controllers/payments.controller.ts:35 | P1 | money | payments charge the stored cart.totalPrice from the last cart write, so later admin price or discount changes are ignored. |
+| server/src/controllers/payments.controller.ts:201 | P1 | money | VNPay callback reprices from the live cart and returns 400 or 404 after a paid transaction, leaving no order. |
+| server/src/controllers/payments.controller.ts:261 | P1 | money | MoMo callback reprices from the live cart and returns 400 or 404 after a paid transaction, leaving no order. |
+| server/src/controllers/payments.controller.ts:79 | P1 | config | VNPay sandbox host and testMode: true are hardcoded, so production payments route to sandbox. |
+| server/src/controllers/payments.controller.ts:166 | P1 | config | MoMo test-payment endpoint is hardcoded, so production payments route to the test gateway. |
+| server/src/controllers/products.controller.ts:185 | P1 | error-handling | getAllProduct reads category.name without a null check, so one product with a missing category fails the whole public list. |
+| server/src/controllers/previewProduct.controller.ts:36 | P1 | error-handling | public home review list dereferences user!.fullName and product!.images, so a deleted user or product fails the whole list. |
+| server/src/config/connectDB.ts:12 | P1 | config | DB connect failure is only logged, so the server keeps listening with no database. |
+| server/src/controllers/payments.controller.ts:204 | P2 | money | VNPay amount check accepts either amount×100 or the raw amount, weakening the equality check. |
+| server/src/controllers/cartUser.controller.ts:12 | P2 | money | calculateItemPrice uses float arithmetic, producing non-integer totals passed to VNPay and MoMo. |
+| server/src/controllers/payments.controller.ts:440 | P2 | race | updateOrderStatus checks prev then saves non-atomically, so concurrent delivered updates double soldCount. |
+| server/src/controllers/users.controller.ts:209 | P2 | error-handling | refreshToken dereferences user._id without a null check, so a deleted user's refresh cookie throws 500. |
+| server/src/services/tokenSevices.ts:60 | P2 | auth | verifyToken catch rethrows every error as login-again, hiding database failures. |
+| server/src/routes/index.ts:22 | P2 | upload | upload-image has no size limit or extension allowlist, and the raw extension is saved and served same-origin. |
+| server/src/routes/blog.routes.ts:14 | P2 | upload | blog upload has no size limit or extension allowlist, and the raw extension is saved and served same-origin. |
+| server/src/server.ts:63 | P2 | error-handling | global error handler returns err.message for any error, leaking internal text on 500s. |
+| server/src/controllers/users.controller.ts:412 | P2 | info-leak | getStatistical returns raw error.message in the 500 body. |
+| server/src/controllers/users.controller.ts:417 | P2 | info-leak | findAllUser returns full user documents, including bcrypt password hashes, to admin. |
+| server/src/controllers/users.controller.ts:421 | P2 | authz | updateUserAdmin never checks id or self, so an admin can demote self or the last admin. |
+| server/src/controllers/products.controller.ts:137 | P2 | nosql-injection | getProductByCategory puts raw query category into find, so an operator object bypasses the filter. |
+| server/src/controllers/products.controller.ts:35 | P2 | validation | description defaults to '1234', so the required-field check never rejects a missing description. |
+| server/src/controllers/products.controller.ts:205 | P2 | validation | updateProduct copies price and stock without type or sign checks, so negative values persist. |
+| server/src/server.ts:30 | P2 | config | CORS origin reads DOMAIN_URL with no check, so an unset value yields permissive CORS. |
+| server/src/server.ts:4 | P2 | config | PORT is read without default or check, so an unset value makes listen pick a random port. |
+| server/src/controllers/payments.controller.ts:24 | P2 | config | SERVER_URL silently falls back to localhost, breaking gateway callbacks when unset. |
+| server/src/utils/chatbot.ts:6 | P2 | config | GEMINI_API_KEY is non-null-asserted with no check, and askQuestion's catch returns a canned 200 reply. |
+| server/src/controllers/users.controller.ts:444 | P2 | config | JWT_SECRET is non-null-asserted with no startup check, so forgot-password throws when unset. |
+| server/src/controllers/coupon.controller.ts:26 | P2 | info-leak | public /api/coupons returns every coupon document, including unusable ones. |
+| server/src/controllers/category.controller.ts:47 | P2 | data | deleteCategory deletes all products in the category without removing them from carts or orders. |
+| server/src/controllers/previewProduct.controller.ts:14 | P2 | validation | review rating and purchase status are not validated, so any user can post any rating for any product. |
+| server/src/controllers/message.controller.ts:166 | P2 | error-handling | getMessageUser dereferences data!.receiverId, so users with no messages get 500 on normal use. |
+| server/src/socket.ts:25 | P2 | auth | socket connections without a cookie are accepted and left connected unauthenticated. |
+
 
 ### Frontend
 <!-- agent: frontend -->
+| Location | Sev | Category | Defect |
+|---|---|---|---|
+| client/src/Routes/index.tsx:25 | P0 | auth | The /admin route is registered publicly with no client-side token or role guard. |
+| client/src/Pages/Admin/index.tsx:34 | P0 | auth | AdminLayout renders the whole admin shell and tabs with no auth check; the stats probe only navigates away after data already loads. |
+| client/src/Pages/CheckOut/CheckOut.tsx:105 | P0 | cart | Checkout sends the client-held totalPrice to the server and trusts it, and the coupon discount is applied only in the client display. |
+| client/src/Pages/Cart/CartUser.tsx:33 | P1 | cart | Increase button sends quantity plus one with no stock cap, so quantity can exceed stock. |
+| client/src/Pages/DetailProduct/DetailProduct.tsx:319 | P1 | crash | relatedProducts.map runs unguarded, so a response without relatedProducts crashes the product page. |
+| client/src/Pages/DetailProduct/DetailProduct.tsx:54 | P1 | crash | Add-to-cart reads product._id while the buttons stay enabled when product is undefined, so the click throws. |
+| client/src/Pages/DetailProduct/DetailProduct.tsx:53 | P1 | fetch | requestCreateCart has no try or catch, so a 4xx or 5xx gives no user feedback and an unhandled rejection. |
+| client/src/Pages/DetailProduct/DetailProduct.tsx:283 | P1 | crash | review.user.name is read without a guard, so a review with no user object crashes the review list. |
+| client/src/Pages/DetailProduct/DetailProduct.tsx:224 | P1 | security | Product description HTML is injected via dangerouslySetInnerHTML without sanitizing. |
+| client/src/hooks/useFetch.ts:14 | P1 | race | fetchData has no AbortController or stale-response guard, so an older response can overwrite a newer one when url changes. |
+| client/src/hooks/useFetch.ts:18 | P1 | crash | response.data.metadata is assigned with no null guard, so a body without metadata leaves data undefined while loading is false. |
+| client/src/hooks/useFetch.ts:4 | P1 | auth | useFetch uses its own axios instance without the refresh-token interceptor, so a 401 is never retried. |
+| client/src/Components/HomePage/Blog/Blog.tsx:20 | P1 | crash | setBlogs takes response.metadata unguarded, then blogs.length throws on undefined. |
+| client/src/Pages/Blogs/Blogs.tsx:37 | P1 | crash | metadata is stored unguarded and then blogs.filter throws inside the effect when it is undefined. |
+| client/src/Pages/PaymentSuccess/PaymentSuccess.tsx:47 | P1 | crash | setPaymentInfo takes res.metadata unguarded, then paymentInfo.orderId throws on undefined. |
+| client/src/Pages/InfoUser/OrderUser/OrderUser.tsx:99 | P1 | error | Cancel-order catch reads error.response.data, which throws on a network error with no response. |
+| client/src/Pages/InfoUser/OrderUser/OrderUser.tsx:73 | P1 | fetch | requestCreatePreviewProduct has no catch, so a failed review submit gives no feedback and the modal advances as if it succeeded. |
+| client/src/Components/Header/Header.tsx:35 | P1 | crash | setDataSearch takes res.metadata unguarded and dataSearch.length throws on undefined, with no catch and no stale-response guard. |
+| client/src/Pages/Admin/Components/ManagerProduct/ManagerProduct.tsx:41 | P1 | crash | Categories are stored from metadata with no try or catch, and categories.map then throws on undefined. |
+| client/src/Pages/Admin/Components/ManagerStatistical/ManagerStatistical.tsx:351 | P1 | crash | averageRating.toFixed is called unguarded, so a stats payload without averageRating crashes the dashboard. |
+| client/src/Pages/Admin/Components/ManagerStatistical/ManagerStatistical.tsx:119 | P1 | crash | product.name is read from productDetails with no null guard, so a null productDetails crashes the table. |
+| client/src/Pages/Admin/Components/ManagerCoupon/CouponManagement.tsx:147 | P1 | error | The validation catch also swallows API failures from create or update, logging "Validate Failed" and showing no message. |
+| client/src/Pages/Admin/Components/ManagerCoupon/CouponManagement.tsx:135 | P1 | state | New coupon _id is generated on the client as Date.now().toString(), which can collide and is trusted by the server. |
+| client/src/Pages/Admin/Components/ManagerCoupon/CouponManagement.tsx:73 | P1 | fetch | fetchCoupons reads res.coupons while every other admin fetch reads metadata, with no try or catch. |
+| client/src/Pages/Admin/Components/ManagerCoupon/CouponManagement.tsx:159 | P1 | fetch | The Modal.confirm onOk delete has no try or catch, so a failed delete gives no feedback. |
+| client/src/Pages/Admin/Components/ManagerCategory/ManagerCategory.tsx:94 | P1 | error | Update-category failures are silently dropped because the error message only shows when creating. |
+| client/src/Pages/Admin/Components/Messager/Messager.tsx:50 | P1 | crash | setMessages takes res.metadata unguarded, and ChatWindow then calls messages.map on undefined. |
+| client/src/Components/Messger/Messger.tsx:63 | P1 | state | Send appends using the render-time messages array, so socket messages arriving in between are dropped. |
+| client/src/Components/Messger/Messger.tsx:38 | P1 | crash | Message history is stored from metadata unguarded and messages.map at line 120 throws on undefined. |
+| client/src/Pages/CheckOut/CheckOut.tsx:84 | P1 | fetch | The Goong address lookup has no catch, no cancel on unmount, and no stale-response guard, so out-of-order results overwrite newer ones. |
+| client/src/Pages/CheckOut/CheckOut.tsx:99 | P1 | state | Submit has no try or catch and no working loading state (the setter is discarded), so a failed or repeated submit is unguarded. |
+| client/src/utils/Chatbot/Chatbot.tsx:33 | P1 | fetch | requestChatbot has no catch, so a failure leaves isLoading stuck true and the input disabled. |
+| client/src/Pages/Admin/Components/Messager/Messager.tsx:22 | P1 | fetch | fetchData has no try or catch and stores metadata unguarded, so a failed admin message list is an unhandled rejection. |
+| client/src/store/Provider.tsx:25 | P2 | crash | getCart stores res.metadata unguarded, so dataCart can become undefined and CheckOut then reads dataCart.dataCoupon. |
+| client/src/Components/Header/Header.tsx:102 | P2 | state | Search result links use key item.id, which is undefined for products that only have _id. |
+| client/src/Pages/Cart/CartUser.tsx:68 | P2 | crash | images.split is called unguarded, so a cart item with no images field crashes the cart page. |
+| client/src/Components/CardBody/CardBody.tsx:15 | P2 | crash | images.split is called unguarded on every product card, so one product with no images field breaks the whole list. |
+| client/src/config/request.ts:190 | P2 | dead | requestGetProductManufactured is exported but nothing imports it. |
+| client/src/config/request.ts:200 | P2 | dead | requestGetPreviewProductHome is exported but nothing imports it; DetailProduct fetches the same URL via useFetch. |
+| client/src/assets/react.svg:1 | P2 | dead | Vite template asset with no references anywhere in the client. |
+
 
 ### UI / UX
 <!-- agent: ui -->
+| Location | Sev | Category | Defect |
+|---|---|---|---|
+| client/src/Pages/InfoUser/OrderUser/OrderUser.tsx:108 | P0 | off-palette | Inline `#1890ff` (Ant blue) on order ID; should be `--color-accent` `#a16207` (antdTheme `colorPrimary`). |
+| client/src/Pages/LoginUser/LoginUser.module.scss:33 | P0 | off-palette | `rgba(118, 75, 162, 0.1)` purple focus ring (also line 53, `0.3`); should be an rgba of `--color-accent` `#a16207`. |
+| client/src/Pages/Register/Register.module.scss:33 | P0 | off-palette | `rgba(118, 75, 162, 0.1)` purple focus ring (also line 53, `0.3`); should be an rgba of `--color-accent` `#a16207`. |
+| client/src/Pages/Admin/Components/Messager/components/ChatWindow.tsx:100 | P0 | off-palette | Stock `bg-blue-500` own-message bubble (also line 101 `bg-white` pair); should be `--color-primary` `#1c1917` or `--color-accent` `#a16207`. |
+| client/src/Pages/Admin/Components/Messager/components/UserSidebar.tsx:49 | P0 | off-palette | Stock `bg-blue-50` and `border-blue-500` on selected user; should be `--color-muted` `#f5f5f4` with `--color-accent` `#a16207` border. |
+| client/src/Pages/CheckOut/CheckOut.tsx:128 | P0 | off-palette | Payment icon colours `#108ee9` (COD, line 128) and `#a50064` (MOMO, line 137); should be `--color-secondary` `#44403c` or `--color-accent` `#a16207`. |
+| client/src/Pages/InfoUser/OrderUser/OrderUser.tsx:141 | P0 | off-palette | Inline `#f56a00` (Ant orange) on item price (also line 157); should be `--color-foreground` `#0c0a09` or `--color-accent` `#a16207`. |
+| client/src/Pages/CheckOut/CheckOut.module.scss:129 | P1 | off-palette | `rgba(22, 119, 255, 0.1)` Ant-blue focus shadow; should be an rgba of `--color-accent` `#a16207`. |
+| client/src/Components/Header/Header.tsx:155 | P1 | contrast | Avatar `backgroundColor: '#87d068'` with white `UserOutlined` icon is about 1.9:1; should be `--color-secondary` `#44403c` (on-white icon 10:1). |
+| client/src/Pages/Admin/Components/ManagerCoupon/CouponManagement.tsx:198 | P1 | contrast | `<Tag color="#f50">` white text is about 3.2:1 on `#ff5500`; should be `--color-destructive` `#dc2626` (about 4.8:1). |
+| client/src/Pages/Admin/Components/Messager/components/UserSidebar.tsx:76 | P1 | contrast | `text-gray-400` (`#9ca3af`) timestamp on white is about 2.5:1; should be `--color-muted-foreground` `#57534e`. |
+| client/src/Pages/Admin/Components/Messager/components/UserSidebar.tsx:35 | P2 | off-palette | Stock `text-gray-400` on search prefix icon; should be `--color-muted-foreground` `#57534e`. |
+| client/src/Pages/Admin/Components/Messager/components/UserSidebar.tsx:62 | P2 | off-palette | Stock `bg-green-400` online dot; should be `--color-success` `#15803d`. |
+| client/src/Pages/Admin/Components/Messager/components/ChatWindow.tsx:59 | P2 | off-palette | Stock `bg-gray-50`, `bg-gray-100`, `border-gray-200`, `text-gray-800` across lines 59-112 (9 uses); should be `--color-background` `#fafaf9`, `--color-border` `#d6d3d1`, `--color-foreground` `#0c0a09`. |
+| client/src/Pages/Admin/Components/Messager/components/UserSidebar.tsx:29 | P2 | off-palette | Stock `bg-white`, `border-gray-200`, `text-gray-800`, `text-gray-500` across lines 29-87 (about 10 uses); should be `--color-card` `#ffffff`, `--color-border` `#d6d3d1`, `--color-foreground` `#0c0a09`. |
+| client/src/Pages/Admin/Components/ManagerBlog/BlogAdmin.tsx:170 | P2 | off-palette | Stock `text-gray-500` at lines 170 and 360; should be `--color-muted-foreground` `#57534e`. |
+| client/src/Pages/Admin/Components/Messager/Messager.tsx:81 | P2 | off-palette | Stock `text-gray-500` empty-state text; should be `--color-muted-foreground` `#57534e`. |
+| client/src/Pages/Admin/Components/ManagerStatistical/ManagerStatistical.tsx:358 | P2 | off-palette | Ant `strokeColor="#faad14"` (Ant warning gold); should be `--color-accent` `#a16207`. |
+| client/src/Pages/InfoUser/OrderUser/OrderUser.tsx:140 | P2 | off-palette | Inline `#666` quantity text; should be `--color-muted-foreground` `#57534e`. |
+| client/src/Pages/InfoUser/OrderUser/OrderUser.tsx:140 | P2 | inconsistency | Inline `fontSize: '13px'` and `'15px'` (lines 140, 157) bypass `OrderUser.module.scss` sizes of 12px and 14px; should be one scss class. |
+| client/src/Pages/Cart/CartUser.module.scss:27 | P1 | inconsistency | `padding: var(--spacing-3xl)` is undefined (`App.css` defines only `--spacing-xs` to `--spacing-xl`); should be `var(--spacing-xl)` `32px`. |
+| client/src/App.css:40 | P2 | inconsistency | Spacing scale named `--spacing-*` here but `--space-*` in `design-system/luxtime/tokens.css`; should be `--space-xs` through `--space-3xl`. |
+| client/src/App.css:26 | P2 | inconsistency | `--color-muted: #f5f5f4` overrides `design-system/luxtime/tokens.css` value `#E8ECF0`; should be `#E8ECF0` or the source token is updated. |
+| client/src/Pages/DetailProduct/DetailProduct.module.scss:136 | P2 | off-palette | Five `rgba(0, 0, 0, x)` box-shadows (lines 136, 152, 377, 443, 465); should be `rgb(28 25 23 / x)` as in `CardBody.module.scss:15`. |
+| client/src/Components/Header/Header.module.scss:7 | P2 | off-palette | Pure-black `rgba(0, 0, 0, 0.3)` and `0.15` shadows (lines 7, 153, 169); should be `rgb(28 25 23 / x)`. |
+| client/src/Pages/Admin/Components/ManagerProduct/ManagerProduct.tsx:255 | P2 | accessibility | Bare `<Input />` with no `aria-label` at lines 255, 271, 275; should be wrapped in a labelled `Form.Item` or given an `aria-label`. |
 
-## P2 — Runtime findings (browser)
-<!-- agent: tester -->
+
+## P2 — Runtime verification (live server, port 3001)
+
+| Check | Result |
+|---|---|
+| `GET /api/get-all-product` | 200, 101624 b, 2.74 s — unpaginated, slow |
+| `GET /api/get-all-category` | 200, 368 b |
+| `GET /api/get-product-new` | 200, 101458 b — nearly identical size to get-all-product, so it likely ignores the "new" filter (unverified) |
+| `GET /api/coupons` | 200, 29 b |
+| `GET /api/blog/get-all` | 200 |
+| `GET /api/blog/get-by-id?id=notanid` | **killed the Node process** (connection dropped, PID gone) — now 400 |
+| `POST /api/login` with `email` as `{"$ne":null}` | rejected identically to a normal bad login — now safe |
+
+### Verified by reading the code, contradicting an agent claim
+
+- **Refuted**: "server trusts the client `totalPrice`" (reported against `client/src/Pages/CheckOut/CheckOut.tsx:105`).
+  `createPayment` never reads `totalPrice` from the request; it recomputes from the server-side cart via
+  `caclulateTotalPrice`, and `updateInfoCart` destructures only `fullName, phone, address, note, nameCoupon`.
+  The client does send the field, but the server ignores it. Not a money bug. Worth deleting from the client payload as tidying only.
+
+### Environment / config drift (found in P0, not by an agent)
+
+| Item | Detail |
+|---|---|
+| `server/.env` missing `VNPAY_URL` | `src/config/vnpay.ts:7` exports `vnpUrlVNPAY` as `undefined` |
+| `server/.env` missing `EMAIL_USER` | `sendMailForgotPassword.ts:29` uses `EMAIL_USER` for the From header but line 20 uses `USER_EMAIL`; the env file defines only `USER_EMAIL`, so From renders as `"Moho" <undefined>` |
+| `server/.env` missing `SERVER_URL` | falls back to `http://localhost:3000`, but the server actually listens on 3001, so payment callback URLs point at the wrong port |
+| Stray dev servers | several `nodemon` instances from earlier sessions still run and fight for port 3001; this is the recurring `EADDRINUSE` |
 
 ## P3 — Fixes applied
+
+| Fix | Files | Verified by |
+|---|---|---|
+| Unauthenticated remote DoS: blog routes were the only ones not wrapped in `asyncHandler`, so a malformed id rejected unhandled and killed the process under Express 4 | `server/src/routes/blog.routes.ts` | live payload now returns 400, process survives |
+| Malformed ids answered 500 with Mongoose's message; now 400 without echoing the value, in the one global handler instead of per controller | `server/src/server.ts` | live payload returns `{"message":"Tham số không hợp lệ"}` |
+| NoSQL operator injection: `email` from the request body went straight into `findOne` at three trust boundaries (register, login, forgotPassword) | `server/src/controllers/users.controller.ts` | `{"$ne":null}` payload now rejected identically to a normal bad login |
+| Coupon lost a use even when the discount was not applied, and `quantity` could go negative; three duplicated decrement sites replaced by one atomic helper | `server/src/services/coupon.service.ts`, `server/src/controllers/payments.controller.ts` | 6 new tests, including two concurrent consumes of the last use |
+| Uploads accepted any MIME type and any size, with an attacker-controlled extension, served statically from `/uploads` | new `server/src/config/upload.ts`, `server/src/routes/blog.routes.ts`, `server/src/routes/index.ts`, `server/src/server.ts` (`nosniff`) | `tsc` clean; **not yet exercised with a real upload** |
+
+Still open: everything in P1 above that is not in this table.

@@ -5,7 +5,7 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
 import modelProduct from '../src/models/products.model';
 import modelCoupon from '../src/models/coupon.model';
 import { reserveStock, releaseStock } from '../src/services/stock.service';
-import { findValidCoupon, applyDiscount } from '../src/services/coupon.service';
+import { findValidCoupon, applyDiscount, consumeCouponIfApplied } from '../src/services/coupon.service';
 
 let mongod: MongoMemoryServer;
 
@@ -118,5 +118,51 @@ describe('mã giảm giá', () => {
 
         const found = await findValidCoupon(coupon._id.toString(), 1_000_000);
         expect(found?.discount).toBe(50_000);
+    });
+});
+
+describe('trừ lượt dùng mã giảm giá', () => {
+    it('trừ đúng một lượt khi mã áp dụng được', async () => {
+        const coupon = await makeCoupon({ quantity: 5 });
+        const consumed = await consumeCouponIfApplied(String(coupon._id), 500_000);
+        expect(consumed).toBe(true);
+        expect((await modelCoupon.findById(coupon._id))!.quantity).toBe(4);
+    });
+
+    it('không trừ lượt khi giỏ chưa đạt mức tối thiểu', async () => {
+        const coupon = await makeCoupon({ quantity: 5, minPrice: 1_000_000 });
+        const consumed = await consumeCouponIfApplied(String(coupon._id), 100_000);
+        expect(consumed).toBe(false);
+        expect((await modelCoupon.findById(coupon._id))!.quantity).toBe(5);
+    });
+
+    it('không trừ lượt khi mã đã hết hạn', async () => {
+        const day = 24 * 60 * 60 * 1000;
+        const coupon = await makeCoupon({ quantity: 5, endDate: new Date(Date.now() - day) });
+        const consumed = await consumeCouponIfApplied(String(coupon._id), 500_000);
+        expect(consumed).toBe(false);
+        expect((await modelCoupon.findById(coupon._id))!.quantity).toBe(5);
+    });
+
+    it('không bao giờ để quantity xuống âm khi đã hết lượt', async () => {
+        const coupon = await makeCoupon({ quantity: 0 });
+        const consumed = await consumeCouponIfApplied(String(coupon._id), 500_000);
+        expect(consumed).toBe(false);
+        expect((await modelCoupon.findById(coupon._id))!.quantity).toBe(0);
+    });
+
+    it('hai đơn đồng thời chỉ tiêu thụ được lượt cuối cùng một lần', async () => {
+        const coupon = await makeCoupon({ quantity: 1 });
+        const id = String(coupon._id);
+        const results = await Promise.all([
+            consumeCouponIfApplied(id, 500_000),
+            consumeCouponIfApplied(id, 500_000),
+        ]);
+        expect(results.filter(Boolean)).toHaveLength(1);
+        expect((await modelCoupon.findById(coupon._id))!.quantity).toBe(0);
+    });
+
+    it('bỏ qua khi giỏ không gắn mã nào', async () => {
+        expect(await consumeCouponIfApplied(null, 500_000)).toBe(false);
     });
 });

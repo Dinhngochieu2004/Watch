@@ -4,7 +4,7 @@ import modelCart from '../models/cartUser.model';
 import modelProduct from '../models/products.model';
 import modelCoupon from '../models/coupon.model';
 
-import { findValidCoupon, applyDiscount } from '../services/coupon.service';
+import { findValidCoupon, applyDiscount, consumeCouponIfApplied } from '../services/coupon.service';
 // Tồn kho bị trừ ngay khi thêm vào giỏ, nên hủy đơn phải trả hàng về kho
 import { releaseStock } from '../services/stock.service';
 
@@ -35,6 +35,7 @@ async function caclulateTotalPrice(cart: any) {
     return cart.totalPrice;
 }
 
+
 class controllerPayments {
     async createPayment(req: Request, res: Response) {
         const { id } = req.user!;
@@ -62,9 +63,7 @@ class controllerPayments {
                 nameCoupon: findCart.nameCoupon,
                 paymentMethod: 'COD',
             });
-            if (findCart.nameCoupon) {
-                await modelCoupon.updateOne({ _id: findCart.nameCoupon }, { $inc: { quantity: -1 } });
-            }
+            await consumeCouponIfApplied(findCart.nameCoupon, findCart.totalPrice);
             await modelCart.findByIdAndDelete(findCart._id);
             new Created({
                 message: 'Tạo đơn hàng thành công',
@@ -218,7 +217,7 @@ class controllerPayments {
                 note: findCart.note,
             });
             await newPayment.save();
-            if (findCart.nameCoupon) await modelCoupon.updateOne({ _id: findCart.nameCoupon }, { $inc: { quantity: -1 } });
+            await consumeCouponIfApplied(findCart.nameCoupon, findCart.totalPrice);
             await findCart.deleteOne();
             return res.redirect(`${process.env.DOMAIN_URL}/payments/${newPayment._id}`);
         } catch (error) {
@@ -276,7 +275,7 @@ class controllerPayments {
             status: 'pending',
         });
         await newPayment.save();
-        if (findCart.nameCoupon) await modelCoupon.updateOne({ _id: findCart.nameCoupon }, { $inc: { quantity: -1 } });
+        await consumeCouponIfApplied(findCart.nameCoupon, findCart.totalPrice);
         await findCart.deleteOne();
         return res.redirect(`${process.env.DOMAIN_URL}/payments/${newPayment._id}`);
     }

@@ -37,6 +37,8 @@ app.use(
         // khiến Chrome chặn ảnh cross-origin bằng ORB.
         setHeaders: (res, filePath) => {
             if (filePath.endsWith('.avif')) res.setHeader('Content-Type', 'image/avif');
+            // Stop the browser sniffing an uploaded file into HTML/script on this origin.
+            res.setHeader('X-Content-Type-Options', 'nosniff');
         },
     })
 );
@@ -61,6 +63,11 @@ route(app);
 
 // TODO(ts): err typed as any; Express's error handler doesn't have a strict Error-subclass type
 app.use((err: any, req: Request, res: Response, next: NextFunction) => {
+    // A malformed :id reaches Mongoose as a CastError; answer 400 rather than 500 and
+    // without echoing the offending value back to the caller.
+    if (err?.name === 'CastError') {
+        return res.status(400).json({ success: false, message: 'Tham số không hợp lệ' });
+    }
     const statusCode = err.statusCode || 500;
     res.status(statusCode).json({
         success: false,

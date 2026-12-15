@@ -33,6 +33,10 @@ class controllerUser {
         if (!fullName || !email || !password || !phone) {
             throw new BadRequestError('Vui lòng nhập đày đủ thông tin');
         }
+        // Reject a non-string email so a Mongo operator object cannot reach the query.
+        if (typeof email !== 'string') {
+            throw new BadRequestError('Email không hợp lệ');
+        }
         const user = await modelUser.findOne({ email });
         if (user) {
             throw new BadRequestError('Người dùng đã tồn tại');
@@ -147,6 +151,10 @@ class controllerUser {
 
     async login(req: Request, res: Response) {
         const { email, password } = req.body;
+        // Reject a non-string email/password so a Mongo operator object cannot reach the query.
+        if (typeof email !== 'string' || typeof password !== 'string') {
+            throw new BadRequestError('Tài khoản hoặc mật khẩu không chính xác !!!');
+        }
         const findUser = await modelUser.findOne({ email });
         if (!findUser) {
             throw new BadRequestError('Tài khoản hoặc mật khẩu không chính xác !!!');
@@ -434,6 +442,10 @@ class controllerUser {
         const { email } = req.body;
         if (!email) {
             throw new BadRequestError('Vui lòng nhập email');
+        }
+        // Reject a non-string email so a Mongo operator object cannot reach the query.
+        if (typeof email !== 'string') {
+            throw new BadRequestError('Email không hợp lệ');
         }
 
         const user = await modelUser.findOne({ email });

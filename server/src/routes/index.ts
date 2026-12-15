@@ -10,20 +10,8 @@ import routesCoupon from '../routes/coupon.routes';
 import routesMessage from '../routes/message.routes';
 import routesBlog from '../routes/blog.routes';
 
-import multer from 'multer';
-import path from 'path';
 import { authAdmin } from '../auth/checkAuth';
-
-const storage = multer.diskStorage({
-    destination: function (req, file, cb) {
-        cb(null, 'src/uploads/products');
-    },
-    filename: function (req, file, cb) {
-        cb(null, Date.now() + path.extname(file.originalname));
-    },
-});
-
-var upload = multer({ storage: storage });
+import { uploadProducts } from '../config/upload';
 
 function routes(app: Express) {
     app.post('/api/register', routesUser);
@@ -90,7 +78,7 @@ function routes(app: Express) {
 
     app.use('/api/message', routesMessage);
 
-    app.post('/api/upload-image', authAdmin, upload.array('images'), (req: Request, res: Response) => {
+    app.post('/api/upload-image', authAdmin, uploadProducts.array('images'), (req: Request, res: Response) => {
         const file = req.files as Express.Multer.File[] | undefined;
         if (!file) {
             return res.status(400).json({ message: 'No file uploaded' });
