@@ -5,6 +5,7 @@ import modelProduct from '../models/products.model';
 import modelCoupon from '../models/coupon.model';
 
 import { findValidCoupon, applyDiscount, consumeCouponIfApplied } from '../services/coupon.service';
+import { cartSubtotal } from '../services/pricing.service';
 // Tồn kho bị trừ ngay khi thêm vào giỏ, nên hủy đơn phải trả hàng về kho
 import { releaseStock } from '../services/stock.service';
 
@@ -23,18 +24,37 @@ import 'dotenv/config';
 // Cổng thanh toán gọi ngược về đây. Cắm cứng localhost thì mọi giao dịch hỏng khi deploy.
 const SERVER_URL = process.env.SERVER_URL || 'http://localhost:3000';
 
+// Host cổng thanh toán phải đổi được khi deploy. Mặc định vẫn là sandbox/test nên
+// môi trường dev không đổi hành vi, nhưng production chỉ cần đặt biến môi trường.
+const VNPAY_HOST = process.env.VNPAY_HOST || 'https://sandbox.vnpayment.vn/merchantv2';
+const VNPAY_TEST_MODE = process.env.VNPAY_TEST_MODE !== 'false';
+const MOMO_CREATE_URL = process.env.MOMO_CREATE_URL || 'https://test-payment.momo.vn/v2/gateway/api/create';
+
 async function caclulateTotalPrice(cart: any) {
+    // Tính lại từ giá sản phẩm hiện tại. cart.totalPrice là số tích luỹ từ lần ghi giỏ
+    // cuối, nên đơn sẽ thu theo giá cũ sau khi admin đổi giá hoặc mức giảm giá.
+    const subtotal = await cartSubtotal(cart);
     if (cart.nameCoupon) {
         // Chỉ trừ khi mã thật sự còn dùng được cho giỏ này (hạn, số lượt, mức tối thiểu).
         // Mã hỏng thì bỏ qua thay vì làm sập request, và tổng tiền không bao giờ âm.
-        const findCoupon = await findValidCoupon(cart.nameCoupon, cart.totalPrice);
+        const findCoupon = await findValidCoupon(cart.nameCoupon, subtotal);
         if (findCoupon) {
-            return applyDiscount(cart.totalPrice, findCoupon.discount);
+            return applyDiscount(subtotal, findCoupon.discount);
         }
     }
-    return cart.totalPrice;
+    return subtotal;
 }
 
+
+// Chốt số tiền sẽ gửi sang cổng thanh toán vào chính giỏ hàng, để callback đối chiếu
+// đúng số đã tính khi tạo URL thay vì tính lại từ giỏ đã có thể thay đổi.
+async function lockCartTotal(cart: any) {
+    const amount = await caclulateTotalPrice(cart);
+    cart.lockedTotal = amount;
+    cart.lockedAt = new Date();
+    await cart.save();
+    return amount;
+}
 
 class controllerPayments {
     async createPayment(req: Request, res: Response) {
@@ -51,6 +71,9 @@ class controllerPayments {
             throw new BadRequestError('Vui lòng nhập đầy đủ thông tin');
         }
         if (typePayment === 'COD') {
+            const totalPrice = await caclulateTotalPrice(findCart);
+            // Trừ lượt trước khi tạo đơn, để đơn ghi lại đúng việc lượt đã bị trừ hay chưa.
+            const couponConsumed = await consumeCouponIfApplied(findCart.nameCoupon, await cartSubtotal(findCart));
             const payment = await modelPayments.create({
                 userId: id,
                 product: findCart.product,
@@ -58,12 +81,12 @@ class controllerPayments {
                 phone: findCart.phone,
                 address: findCart.address,
                 note: findCart.note,
-                totalPrice: await caclulateTotalPrice(findCart),
+                totalPrice,
                 status: 'pending',
                 nameCoupon: findCart.nameCoupon,
+                couponConsumed,
                 paymentMethod: 'COD',
             });
-            await consumeCouponIfApplied(findCart.nameCoupon, findCart.totalPrice);
             await modelCart.findByIdAndDelete(findCart._id);
             new Created({
                 message: 'Tạo đơn hàng thành công',
@@ -75,9 +98,9 @@ class controllerPayments {
                 // Thông tin cấu hình bắt buộc
                 tmnCode: process.env.VNPAY_TMN_CODE as string,
                 secureSecret: process.env.VNPAY_SECRET_KEY as string,
-                vnpayHost: 'https://sandbox.vnpayment.vn/merchantv2',
+                vnpayHost: VNPAY_HOST,
                 // Cấu hình tùy chọn
-                testMode: true, // Chế độ test
+                testMode: VNPAY_TEST_MODE, // Chế độ test
                 hashAlgorithm: 'SHA512' as any, // TODO(ts): vnpay đổi sang enum HashAlgorithm; giữ string để không đổi hành vi
                 enableLog: true, // Bật/tắt ghi log
                 loggerFn: ignoreLogger, // Hàm xử lý log tùy chỉnh
@@ -85,8 +108,9 @@ class controllerPayments {
 
             const tomorrow = new Date();
             tomorrow.setDate(tomorrow.getDate() + 1);
+            const lockedAmount = await lockCartTotal(findCart);
             const resVnpay = vnpay.buildPaymentUrl({
-                vnp_Amount: await caclulateTotalPrice(findCart), //
+                vnp_Amount: lockedAmount, //
                 vnp_IpAddr: '127.0.0.1', //
                 vnp_TxnRef: findCart._id as any, // TODO(ts): Mongoose ObjectId, VNPay lib muốn string
                 vnp_OrderInfo: findCart._id as any, // TODO(ts): Mongoose ObjectId, VNPay lib muốn string
@@ -113,7 +137,7 @@ class controllerPayments {
             var redirectUrl = `${SERVER_URL}/api/check-payment-momo`;
             var ipnUrl = `${SERVER_URL}/api/check-payment-momo`;
             // var ipnUrl = redirectUrl = "https://webhook.site/454e7b77-f177-4ece-8236-ddf1c26ba7f8";
-            var amount = await caclulateTotalPrice(findCart);
+            var amount = await lockCartTotal(findCart);
             var requestType = 'captureWallet';
             var extraData = ''; //pass empty value if your merchant does not have stores
 
@@ -162,7 +186,7 @@ class controllerPayments {
                 lang: 'en',
             });
 
-            const response = await axios.post('https://test-payment.momo.vn/v2/gateway/api/create', requestBody, {
+            const response = await axios.post(MOMO_CREATE_URL, requestBody, {
                 headers: {
                     'Content-Type': 'application/json',
                 },
@@ -179,8 +203,8 @@ class controllerPayments {
             const vnpay = new VNPay({
                 tmnCode: process.env.VNPAY_TMN_CODE as string,
                 secureSecret: process.env.VNPAY_SECRET_KEY as string,
-                vnpayHost: 'https://sandbox.vnpayment.vn/merchantv2',
-                testMode: true,
+                vnpayHost: VNPAY_HOST,
+                testMode: VNPAY_TEST_MODE,
                 hashAlgorithm: 'SHA512' as any,
                 enableLog: false,
                 loggerFn: ignoreLogger,
@@ -199,10 +223,14 @@ class controllerPayments {
 
             const findCart = await modelCart.findOne({ _id: vnp_OrderInfo });
             if (!findCart) return res.status(404).json({ message: 'Không tìm thấy giỏ hàng' });
-            const expectedAmount = await caclulateTotalPrice(findCart);
+            // Số tiền đã chốt lúc tạo URL. Tính lại từ giỏ ở đây sẽ từ chối một giao dịch
+            // đã trả tiền nếu giỏ hoặc giá đổi giữa chừng. Giỏ cũ chưa có lockedTotal thì
+            // mới tính lại như trước.
+            const expectedAmount = findCart.lockedTotal ?? (await caclulateTotalPrice(findCart));
             if (Number(vnp_Amount) !== Number(expectedAmount) * 100 && Number(vnp_Amount) !== Number(expectedAmount)) {
                 return res.status(400).json({ message: 'Sai số tiền thanh toán' });
             }
+            const couponConsumed = await consumeCouponIfApplied(findCart.nameCoupon, await cartSubtotal(findCart));
             const newPayment = new modelPayments({
                 transactionId,
                 fullName: findCart.fullName,
@@ -214,10 +242,10 @@ class controllerPayments {
                 userId: findCart.userId,
                 status: 'pending',
                 nameCoupon: findCart.nameCoupon,
+                couponConsumed,
                 note: findCart.note,
             });
             await newPayment.save();
-            await consumeCouponIfApplied(findCart.nameCoupon, findCart.totalPrice);
             await findCart.deleteOne();
             return res.redirect(`${process.env.DOMAIN_URL}/payments/${newPayment._id}`);
         } catch (error) {
@@ -257,10 +285,12 @@ class controllerPayments {
         const result = orderInfo.split(' ')[2];
         const findCart = await modelCart.findOne({ _id: result });
         if (!findCart) return res.status(404).json({ message: 'Không tìm thấy giỏ hàng' });
-        const expectedAmount = await caclulateTotalPrice(findCart);
+        // Xem ghi chú ở callback VNPay: đối chiếu số đã chốt, không tính lại.
+        const expectedAmount = findCart.lockedTotal ?? (await caclulateTotalPrice(findCart));
         if (Number(amount) !== Number(expectedAmount)) {
             return res.status(400).json({ message: 'Sai số tiền thanh toán' });
         }
+        const couponConsumed = await consumeCouponIfApplied(findCart.nameCoupon, await cartSubtotal(findCart));
         const newPayment = new modelPayments({
             transactionId,
             fullName: findCart.fullName,
@@ -269,13 +299,13 @@ class controllerPayments {
             product: findCart.product,
             totalPrice: expectedAmount,
             nameCoupon: findCart.nameCoupon,
+            couponConsumed,
             paymentMethod: 'MOMO',
             userId: findCart.userId,
             note: findCart.note,
             status: 'pending',
         });
         await newPayment.save();
-        await consumeCouponIfApplied(findCart.nameCoupon, findCart.totalPrice);
         await findCart.deleteOne();
         return res.redirect(`${process.env.DOMAIN_URL}/payments/${newPayment._id}`);
     }
@@ -390,18 +420,27 @@ class controllerPayments {
         if (!findOrder) {
             throw new BadRequestError('Không tìm thấy đơn hàng');
         }
-        if (findOrder.status === 'cancelled') {
-            return new OK({ message: 'Đơn hàng đã hủy trước đó' }).send(res);
-        }
         if (findOrder.status === 'delivered' || findOrder.status === 'shipped') {
             throw new BadRequestError('Không thể hủy đơn đã giao/đang giao');
         }
-        findOrder.status = 'cancelled';
-        if (findOrder.nameCoupon) {
-            await modelCoupon.updateOne({ _id: findOrder.nameCoupon }, { $inc: { quantity: 1 } });
+
+        // Chuyển trạng thái bằng một lệnh nguyên tử: trước đây kiểm tra rồi mới save,
+        // nên hai lệnh hủy song song đều qua được kiểm tra và cùng trả hàng về kho
+        // cùng hoàn lượt mã, làm tồn kho và lượt mã bị thổi lên gấp đôi.
+        const cancelled = await modelPayments.findOneAndUpdate(
+            { _id: idOrder, userId: id, status: { $nin: ['cancelled', 'delivered', 'shipped'] } },
+            { status: 'cancelled' },
+            { new: true },
+        );
+        if (!cancelled) {
+            return new OK({ message: 'Đơn hàng đã hủy trước đó' }).send(res);
         }
-        await findOrder.save();
-        await releaseStock(findOrder.product as any[]);
+
+        // Chỉ hoàn lượt khi lúc đặt hàng thật sự đã trừ lượt.
+        if (cancelled.nameCoupon && cancelled.couponConsumed) {
+            await modelCoupon.updateOne({ _id: cancelled.nameCoupon }, { $inc: { quantity: 1 } });
+        }
+        await releaseStock(cancelled.product as any[]);
         new OK({ message: 'Đơn hàng đã được hủy bỏ' }).send(res);
     }
 
@@ -436,24 +475,33 @@ class controllerPayments {
         if (prev === 'delivered' || prev === 'cancelled') {
             throw new BadRequestError('Đơn đã kết thúc, không thể đổi trạng thái');
         }
-        findOrder.status = status;
-        await findOrder.save();
 
+        // Cùng lý do như cancelOrder: đổi trạng thái bằng một lệnh nguyên tử, nếu không
+        // một lệnh hủy của admin chạy song song với lệnh hủy của khách sẽ trả hàng về kho
+        // và hoàn lượt mã hai lần.
+        const updated = await modelPayments.findOneAndUpdate(
+            { _id: idOrder, status: { $nin: ['delivered', 'cancelled'] } },
+            { status },
+            { new: true },
+        );
+        if (!updated) {
+            return new OK({ message: 'Đơn đã kết thúc, không thể đổi trạng thái' }).send(res);
+        }
         if (status === 'cancelled') {
-            if (findOrder.nameCoupon) {
-                await modelCoupon.updateOne({ _id: findOrder.nameCoupon }, { $inc: { quantity: 1 } });
+            // Chỉ hoàn lượt khi lúc đặt hàng thật sự đã trừ lượt.
+            if (updated.nameCoupon && updated.couponConsumed) {
+                await modelCoupon.updateOne({ _id: updated.nameCoupon }, { $inc: { quantity: 1 } });
             }
-            await releaseStock(findOrder.product as any[]);
+            await releaseStock(updated.product as any[]);
         }
 
         if (status === 'delivered') {
+            // $inc thay cho đọc-sửa-ghi: hai đơn cùng chứa một sản phẩm được giao
+            // cùng lúc thì trước đây một lượt bán bị ghi đè mất.
             await Promise.all(
-                findOrder.product.map(async (item: any) => {
-                    const product = await modelProduct.findOne({ _id: item.productId });
-                    if (!product) return;
-                    (product as any).soldCount = ((product as any).soldCount || 0) + item.quantity;
-                    await product.save();
-                }),
+                updated.product.map((item: any) =>
+                    modelProduct.updateOne({ _id: item.productId }, { $inc: { soldCount: item.quantity } }),
+                ),
             );
         }
         new OK({ message: 'Cập nhật trạng thái đơn hàng thành công' }).send(res);

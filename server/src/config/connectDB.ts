@@ -12,7 +12,10 @@ const connectDB = async () => {
         });
         console.log('MongoDB connected ✅');
     } catch (error) {
+        // Trước đây chỉ log rồi vẫn listen, nên mọi request lỗi khó hiểu thay vì
+        // báo hỏng ngay lúc khởi động.
         console.error('Failed to connect to MongoDB', error);
+        process.exit(1);
     }
 };
 

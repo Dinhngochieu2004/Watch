@@ -182,7 +182,9 @@ class controllerProducts {
         const data = await Promise.all(
             products.map(async (product) => {
                 const category = await modelCategory.findById(product.category);
-                return { ...product.toObject(), category: category.name, categoryId: category._id };
+                // Danh mục bị xoá thì chỉ sản phẩm đó thiếu tên danh mục,
+                // trước đây findById trả null làm sập toàn bộ danh sách công khai.
+                return { ...product.toObject(), category: category?.name ?? null, categoryId: category?._id ?? null };
             }),
         );
         new OK({

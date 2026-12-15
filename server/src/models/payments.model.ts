@@ -18,6 +18,10 @@ const modelPayments = new Schema<IPayment>(
         totalPrice: { type: Number, required: true },
         paymentMethod: { type: String, required: true, enum: ['COD', 'VNPAY', 'MOMO'] },
         nameCoupon: { type: String },
+        // Mã có thể được gắn vào giỏ nhưng không áp dụng được lúc thanh toán
+        // (hết hạn, hết lượt, chưa đủ điều kiện). Chỉ khi thật sự trừ lượt mới
+        // được hoàn lượt lúc hủy đơn, nếu không quantity sẽ bị thổi lên.
+        couponConsumed: { type: Boolean, default: false },
         // Mã giao dịch của cổng thanh toán. Dùng để nhận ra callback lặp lại,
         // thay vì đoán theo (người dùng + tổng tiền) như trước.
         transactionId: { type: String, unique: true, sparse: true },

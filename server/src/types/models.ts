@@ -90,6 +90,8 @@ export interface ICartUser {
     nameCoupon?: string;
     createdAt?: Date;
     updatedAt?: Date;
+    lockedTotal?: number;
+    lockedAt?: Date;
 }
 
 export interface ICoupon {
@@ -117,6 +119,7 @@ export interface IPayment {
     totalPrice?: number;
     paymentMethod?: 'COD' | 'VNPAY' | 'MOMO';
     nameCoupon?: string;
+    couponConsumed?: boolean;
     transactionId?: string;
     createdAt?: Date;
     updatedAt?: Date;

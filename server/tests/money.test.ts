@@ -6,6 +6,7 @@ import modelProduct from '../src/models/products.model';
 import modelCoupon from '../src/models/coupon.model';
 import { reserveStock, releaseStock } from '../src/services/stock.service';
 import { findValidCoupon, applyDiscount, consumeCouponIfApplied } from '../src/services/coupon.service';
+import { cartSubtotal } from '../src/services/pricing.service';
 
 let mongod: MongoMemoryServer;
 
@@ -164,5 +165,42 @@ describe('trừ lượt dùng mã giảm giá', () => {
 
     it('bỏ qua khi giỏ không gắn mã nào', async () => {
         expect(await consumeCouponIfApplied(null, 500_000)).toBe(false);
+    });
+});
+
+describe('tính lại tổng tiền hàng theo giá hiện tại', () => {
+    it('theo giá sản phẩm mới sau khi admin đổi giá, không theo số tích luỹ trong giỏ', async () => {
+        const product = await makeProduct(10);
+        const cart = { product: [{ productId: product._id, quantity: 2 }], totalPrice: 2_000_000 };
+        expect(await cartSubtotal(cart)).toBe(2_000_000);
+
+        await modelProduct.updateOne({ _id: product._id }, { price: 1_500_000 });
+        expect(await cartSubtotal(cart)).toBe(3_000_000);
+    });
+
+    it('áp dụng phần trăm giảm giá của sản phẩm', async () => {
+        const product = await makeProduct(10);
+        await modelProduct.updateOne({ _id: product._id }, { discount: 10 });
+        const cart = { product: [{ productId: product._id, quantity: 2 }], totalPrice: 0 };
+        expect(await cartSubtotal(cart)).toBe(1_800_000);
+    });
+
+    it('bỏ qua dòng có sản phẩm đã bị xoá thay vì làm hỏng cả đơn', async () => {
+        const kept = await makeProduct(10);
+        const removed = await makeProduct(10);
+        await modelProduct.deleteOne({ _id: removed._id });
+        const cart = {
+            product: [
+                { productId: kept._id, quantity: 1 },
+                { productId: removed._id, quantity: 3 },
+            ],
+            totalPrice: 4_000_000,
+        };
+        expect(await cartSubtotal(cart)).toBe(1_000_000);
+    });
+
+    it('giỏ rỗng là 0', async () => {
+        expect(await cartSubtotal({ product: [] })).toBe(0);
+        expect(await cartSubtotal({})).toBe(0);
     });
 });

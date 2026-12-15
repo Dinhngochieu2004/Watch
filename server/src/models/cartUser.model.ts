@@ -17,6 +17,11 @@ const modelCartUser = new Schema<ICartUser>(
         note: { type: String, require: true },
         totalPrice: { type: Number, require: true },
         nameCoupon: { type: String, require: true },
+        // Số tiền đã gửi sang cổng thanh toán. Callback phải đối chiếu đúng số này,
+        // không được tính lại từ giỏ: giỏ hoặc giá có thể đã đổi giữa lúc tạo URL
+        // và lúc cổng gọi về, khi đó giao dịch đã trả tiền bị từ chối và mất đơn.
+        lockedTotal: { type: Number },
+        lockedAt: { type: Date },
     },
     {
         timestamps: true,

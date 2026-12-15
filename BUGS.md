@@ -195,7 +195,7 @@ Runtime findings:
 
 | Item | Detail |
 |---|---|
-| `server/.env` missing `VNPAY_URL` | `src/config/vnpay.ts:7` exports `vnpUrlVNPAY` as `undefined` |
+| `server/.env` missing `VNPAY_URL` | ~~`src/config/vnpay.ts:7` exports `vnpUrlVNPAY` as `undefined`~~ — **not an issue**: `src/config/vnpay.ts` is dead code, imported nowhere. The live VNPay host is now `VNPAY_HOST`. Delete the file in the cleanup pass. |
 | `server/.env` missing `EMAIL_USER` | `sendMailForgotPassword.ts:29` uses `EMAIL_USER` for the From header but line 20 uses `USER_EMAIL`; the env file defines only `USER_EMAIL`, so From renders as `"Moho" <undefined>` |
 | `server/.env` missing `SERVER_URL` | falls back to `http://localhost:3000`, but the server actually listens on 3001, so payment callback URLs point at the wrong port |
 | Stray dev servers | several `nodemon` instances from earlier sessions still run and fight for port 3001; this is the recurring `EADDRINUSE` |
@@ -210,4 +210,27 @@ Runtime findings:
 | Coupon lost a use even when the discount was not applied, and `quantity` could go negative; three duplicated decrement sites replaced by one atomic helper | `server/src/services/coupon.service.ts`, `server/src/controllers/payments.controller.ts` | 6 new tests, including two concurrent consumes of the last use |
 | Uploads accepted any MIME type and any size, with an attacker-controlled extension, served statically from `/uploads` | new `server/src/config/upload.ts`, `server/src/routes/blog.routes.ts`, `server/src/routes/index.ts`, `server/src/server.ts` (`nosniff`) | `tsc` clean; **not yet exercised with a real upload** |
 
-Still open: everything in P1 above that is not in this table.
+### Second pass — remaining backend P1 (commit below)
+
+| Fix | Files | Verified by |
+|---|---|---|
+| `getAllProduct` read `category.name` with no null check, so one product whose category was deleted failed the whole public catalogue | `products.controller.ts` | `tsc`; live data has no orphan, so the guard is defensive only |
+| Home review list dereferenced `user!.fullName` and `product!.images`, so a deleted user or product failed the whole list; it also read `product.name`, which is not in the schema (`nameProduct`), so the name was always `undefined` | `previewProduct.controller.ts` | `tsc`; live list is empty, so **not exercised with real data** |
+| `connectDB` only logged a connection failure, so the server kept listening with no database | `config/connectDB.ts` | `process.exit(1)` on failure |
+| `updateProductCart` checked stock then applied an unconditional `$inc`, so concurrent increases drove stock negative; now reuses the existing atomic `reserveStock`/`releaseStock` | `cartUser.controller.ts` | `tsc`, 18 tests |
+| `cancelOrder` and `updateOrderStatus` read, checked, then saved, so two concurrent cancels both restored stock and the coupon | `payments.controller.ts` | status transition is now one `findOneAndUpdate` filtered on a cancellable status; only the winner restores |
+| A coupon use was restored on cancel even when it was never taken, inflating `quantity` above its original total — the asymmetry my own earlier conditional-consume fix introduced | `payments.model.ts`, `types/models.ts`, `payments.controller.ts` | new `couponConsumed` flag recorded at all three creation sites and checked at both restore sites |
+| `soldCount` used read-modify-write, so two orders delivered at once lost a sale | `payments.controller.ts` | `$inc`; `soldCount` confirmed present in the schema, so it is not dropped by strict mode |
+| VNPay sandbox host, `testMode: true` and the MoMo test endpoint were hardcoded, so production would route to the test gateways | `payments.controller.ts` | now `VNPAY_HOST`, `VNPAY_TEST_MODE`, `MOMO_CREATE_URL`, defaulting to the current sandbox values so dev is unchanged |
+| **Money loss**: both callbacks repriced from the live cart, so any cart or price change between building the payment URL and the gateway calling back rejected an already-paid transaction with 400 and left no order | `cartUser.model.ts`, `types/models.ts`, `payments.controller.ts` | the amount sent to the gateway is now frozen onto the cart (`lockedTotal`) and the callbacks compare that; **not exercised against a real gateway — no sandbox credentials** |
+| Payments charged the running `cart.totalPrice`, so an admin price or discount change after the last cart write was ignored | new `services/pricing.service.ts`, `cartUser.controller.ts`, `payments.controller.ts` | `cartSubtotal` recomputes from current product prices; 4 new tests, including a mid-flight price change |
+
+### Still open after this pass
+
+- **Callback with a missing cart still returns 404 after the customer has paid.** Freezing the amount
+  removes the reprice rejection, but if the cart document is gone the callback has no items to build an
+  order from. The real fix is to create the order up front as awaiting-payment when the payment URL is
+  built, instead of at callback time. That is a redesign of the payment flow, it needs a decision about
+  existing pending carts, and it cannot be verified without gateway sandbox credentials. Not attempted.
+- Everything in the P1 lists above that is not in either fix table: all frontend P1, all UI findings.
+- `/api/get-all-product` still takes 2.8 s for 9 products (a query per product). P2, untouched.

@@ -3,17 +3,10 @@ import modelCart from '../models/cartUser.model';
 import modelProduct from '../models/products.model';
 import { findValidCoupon, findValidCoupons } from '../services/coupon.service';
 import { assertQuantity, reserveStock, releaseStock } from '../services/stock.service';
+import { calculateItemPrice } from '../services/pricing.service';
 
 import { BadRequestError } from '../core/error.response';
 import { Created, OK } from '../core/success.response';
-
-function calculateItemPrice(price: number, quantity: number, discount: number) {
-    if (discount) {
-        return Number(price * quantity - (price * quantity * discount) / 100);
-    } else {
-        return Number(price * quantity);
-    }
-}
 
 class controllerCartUser {
     async addToCart(req: Request, res: Response) {
@@ -180,16 +173,21 @@ class controllerCartUser {
         }
 
         const delta = quantity - findProduct.quantity;
-        if (delta > 0 && (productInfo.stock ?? 0) < delta) {
-            throw new BadRequestError('Vượt quá tồn kho');
-        }
 
         // Tính giá cũ của sản phẩm để trừ đi
         const oldItemPrice = calculateItemPrice(productInfo.price, findProduct.quantity, productInfo.discount);
 
         // Tính giá mới của sản phẩm sau khi cập nhật số lượng
         const newItemPrice = calculateItemPrice(productInfo.price, quantity, productInfo.discount);
-        await modelProduct.findByIdAndUpdate(productId, { $inc: { stock: findProduct.quantity - quantity } });
+
+        // Trước đây kiểm tra tồn kho rồi mới $inc, nên hai request tăng số lượng
+        // song song đều thấy đủ hàng và cùng trừ, đẩy stock xuống âm.
+        // reserveStock gộp kiểm tra và trừ vào một lệnh nguyên tử.
+        if (delta > 0) {
+            await reserveStock(productId, delta);
+        } else if (delta < 0) {
+            await releaseStock([{ productId, quantity: -delta }]);
+        }
         // Cập nhật số lượng và tổng giá
         findProduct.quantity = quantity;
         findCartUser.totalPrice = findCartUser.totalPrice - oldItemPrice + newItemPrice;
