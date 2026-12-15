@@ -157,12 +157,39 @@ Format: one row per finding. Severity: P0 broken/unsafe, P1 wrong behaviour, P2 
 | `GET /api/blog/get-by-id?id=notanid` | **killed the Node process** (connection dropped, PID gone) — now 400 |
 | `POST /api/login` with `email` as `{"$ne":null}` | rejected identically to a normal bad login — now safe |
 
+### Browser pass (Playwright MCP, client on :5173, 2026-12-15)
+
+| Route | Console errors | Result |
+|---|---|---|
+| `/` | 0 | categories, blogs, new products and products-by-category all 200 |
+| `/blogs` | 1 | antd `Spin` `tip` warning only |
+| `/cart` | 0 | empty-cart state renders unauthenticated |
+| `/product/:id` (valid) | 0 | renders |
+| `/product/notanid` | 1 | renders `Có lỗi xảy ra: Tham số không hợp lệ`; no crash, but the whole layout is replaced by that bare string with no navigation back (P2 UX) |
+| `/admin` unauthenticated | 7 | server answers 401 on `/api/statistical` and `/admin`, then the client redirects to `/` |
+
+Runtime findings:
+- P2, resilience: when `get-all-category` fails, the homepage still fires
+  `get-product-by-category?category=undefined` instead of skipping the dependent request.
+  Reproduced by serving the client on a port outside `DOMAIN_URL`, so the categories call was blocked.
+- P2, data quality: product `688d989fec26a430c52f731f` has its title duplicated and prefixed with
+  `" video Video LAMOI Video review"`. Content, not code.
+- Not a bug: the CORS errors first seen on `:5174` were my own port artifact. Vite fell back to 5174
+  because a stray dev server held 5173, and `DOMAIN_URL` allows only 5173. On 5173 the homepage is clean.
+- Not a bug: duplicate requests per endpoint are React StrictMode's double-invoke in dev.
+
 ### Verified by reading the code, contradicting an agent claim
 
 - **Refuted**: "server trusts the client `totalPrice`" (reported against `client/src/Pages/CheckOut/CheckOut.tsx:105`).
   `createPayment` never reads `totalPrice` from the request; it recomputes from the server-side cart via
   `caclulateTotalPrice`, and `updateInfoCart` destructures only `fullName, phone, address, note, nameCoupon`.
   The client does send the field, but the server ignores it. Not a money bug. Worth deleting from the client payload as tidying only.
+
+- **Downgraded P0 to P2**: "/admin route is public with no guard" (`client/src/Routes/index.tsx:25`,
+  `client/src/Pages/Admin/index.tsx:34`). The server boundary holds: an unauthenticated `/admin` visit
+  gets 401 from `/api/statistical` and `/admin`, and no admin data is returned. What is real is that the
+  admin shell mounts and fires its requests before redirecting, so there is a flash of admin chrome and
+  two wasted 401s. A UX and noise problem, not a data leak.
 
 ### Environment / config drift (found in P0, not by an agent)
 
