@@ -42,11 +42,20 @@
     border: 1px solid var(--color-border);
 }
 
+.product-text {
+    min-width: 0;
+}
+
 .product-name {
     font-weight: 600;
     margin-bottom: 6px;
     color: var(--color-foreground);
     font-size: 14px;
+    // Tên đồng hồ dài tới ~120 ký tự; không cắt thì mỗi dòng còn một hai chữ.
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
 .order-id {

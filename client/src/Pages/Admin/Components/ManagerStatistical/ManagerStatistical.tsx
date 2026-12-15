@@ -189,7 +189,7 @@ function ManagerStatistical() {
             {/* Summary Stats Cards */}
             <Row gutter={[16, 16]} className={cx('summary-row')}>
                 <Col xs={24} sm={12} md={12} lg={6}>
-                    <Card bordered={false} className={cx('stat-card')}>
+                    <Card variant="borderless" className={cx('stat-card')}>
                         <Statistic
                             title="Tổng số người dùng"
                             value={statistical.users.total}
@@ -206,7 +206,7 @@ function ManagerStatistical() {
                     </Card>
                 </Col>
                 <Col xs={24} sm={12} md={12} lg={6}>
-                    <Card bordered={false} className={cx('stat-card')}>
+                    <Card variant="borderless" className={cx('stat-card')}>
                         <Statistic
                             title="Tổng số sản phẩm"
                             value={statistical.products.total}
@@ -219,7 +219,7 @@ function ManagerStatistical() {
                     </Card>
                 </Col>
                 <Col xs={24} sm={12} md={12} lg={6}>
-                    <Card bordered={false} className={cx('stat-card')}>
+                    <Card variant="borderless" className={cx('stat-card')}>
                         <Statistic
                             title="Tổng đơn hàng"
                             value={statistical.orders.total}
@@ -234,7 +234,7 @@ function ManagerStatistical() {
                     </Card>
                 </Col>
                 <Col xs={24} sm={12} md={12} lg={6}>
-                    <Card bordered={false} className={cx('stat-card')}>
+                    <Card variant="borderless" className={cx('stat-card')}>
                         <Statistic
                             title="Tổng doanh thu"
                             value={statistical.revenue.total}
@@ -266,7 +266,7 @@ function ManagerStatistical() {
                                 <CalendarOutlined /> Doanh thu 7 ngày gần đây
                             </div>
                         }
-                        bordered={false}
+                        variant="borderless"
                     >
                         <Column
                             data={completeRevenueData}
@@ -313,7 +313,7 @@ function ManagerStatistical() {
                 >
                     <Row gutter={[16, 16]}>
                         <Col xs={24} lg={24}>
-                            <Card title="Sản phẩm bán chạy" bordered={false}>
+                            <Card title="Sản phẩm bán chạy" variant="borderless">
                                 <Table
                                     dataSource={statistical.products.topSelling}
                                     columns={topProductColumns}
@@ -335,7 +335,7 @@ function ManagerStatistical() {
                 >
                     <Row gutter={[16, 16]}>
                         <Col xs={24} md={8}>
-                            <Card bordered={false}>
+                            <Card variant="borderless">
                                 <Statistic
                                     title="Tổng số đánh giá"
                                     value={statistical.reviews.total}
@@ -345,7 +345,7 @@ function ManagerStatistical() {
                             </Card>
                         </Col>
                         <Col xs={24} md={8}>
-                            <Card bordered={false}>
+                            <Card variant="borderless">
                                 <Statistic
                                     title="Đánh giá trung bình"
                                     value={(statistical.reviews?.averageRating ?? 0).toFixed(1)}
@@ -361,7 +361,7 @@ function ManagerStatistical() {
                             </Card>
                         </Col>
                         <Col xs={24} md={8}>
-                            <Card bordered={false} className={cx('rating-distribution')}>
+                            <Card variant="borderless" className={cx('rating-distribution')}>
                                 <Statistic
                                     title="Sản phẩm có đánh giá"
                                     value={statistical.reviews.bestRatedProducts.length}
@@ -371,7 +371,7 @@ function ManagerStatistical() {
                             </Card>
                         </Col>
                         <Col xs={24}>
-                            <Card title="Sản phẩm được đánh giá cao nhất" bordered={false}>
+                            <Card title="Sản phẩm được đánh giá cao nhất" variant="borderless">
                                 <Table
                                     dataSource={statistical.reviews.bestRatedProducts}
                                     columns={bestRatedColumns}

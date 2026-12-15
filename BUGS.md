@@ -377,3 +377,65 @@ returns 403 with "The given origin is not allowed for the given client ID", beca
 Google Cloud console, not in this repository.
 
 `/blogs` renders "Tìm thấy 0 bài viết": the blog collection is empty in this database. Not a UI defect.
+
+### Sixth pass — signed-in customer flow in a browser (commit below)
+
+Registered a throwaway customer through `/register` (`qa.uitest.20261215@example.com`), then walked
+add-to-cart, checkout, COD order and cancel. The order was cancelled afterwards, and the product is
+back at `stock: 100`, `soldCount: 0`. The account and one cancelled order remain in the dev database.
+
+Confirmed working:
+
+| Check | Measured |
+|---|---|
+| Header avatar fallback | background `rgb(68, 64, 60)`, white icon, 10.27:1 |
+| Cart, checkout, payment-success, profile, order list | no colour outside the palette except what is listed below |
+| `OrderUser` new classes | `.order-id`, `.product-quantity`, `.product-price`, `.order-total` all render with the intended token colours |
+| Cancelled status tag | `rgb(220, 38, 38)` on white, 4.83:1 |
+
+Eight further defects were found and fixed:
+
+1. **`/api/message/get-message-user` returned 500 for every new account, on every page.**
+   `getMessageUser` did `modelMessage.findOne({ senderId: id })` and then `data!.receiverId`, and a
+   user with no conversation has no such document, so it threw a `TypeError`. The old
+   `TODO(ts)` comment on that line recorded the throw as intended behaviour. It now returns an empty
+   list when there is no conversation. Console is clean afterwards.
+2. **The cart used `--color-destructive` as its primary call to action.** "THANH TOÁN" had a red
+   background and both the line total and the order total were red. Destructive is the colour of
+   delete. The button is now `--color-accent` with `--color-on-accent`, the two totals are
+   `--color-accent`, and the "Tiếp tục mua hàng" hover is accent. The remove-item hover stays
+   destructive, which is correct.
+3. **Checkout and payment-success did the same.** `CheckOut.module.scss` `.total-price` and the
+   `.coupon-item` chip, and `PaymentSuccess.module.scss` `.total-price`, moved to accent. A coupon you
+   can pick is not a warning.
+4. **The checkout address field had its prefix icon printed over the placeholder**, and antd logged
+   "[antd: AutoComplete] You need to control style self instead of setting `size` when using customize
+   input". `size` and `placeholder` were on `AutoComplete` while the real control was a child `Input`.
+   Both now sit on the `Input`.
+5. **The checkout order summary broke the price onto one character per line**, rendering `3.2 00. 00
+   0đ`. `.order-item` is a flex row and `.item-price` had no `flex-shrink: 0`, so the long product
+   name squeezed it to a few pixels. Added `flex-shrink: 0; white-space: nowrap` to the price,
+   `min-width: 0` to `.item-info` so the name wraps instead, and `flex-shrink: 0` to the thumbnail.
+6. **The order list's status tags used antd preset colours**: `gold`, `blue`, `cyan`, `green`, `red`.
+   The visible one measured `rgb(212, 136, 6)` on `rgb(255, 251, 230)`, 2.76:1. All five now use token
+   colours as solid tags with white text: accent, secondary, primary, success and destructive, which
+   measure 4.92, 10.27, 17.49, 5.02 and 4.83 to one.
+7. **The order table squeezed the product column to 97px**, so a 120-character watch name wrapped one
+   or two words per line and the row ran to about 400px tall, while "Thao tác" was pushed out of
+   sight. The table now declares `scroll={{ x: 1400 }}` with `width: 360` on the product column, and
+   the name is clamped to two lines with its full text in a `title`. Measured afterwards: name 251px
+   wide, 43px tall.
+8. **antd warned that `Card`'s `bordered` prop is deprecated.** Replaced with `variant="borderless"`
+   in `ManagerStatistical.tsx` and `InfoUser.tsx`. `bordered` on `Table` and `Descriptions` is left
+   alone, as antd does not warn about those here.
+
+Still open:
+
+- **antd's static `message` cannot read the theme.** Every page that calls `message.success` logs
+  "[antd: message] Static function can not consume context like dynamic theme. Please use 'App'
+  component instead", and those toasts render with antd's default colours rather than the LuxTime
+  tokens. The fix is to wrap the tree in `<App>` and take `message` from `App.useApp()` in each
+  caller, which is about fifteen files. Not attempted here.
+- The admin area still has no browser check: messenger bubbles and sidebar, the coupon tag, and the
+  statistics progress bar. It needs an account with the admin flag, which cannot be self-granted.
+- Google Identity still returns 403 for `http://localhost:5173`; a Google Cloud console change.

@@ -132,6 +132,7 @@ function OrderUser() {
             title: 'Sản phẩm',
             dataIndex: 'product',
             key: 'product',
+            width: 360,
             render: (products) => (
                 <div className={cx('order-products')}>
                     {products.map((item, index) => (
@@ -141,8 +142,10 @@ function OrderUser() {
                                 alt={item.nameProduct}
                                 className={cx('product-thumbnail')}
                             />
-                            <div>
-                                <div className={cx('product-name')}>{item.nameProduct}</div>
+                            <div className={cx('product-text')}>
+                                <div className={cx('product-name')} title={item.nameProduct}>
+                                    {item.nameProduct}
+                                </div>
                                 <div className={cx('product-quantity')}>SL: {item.quantity}</div>
                                 <div className={cx('product-price')}>
                                     {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(
@@ -195,25 +198,27 @@ function OrderUser() {
                 let color = '';
                 let text = '';
 
+                // Preset của antd (gold/blue/cyan/green/red) nằm ngoài bảng màu và chỉ đạt 2.76:1.
+                // Màu đặc của token cho chữ trắng từ 4.83:1 trở lên.
                 switch (status) {
                     case 'pending':
-                        color = 'gold';
+                        color = 'var(--color-accent)';
                         text = 'Chờ xác nhận';
                         break;
                     case 'confirmed':
-                        color = 'blue';
+                        color = 'var(--color-secondary)';
                         text = 'Đã xác nhận';
                         break;
                     case 'shipped':
-                        color = 'cyan';
+                        color = 'var(--color-primary)';
                         text = 'Đang giao';
                         break;
                     case 'delivered':
-                        color = 'green';
+                        color = 'var(--color-success)';
                         text = 'Đã giao';
                         break;
                     case 'cancelled':
-                        color = 'red';
+                        color = 'var(--color-destructive)';
                         text = 'Đã huỷ';
                         break;
                     default:
@@ -256,7 +261,15 @@ function OrderUser() {
 
     return (
         <div className={cx('order-user-container')}>
-            <Table columns={columns} dataSource={orders} rowKey="_id" pagination={{ pageSize: 5 }} loading={loading} />
+            <Table
+                columns={columns}
+                dataSource={orders}
+                rowKey="_id"
+                pagination={{ pageSize: 5 }}
+                loading={loading}
+                // Không có scroll ngang thì 7 cột tự bóp, tên sản phẩm còn 97px và xuống dòng từng chữ.
+                scroll={{ x: 1400 }}
+            />
 
             <Modal
                 title="Đánh giá sản phẩm"

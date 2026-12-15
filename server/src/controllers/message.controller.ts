@@ -163,8 +163,11 @@ class MessageController {
     async getMessageUser(req: Request, res: Response) {
         const { id } = req.user!;
         const data = await modelMessage.findOne({ senderId: id });
-        // TODO(ts): data có thể null; giữ hành vi gốc (ném TypeError)
-        const convId = getConversationId(id, data!.receiverId!.toString());
+        // Người dùng mới chưa có cuộc trò chuyện nào: trả mảng rỗng thay vì ném TypeError (500).
+        if (!data?.receiverId) {
+            return new OK({ message: 'Lấy tin nhắn thành công', metadata: [] }).send(res);
+        }
+        const convId = getConversationId(id, data.receiverId.toString());
         const dataMessage = await modelMessage.find({ conversationId: convId });
 
         new OK({ message: 'Lấy tin nhắn thành công', metadata: dataMessage }).send(res);

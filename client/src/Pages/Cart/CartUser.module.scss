@@ -176,7 +176,7 @@
 .item-total {
     font-weight: 600;
     font-size: 16px;
-    color: var(--color-destructive);
+    color: var(--color-accent);
 }
 
 .order-notes {
@@ -231,14 +231,15 @@
     .total-price {
         font-size: 20px;
         font-weight: 600;
-        color: var(--color-destructive);
+        color: var(--color-accent);
     }
 }
 
 .checkout-btn {
     width: 100%;
-    background-color: var(--color-destructive);
-    color: var(--color-card);
+    // CTA chính dùng accent; destructive chỉ dành cho hành động xoá.
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
     border: none;
     padding: 15px;
     font-size: 16px;
@@ -266,7 +267,7 @@
     }
 
     &:hover {
-        color: var(--color-destructive);
+        color: var(--color-accent);
     }
 }
 

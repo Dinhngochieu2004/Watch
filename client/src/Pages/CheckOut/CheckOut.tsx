@@ -205,12 +205,16 @@ function CheckOut() {
                                         options={addressOptions.map((item) => ({
                                             value: item.description,
                                         }))}
-                                        placeholder="Nhập địa chỉ của bạn"
                                         style={{ width: '100%' }}
                                         onChange={(value) => setAddress(value)}
-                                        size="large"
                                     >
-                                        <Input prefix={<HomeOutlined />} size="large" />
+                                        {/* Với input tuỳ biến, size và placeholder phải đặt trên Input,
+                                            đặt trên AutoComplete thì antd cảnh báo và prefix đè lên chữ. */}
+                                        <Input
+                                            prefix={<HomeOutlined />}
+                                            size="large"
+                                            placeholder="Nhập địa chỉ của bạn"
+                                        />
                                     </AutoComplete>
                                 </Form.Item>
 
