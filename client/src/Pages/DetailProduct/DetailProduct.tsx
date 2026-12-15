@@ -26,12 +26,14 @@ function DetailProduct() {
 
     const navigate = useNavigate();
 
-    const { getCart } = useStore();
+    const { getCart, category } = useStore();
 
     const product = data?.product;
     // Phản hồi không có relatedProducts thì dùng mảng rỗng, không để .map nổ.
     const relatedProducts = data?.relatedProducts ?? [];
     const reviews = reviewsData?.filter((review) => review.productId === id) || [];
+    // `category` của sản phẩm là id chưa populate, nên tra tên trong danh mục của store.
+    const categoryName = category.find((c) => c._id === product?.category)?.name ?? 'Sản phẩm';
 
     const productRef = useRef<HTMLDivElement>(null);
 
@@ -104,7 +106,7 @@ function DetailProduct() {
                 <main className={cx('product-detail')}>
                     <div className={cx('container')}>
                         <div className={cx('breadcrumb')}>
-                            <span>Trang chủ</span> / <span>{product?.category || 'Sản phẩm'}</span> /{' '}
+                            <span>Trang chủ</span> / <span>{categoryName}</span> /{' '}
                             <span>{product?.nameProduct}</span>
                         </div>
                         <div className={cx('product-layout')}>

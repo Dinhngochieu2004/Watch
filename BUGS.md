@@ -315,3 +315,65 @@ Refuted or deliberately left:
 - Frontend P2 rows, including the three dead-code entries.
 - The frontend agent reported that its audit was cut short, so the frontend list is not exhaustive.
 - `/api/get-all-product` still takes 2.8 s for 9 products (a query per product). P2, untouched.
+
+### Fifth pass — browser verification of the UI fixes (commit below)
+
+Checked in Chromium through Playwright against the running dev servers (client `:5173`, API `:3001`)
+at 1440, 768 and 390 CSS pixels. Pages covered: home, product detail, cart, blogs, login, register.
+Every finding below was measured with `getComputedStyle`, not read off a screenshot.
+
+Confirmed working:
+
+| Check | Measured |
+|---|---|
+| Login and Register focus ring | `rgba(161, 98, 7, 0.1) 0 0 0 2px`, border `rgb(68, 64, 60)` |
+| Login submit button | `rgb(161, 98, 7)` |
+| Product detail, every leaf text node | no colour outside the LuxTime palette |
+| Product detail, box-shadows | only two left with a black rgba, both antd's own `.ant-btn-default` at 0.02 alpha |
+| Blogs and cart, every leaf text node | no colour outside the palette |
+| Mobile home, every background | no colour outside the palette |
+| Page width at 390 and 768 | `scrollWidth` equals `clientWidth` on home, detail, cart and blogs |
+
+Five further defects were found during the pass and fixed:
+
+1. **The focus ring never appeared on the login or register form.** The rule was
+   `.ant-input-affix-wrapper:focus`, and that wrapper is a `span`: focus lands on the `input` inside
+   it, so the selector could not match. Only `:hover` ever fired. Changed to `:focus-within` in both
+   modules, then verified by clicking the field. Pre-existing, and the palette row for these lines
+   hid it, because a colour nobody can see still reads as a colour.
+2. **The product-detail breadcrumb printed a raw ObjectId**, as in
+   `Trang chủ / 688d9501ec26a430c52f7169 / Orient Star…`. `product.category` comes back from
+   `/api/get-product-by-id` unpopulated, and the page rendered it directly. It now looks the id up in
+   the category list the store already loads, falling back to `Sản phẩm`. Verified: the breadcrumb
+   reads `Trang chủ / Đồng Hồ Nam / Orient Star…`. Fixing it in the client avoids changing the
+   payload shape, which the admin product form relies on being an id.
+3. **antd description text sat at 2.6:1.** `colorTextDescription` defaults to `rgba(0, 0, 0, 0.45)`,
+   which is what the empty cart's "Giỏ hàng của bạn đang trống" used. Set to `#57534e` in
+   `antdTheme`, so every antd `Empty` and description in the app moves to 7.3:1 at once. The same
+   token block also sets `colorTextPlaceholder` to `#78716c` (4.8:1) in place of the 2.0:1 default.
+4. **The header search placeholder sat at 3.72:1.** It is a plain `input`, so Tailwind's preflight
+   gave it `color-mix(in oklab, currentColor 50%, transparent)`. Given an explicit `#78716c` with
+   `opacity: 1` in `Header.module.scss`; measured `rgb(120, 113, 108)` afterwards.
+5. **The product detail page scrolled sideways at 390px**, `scrollWidth` 466 against a 375 viewport.
+   The price row (32px price, struck-through original, discount badge) and the two action buttons were
+   non-wrapping flex rows, and the buttons kept the default `min-width: auto`, so their labels pushed
+   the row past the viewport. Added `flex-wrap: wrap` to both and `flex: 1 1 140px; min-width: 0` to
+   the buttons. Measured `scrollWidth` 375 afterwards, and the buttons now stack.
+
+Also fixed, found as a console error on `/blogs`: antd warned that `Breadcrumb.Item` is deprecated.
+`Blogs.tsx` and `DetailBlog.tsx` now pass `items` instead. `/blogs` loads with an empty console.
+
+Still unverified in a browser, because all of them need a real signed-in account, and none was
+available:
+
+- The Header avatar fallback, which only renders when a signed-in user has no avatar.
+- Cart rows, checkout and the payment icons.
+- `OrderUser`, so the four new classes are confirmed by the build and by the emitted CSS, not by sight.
+- The whole admin area: messenger bubbles and sidebar, the coupon tag, the statistics progress bar.
+
+One pre-existing console error is left on every page and is not a UI defect: Google Identity Services
+returns 403 with "The given origin is not allowed for the given client ID", because
+`http://localhost:5173` is not an authorised origin for that OAuth client. It needs a change in the
+Google Cloud console, not in this repository.
+
+`/blogs` renders "Tìm thấy 0 bài viết": the blog collection is empty in this database. Not a UI defect.

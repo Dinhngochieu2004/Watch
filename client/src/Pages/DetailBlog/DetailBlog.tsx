@@ -176,22 +176,32 @@ function DetailBlog() {
             <main className="pt-20">
                 <div className="container mx-auto px-4 py-12">
                     {/* Breadcrumb */}
-                    <Breadcrumb className="mb-8">
-                        <Breadcrumb.Item>
-                            <HomeOutlined />
-                            <span className="ml-1">Trang chủ</span>
-                        </Breadcrumb.Item>
-                        <Breadcrumb.Item
-                            onClick={() => navigate('/blogs')}
-                            className="cursor-pointer hover:text-accent"
-                        >
-                            <BookOutlined />
-                            <span className="ml-1">Tin tức</span>
-                        </Breadcrumb.Item>
-                        <Breadcrumb.Item>
-                            <span className="line-clamp-1">{blog.title}</span>
-                        </Breadcrumb.Item>
-                    </Breadcrumb>
+                    <Breadcrumb
+                        className="mb-8"
+                        items={[
+                            {
+                                title: (
+                                    <>
+                                        <HomeOutlined />
+                                        <span className="ml-1">Trang chủ</span>
+                                    </>
+                                ),
+                            },
+                            {
+                                title: (
+                                    <>
+                                        <BookOutlined />
+                                        <span className="ml-1">Tin tức</span>
+                                    </>
+                                ),
+                                onClick: () => navigate('/blogs'),
+                                className: 'cursor-pointer hover:text-accent',
+                            },
+                            {
+                                title: <span className="line-clamp-1">{blog.title}</span>,
+                            },
+                        ]}
+                    />
 
                     {/* Back Button */}
                     <Button

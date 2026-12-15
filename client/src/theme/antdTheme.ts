@@ -13,6 +13,9 @@ export const antdTheme: ThemeConfig = {
         colorSuccess: '#15803d',
         colorText: '#0c0a09',
         colorTextSecondary: '#57534e',
+        // Mặc định của antd là rgba(0,0,0,.45) và rgba(0,0,0,.25): 2.6:1 và 2.0:1, dưới ngưỡng AA.
+        colorTextDescription: '#57534e',
+        colorTextPlaceholder: '#78716c',
         colorBorder: '#d6d3d1',
         colorBgContainer: '#ffffff',
         colorBgLayout: '#fafaf9',

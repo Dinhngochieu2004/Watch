@@ -38,3 +38,6 @@ aidlc/spaces/*/intents/*/.aidlc-*
 aidlc/diagnostics/
 .claude/settings.local.json
 # END AI-DLC:gitignore
+
+# Playwright MCP scratch output (screenshots, snapshots, console logs)
+.playwright-mcp/

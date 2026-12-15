@@ -224,6 +224,8 @@
             align-items: center;
             margin-bottom: 15px;
             gap: 15px;
+            // Giá 32px + giá gốc + badge không vừa một dòng dưới 400px.
+            flex-wrap: wrap;
 
             .sale-price {
                 font-size: 32px;
@@ -306,11 +308,14 @@
             .action-buttons {
                 display: flex;
                 gap: 15px;
+                flex-wrap: wrap;
             }
 
             .add-to-cart,
             .buy-now {
-                flex: 1;
+                flex: 1 1 140px;
+                // flex item mặc định min-width:auto, nhãn nút đẩy hàng rộng quá khung.
+                min-width: 0;
                 height: 48px;
                 font-weight: 600;
                 font-size: 16px;

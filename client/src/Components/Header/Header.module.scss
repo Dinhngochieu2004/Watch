@@ -50,6 +50,12 @@
         outline: none;
         padding: 0 10px;
         border-radius: 5px;
+
+        // Preflight của Tailwind cho placeholder alpha 0.5, chỉ đạt 3.72:1 trên nền trắng.
+        &::placeholder {
+            color: #78716c;
+            opacity: 1;
+        }
     }
     button {
         width: 60px;

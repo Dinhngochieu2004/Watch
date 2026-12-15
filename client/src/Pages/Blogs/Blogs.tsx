@@ -168,16 +168,27 @@ function Blogs() {
 
                 <div className="container mx-auto px-4 ">
                     {/* Breadcrumb */}
-                    <Breadcrumb className="mb-8">
-                        <Breadcrumb.Item>
-                            <HomeOutlined />
-                            <span className="ml-1">Trang chủ</span>
-                        </Breadcrumb.Item>
-                        <Breadcrumb.Item>
-                            <BookOutlined />
-                            <span className="ml-1">Tin tức</span>
-                        </Breadcrumb.Item>
-                    </Breadcrumb>
+                    <Breadcrumb
+                        className="mb-8"
+                        items={[
+                            {
+                                title: (
+                                    <>
+                                        <HomeOutlined />
+                                        <span className="ml-1">Trang chủ</span>
+                                    </>
+                                ),
+                            },
+                            {
+                                title: (
+                                    <>
+                                        <BookOutlined />
+                                        <span className="ml-1">Tin tức</span>
+                                    </>
+                                ),
+                            },
+                        ]}
+                    />
 
                     {/* Filter and Search Section */}
                     <div className="bg-white rounded-lg shadow-sm p-6 mb-8">

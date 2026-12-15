@@ -28,7 +28,7 @@
             transition: all 0.3s ease;
 
             &:hover,
-            &:focus {
+            &:focus-within {
                 border-color: var(--color-secondary);
                 box-shadow: 0 0 0 2px rgb(161 98 7 / 0.1);
             }
