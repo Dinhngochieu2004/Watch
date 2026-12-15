@@ -1,13 +1,12 @@
 import Context from './Context';
 import cookies from 'js-cookie';
-import CryptoJS from 'crypto-js';
 import { requestAuth, requestGetAllCategory, requestGetCart } from '../config/request';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { io } from 'socket.io-client';
 import type { AuthUser, CartData, Category, ChatMessage } from '../types/store';
 
-export function Provider({ children }: { children: React.ReactNode }) {
+export function Provider({ children }: { children: ReactNode }) {
     const [dataUser, setDataUser] = useState<AuthUser>({});
     const [dataCart, setDataCart] = useState<CartData>({});
     const [newMessageAdmin, setNewMessageAdmin] = useState<ChatMessage>({});
@@ -18,10 +17,7 @@ export function Provider({ children }: { children: React.ReactNode }) {
 
     const getAuthUser = async () => {
         const res = await requestAuth();
-        const bytes = CryptoJS.AES.decrypt(res.metadata.auth, import.meta.env.VITE_SECRET_CRYPTO);
-        const originalText = bytes.toString(CryptoJS.enc.Utf8);
-        const user = JSON.parse(originalText);
-        setDataUser(user);
+        setDataUser(res.metadata);
     };
 
     const getCart = async () => {
@@ -30,8 +26,12 @@ export function Provider({ children }: { children: React.ReactNode }) {
     };
 
     const fetchCategory = async () => {
-        const res = await requestGetAllCategory();
-        setCategory(res.metadata);
+        try {
+            const res = await requestGetAllCategory();
+            setCategory(Array.isArray(res?.metadata) ? res.metadata : []);
+        } catch {
+            setCategory([]);
+        }
     };
 
     useEffect(() => {

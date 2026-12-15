@@ -1,5 +1,7 @@
 .product-list {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 10px;
+    /* Tự co theo bề rộng thay vì cố định 5 cột, nếu không card bị bóp vỡ chữ dưới 1000px. */
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: var(--spacing-md);
 }
+

@@ -1,89 +1,74 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+/*
+ * Khung admin — LuxTime (Minimalism & Swiss Style).
+ * Màu lấy từ token trong App.css; không gradient, viền mảnh, bo 4px.
+ */
 
 .admin-layout {
     height: 100vh;
 
     .sidebar {
-        box-shadow: 0 2px 20px rgba(0, 0, 0, 0.08);
         overflow: hidden;
         position: relative;
-        border-right: 1px solid #f0f0f0;
+        border-right: 1px solid var(--color-border);
 
         .logo {
-            height: 80px;
+            height: 72px;
             display: flex;
             align-items: center;
-            justify-content: center;
-            padding: 0 16px;
-            margin: 8px 0;
-            overflow: hidden;
+            padding: 0 20px;
+            border-bottom: 1px solid var(--color-border);
 
             .logo-full {
                 display: flex;
                 align-items: center;
-                gap: 12px;
+                gap: var(--spacing-md);
                 width: 100%;
             }
 
             .logo-icon {
-                width: 40px;
-                height: 40px;
-                border-radius: 8px;
-                background: linear-gradient(135deg, #1890ff 0%, #0050b3 100%);
+                width: 32px;
+                height: 32px;
                 flex-shrink: 0;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                color: white;
-                font-weight: bold;
-                font-size: 18px;
-                box-shadow: 0 4px 10px rgba(24, 144, 255, 0.3);
+                background: var(--color-primary);
+                border-bottom: 2px solid var(--color-accent);
             }
 
             h2 {
-                color: #1890ff;
+                font-family: var(--font-heading);
+                color: var(--color-primary);
                 margin: 0;
-                font-size: 22px;
-                font-weight: 700;
-                letter-spacing: 0.5px;
-                transition: all 0.3s;
+                font-size: 24px;
+                font-weight: 600;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
                 white-space: nowrap;
             }
         }
 
         .menu {
-            font-size: 15px;
+            font-size: 14px;
             border-right: none;
-            padding: 12px 8px;
+            padding: var(--spacing-md) var(--spacing-sm);
 
             :global {
                 .ant-menu-item {
-                    height: 50px;
-                    line-height: 50px;
-                    margin: 4px 0;
-                    border-radius: 8px;
-                    transition: all 0.3s;
+                    height: 44px;
+                    line-height: 44px;
+                    margin: 2px 0;
+                    border-radius: var(--radius-card);
                     font-weight: 500;
-
-                    &:hover {
-                        background-color: rgba(24, 144, 255, 0.05);
-                    }
+                    transition: var(--transition-brand);
 
                     &.ant-menu-item-selected {
-                        background: linear-gradient(90deg, rgba(24, 144, 255, 0.1) 0%, rgba(24, 144, 255, 0.02) 100%);
-                        color: #1890ff;
+                        background: var(--color-muted);
+                        color: var(--color-primary);
                         font-weight: 600;
-
-                        &::after {
-                            opacity: 1;
-                            transform: scaleY(1);
-                            border-right: 3px solid #1890ff;
-                        }
+                        border-left: 2px solid var(--color-accent);
                     }
                 }
 
                 .ant-menu-item-icon {
-                    font-size: 18px;
+                    font-size: 16px;
                 }
             }
         }
@@ -92,31 +77,24 @@
             position: absolute;
             bottom: 0;
             width: 100%;
-            padding: 16px;
-            border-top: 1px solid #f0f0f0;
-            background-color: white;
+            padding: var(--spacing-md);
+            border-top: 1px solid var(--color-border);
+            background: var(--color-card);
 
             .admin-info {
                 display: flex;
                 align-items: center;
-                gap: 12px;
-                padding: 8px;
-                border-radius: 8px;
-                transition: all 0.3s;
-
-                &:hover {
-                    background-color: rgba(0, 0, 0, 0.02);
-                }
+                gap: var(--spacing-md);
+                padding: var(--spacing-sm);
 
                 .admin-avatar {
-                    background: linear-gradient(135deg, #1890ff 0%, #0050b3 100%);
-                    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+                    background: var(--color-primary);
                 }
 
                 .admin-details {
                     display: flex;
                     flex-direction: column;
-                    line-height: 1.2;
+                    line-height: 1.3;
 
                     .admin-name {
                         font-size: 14px;
@@ -124,6 +102,7 @@
 
                     .admin-role {
                         font-size: 12px;
+                        letter-spacing: 0.04em;
                     }
                 }
             }
@@ -134,8 +113,7 @@
         padding: 0;
         height: 64px;
         line-height: 64px;
-        background: #ffffff;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        border-bottom: 1px solid var(--color-border);
         position: sticky;
         top: 0;
         z-index: 100;
@@ -149,125 +127,55 @@
             height: 100%;
 
             .trigger {
-                padding: 0 24px;
+                padding: 0 var(--spacing-lg);
                 font-size: 18px;
-                cursor: pointer;
-                transition: color 0.3s;
-                color: rgba(0, 0, 0, 0.65);
+                color: var(--color-muted-foreground);
+                transition: var(--transition-brand);
 
                 &:hover {
-                    color: #1890ff;
+                    color: var(--color-accent);
                 }
             }
 
-            .header-title {
-                h2 {
-                    margin: 0;
-                    font-size: 18px;
-                    font-weight: 600;
-                    color: rgba(0, 0, 0, 0.85);
-                }
-            }
-        }
-
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            padding-right: 24px;
-
-            .action-icon {
-                font-size: 20px;
-                padding: 8px;
-                border-radius: 50%;
-                color: rgba(0, 0, 0, 0.65);
-                cursor: pointer;
-                transition: all 0.3s;
-
-                &:hover {
-                    color: #1890ff;
-                    background-color: rgba(24, 144, 255, 0.1);
-                }
-            }
-
-            .user-dropdown {
-                display: flex;
-                align-items: center;
-                gap: 8px;
-                cursor: pointer;
-                padding: 4px 8px;
-                border-radius: 24px;
-                transition: all 0.3s;
-
-                &:hover {
-                    background-color: rgba(0, 0, 0, 0.04);
-                }
-
-                .user-avatar {
-                    background: linear-gradient(135deg, #1890ff 0%, #0050b3 100%);
-                }
-
-                .user-name {
-                    font-weight: 500;
-                    color: rgba(0, 0, 0, 0.85);
-                }
+            .header-title h2 {
+                font-family: var(--font-body);
+                margin: 0;
+                font-size: 15px;
+                font-weight: 600;
+                letter-spacing: 0.06em;
+                text-transform: uppercase;
+                color: var(--color-primary);
             }
         }
     }
 
     .content {
         padding: 0;
-        min-height: 280px;
         overflow: auto;
-        transition: all 0.3s;
+        background: var(--color-background);
 
         .content-container {
-            min-height: calc(100vh - 170px);
-            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
-            border: 1px solid #f0f0f0;
-        }
-    }
-}
+            min-height: calc(100vh - 64px);
 
-// Animations
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-// Media Queries for Responsive Design
-@media (max-width: 992px) {
-    .admin-layout {
-        .content {
-            margin: 16px;
+            /* Mỗi trang admin tự đặt cỡ tiêu đề (18/20/24px, có cả inline style).
+             * Gom về một kiểu để các trang nhìn như một hệ. */
+            :global(h1),
+            :global(h2),
+            :global(h3.ant-typography),
+            :global(h4.ant-typography) {
+                font-family: var(--font-heading);
+                font-size: 26px !important;
+                font-weight: 600;
+                line-height: 1.2;
+                color: var(--color-primary);
+            }
         }
     }
 }
 
 @media (max-width: 768px) {
-    .admin-layout {
-        .content {
-            margin: 12px;
-
-            .content-container {
-                padding: 16px;
-            }
-        }
-
-        .header {
-            .header-left {
-                .header-title {
-                    h2 {
-                        font-size: 16px;
-                    }
-                }
-            }
-        }
+    .admin-layout .header .header-left .header-title h2 {
+        font-size: 13px;
     }
 }
+

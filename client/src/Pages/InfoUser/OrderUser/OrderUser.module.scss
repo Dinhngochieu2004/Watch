@@ -1,6 +1,6 @@
 .order-user-container {
     padding: 20px;
-    background-color: white;
+    background-color: var(--color-card);
     border-radius: 8px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
@@ -8,7 +8,7 @@
 .order-user-container h2 {
     margin-bottom: 20px;
     font-size: 24px;
-    color: #333;
+    color: var(--color-foreground);
 }
 
 .order-products {
@@ -24,8 +24,8 @@
     gap: 15px;
     padding: 12px;
     border-radius: 8px;
-    background-color: #f9f9f9;
-    border: 1px solid #eaeaea;
+    background-color: var(--color-muted);
+    border: 1px solid var(--color-border);
     transition: all 0.2s ease;
 
     &:hover {
@@ -39,13 +39,13 @@
     height: 70px;
     object-fit: cover;
     border-radius: 6px;
-    border: 1px solid #eaeaea;
+    border: 1px solid var(--color-border);
 }
 
 .product-name {
     font-weight: 600;
     margin-bottom: 6px;
-    color: #333;
+    color: var(--color-foreground);
     font-size: 14px;
 }
 
@@ -67,9 +67,9 @@
     align-items: center;
     gap: 15px;
     padding: 15px;
-    background-color: #f5f5f5;
+    background-color: var(--color-muted);
     border-radius: 8px;
-    border: 1px solid #eaeaea;
+    border: 1px solid var(--color-border);
 }
 
 .review-product-info {
@@ -85,7 +85,7 @@
 .review-comment > div:first-child {
     margin-bottom: 8px;
     font-weight: 500;
-    color: #333;
+    color: var(--color-foreground);
 }
 
 /* Custom styles for table */
@@ -96,8 +96,8 @@
     }
 
     .ant-table-thead > tr > th {
-        background-color: #f0f2f5 !important;
-        color: #333 !important;
+        background-color: var(--color-muted) !important;
+        color: var(--color-foreground) !important;
         font-weight: 600 !important;
     }
 
@@ -105,7 +105,7 @@
         transition: all 0.2s ease;
 
         &:hover {
-            background-color: #f9f9f9 !important;
+            background-color: var(--color-muted) !important;
         }
     }
 

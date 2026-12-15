@@ -5,10 +5,11 @@ const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
 
 async function askQuestion(question: string): Promise<string> {
     try {
-        const products = await modelProduct.find({});
-
-        // Chỉ lấy sản phẩm còn hàng và giới hạn 10 sản phẩm
-        const availableProducts = products.filter((p) => p.stock! > 0).slice(0, 10);
+        // Lọc và giới hạn ngay trong database, tránh kéo toàn bộ sản phẩm vào RAM
+        const availableProducts = await modelProduct
+            .find({ stock: { $gt: 0 } })
+            .select('nameProduct brand gender dialDiameter price discount movement waterResistance')
+            .limit(10);
 
         const productData = availableProducts
             .map((product) => {
@@ -29,7 +30,7 @@ Bạn là nhân viên tư vấn đồng hồ. Trả lời NGẮN GỌN và TỰ 
 SẢN PHẨM CÓ SẴN (Tên|Thương hiệu|Giới tính|Size|Giá|Máy|Chống nước):
 ${productData}
 
-Khách hỏi: "${question}"
+Khách hỏi: "${String(question ?? '').replace(/[\r\n`]/g, ' ').slice(0, 300)}"
 
 Trả lời ngắn gọn (2-3 câu), chỉ giới thiệu 1-2 sản phẩm phù hợp nhất:
         `;

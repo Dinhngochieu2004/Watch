@@ -12,7 +12,7 @@ function CardBody({ item }: { item: Product }) {
                 {item?.discount > 0 && <span className={cx('discountBadge')}>-{item?.discount}%</span>}
                 <Link to={`/product/${item?._id}`}>
                     <img
-                        src={`${import.meta.env.VITE_URL_IMAGE_API}/${item?.images.split(',')[0]}`}
+                        src={`${import.meta.env.VITE_URL_IMAGE_API}${item?.images.split(',')[0]}`}
                         alt={item?.nameProduct}
                     />
                 </Link>

@@ -3,6 +3,7 @@ import styles from './CartUser.module.scss';
 import Header from '../../Components/Header/Header';
 import Footer from '../../Components/Footer/Footer';
 
+import { Button, Empty } from 'antd';
 import { Link } from 'react-router-dom';
 import { useStore } from '../../hooks/userStore';
 import { requestDeleteProductCart, requestUpdateProductCart } from '../../config/request';
@@ -63,7 +64,7 @@ function CartUser() {
                                 <div key={item.product._id} className={cx('cart-item')}>
                                     <div className={cx('item-image')}>
                                         <img
-                                            src={`${import.meta.env.VITE_URL_IMAGE_API}/${
+                                            src={`${import.meta.env.VITE_URL_IMAGE_API}${
                                                 item.product.images.split(',')[0]
                                             }`}
                                             alt="Ghế Sofa"
@@ -217,7 +218,14 @@ function CartUser() {
                     </div>
                 ) : (
                     <div className={cx('empty-cart')}>
-                        <img src="https://cdn-icons-png.flaticon.com/512/2762/2762885.png" />
+                        <Empty
+                            image={Empty.PRESENTED_IMAGE_SIMPLE}
+                            description="Giỏ hàng của bạn đang trống"
+                        >
+                            <Link to="/">
+                                <Button type="primary">Tiếp tục mua sắm</Button>
+                            </Link>
+                        </Empty>
                     </div>
                 )}
             </div>

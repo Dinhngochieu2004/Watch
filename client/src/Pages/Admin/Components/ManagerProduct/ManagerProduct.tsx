@@ -26,7 +26,8 @@ interface ProductPayload extends ProductFormValues {
 
 function ManagerProduct() {
     const [products, setProducts] = useState<AdminProduct[]>([]);
-    const [loading, setLoading] = useState(false);
+    const [loading, _setLoading] = useState(false);
+    void _setLoading;
     const [modalVisible, setModalVisible] = useState(false);
     const [form] = Form.useForm<ProductFormValues>();
     const [editingId, setEditingId] = useState<string | null>(null);
@@ -126,19 +127,7 @@ function ManagerProduct() {
     // Edit a product
     const handleEdit = (record: AdminProduct) => {
         setEditingId(record._id);
-        form.setFieldsValue({
-            // @ts-expect-error
-            // TODO(ts): BUG-9 code gốc ghi `name` và `size` nhưng AdminProduct không có trường này; form field là `nameProduct`
-            name: record.name,
-            price: record.price,
-            discount: record.discount,
-            description: record.description,
-            category: record.categoryId,
-            // @ts-expect-error
-            // TODO(ts): BUG-9 `size` không tồn tại trên AdminProduct
-            size: record.size,
-            stock: record.stock,
-        });
+        form.setFieldsValue({ ...record, category: (record as any).category ?? (record as any).categoryId });
 
         // Set image files
         if (record.images && record.images.length > 0) {
@@ -171,7 +160,7 @@ function ManagerProduct() {
             newFileList.splice(index, 1);
             setFileList(newFileList);
         },
-        beforeUpload: (file) => {
+        beforeUpload: () => {
             return false; // Prevent auto upload
         },
         onChange: (info) => {
@@ -203,6 +192,7 @@ function ManagerProduct() {
             title: 'Danh mục',
             dataIndex: 'category',
             key: 'category',
+            width: 150,
         },
         {
             title: 'Tồn kho',

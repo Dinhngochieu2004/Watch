@@ -164,7 +164,8 @@ function CouponManagement() {
         });
     };
 
-    const getProductNames = (productIds: string[]) => {
+    const _getProductNames = (productIds: string[]) => {
+        void _getProductNames;
         if (productIds.includes('all')) {
             return 'Tất cả sản phẩm';
         }

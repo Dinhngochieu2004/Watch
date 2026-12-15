@@ -111,7 +111,7 @@ function PaymentSuccess() {
             render: (text: string, record) => (
                 <div className={cx('product-info')}>
                     <img
-                        src={`${import.meta.env.VITE_URL_IMAGE_API}/${record.image}`}
+                        src={`${import.meta.env.VITE_URL_IMAGE_API}${record.image}`}
                         alt={text}
                         className={cx('product-image')}
                     />

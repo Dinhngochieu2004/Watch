@@ -1,6 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Form, Input, Button, Radio, Row, Col, Typography, Space, Divider, AutoComplete } from 'antd';
-import { HomeOutlined, PhoneOutlined, UserOutlined, DollarOutlined, GiftOutlined } from '@ant-design/icons';
+import {
+    HomeOutlined,
+    PhoneOutlined,
+    UserOutlined,
+    DollarOutlined,
+    GiftOutlined,
+    WalletOutlined,
+} from '@ant-design/icons';
 import Footer from '../../Components/Footer/Footer';
 import Header from '../../Components/Header/Header';
 import styles from './CheckOut.module.scss';
@@ -36,7 +43,8 @@ function CheckOut() {
     const [form] = Form.useForm<CheckOutValues>();
     const [addressOptions, setAddressOptions] = useState<GoongPrediction[]>([]);
     const [paymentMethod, setPaymentMethod] = useState('COD');
-    const [loading, setLoading] = useState(false);
+    const [loading, _setLoading] = useState(false);
+    void _setLoading;
     const [address, setAddress] = useState('');
     const [coupon, setCoupon] = useState<Partial<Coupon>>({});
 
@@ -126,14 +134,7 @@ function CheckOut() {
                 height="24"
             />
         ),
-        MOMO: (
-            <img
-                style={{ width: '24px', height: '24px' }}
-                src="https://upload.wikimedia.org/wikipedia/vi/f/fe/MoMo_Logo.png"
-                alt="MoMo"
-                height="24"
-            />
-        ),
+        MOMO: <WalletOutlined style={{ fontSize: '24px', color: '#a50064' }} />,
     };
 
     return (
@@ -220,7 +221,7 @@ function CheckOut() {
                                             <div className={cx('item-info')}>
                                                 <img
                                                     className={cx('item-image')}
-                                                    src={`${import.meta.env.VITE_URL_IMAGE_API}/${item.image}`}
+                                                    src={`${import.meta.env.VITE_URL_IMAGE_API}${item.image}`}
                                                     alt={item.nameProduct}
                                                 />
                                                 <div className={cx('item-details')}>

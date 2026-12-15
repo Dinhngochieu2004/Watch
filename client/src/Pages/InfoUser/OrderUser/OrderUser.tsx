@@ -130,7 +130,6 @@ function OrderUser() {
                 <div className={cx('order-products')}>
                     {products.map((item, index) => (
                         <div key={index} className={cx('order-product-item')}>
-                            {/* TODO(ts): BUG-30 bug có sẵn — thiếu `/` giữa VITE_URL_IMAGE_API và đường dẫn ảnh, khác mọi chỗ khác (kể cả modal bên dưới) (chưa sửa trong đợt migrate) */}
                             <img
                                 src={`${import.meta.env.VITE_URL_IMAGE_API}${item?.images?.split(',')[0]}`}
                                 alt={item.nameProduct}
@@ -275,7 +274,7 @@ function OrderUser() {
                                     <Radio key={index} value={index} className={cx('product-radio')}>
                                         <div className={cx('review-product-item')}>
                                             <img
-                                                src={`${import.meta.env.VITE_URL_IMAGE_API}/${
+                                                src={`${import.meta.env.VITE_URL_IMAGE_API}${
                                                     item?.images?.split(',')[0]
                                                 }`}
                                                 // TODO(ts): BUG-29 bug có sẵn — sản phẩm trong đơn chỉ có `nameProduct`, không có `name`, nên `alt` luôn undefined (chưa sửa trong đợt migrate)

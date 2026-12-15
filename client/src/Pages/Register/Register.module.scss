@@ -1,7 +1,10 @@
 .main {
     width: 500px;
+    max-width: 100%;
+    min-width: 0;
     margin: 30px auto;
     padding: 20px;
+    box-sizing: border-box;
 }
 
 .login-form {
@@ -13,7 +16,7 @@
     h2 {
         text-align: center;
         margin-bottom: 24px;
-        color: #333;
+        color: var(--color-foreground);
         font-size: 24px;
         font-weight: 600;
     }
@@ -21,22 +24,22 @@
     :global {
         .ant-input-affix-wrapper {
             border-radius: 8px;
-            border: 1px solid #e8e8e8;
+            border: 1px solid var(--color-border);
             transition: all 0.3s ease;
 
             &:hover,
             &:focus {
-                border-color: #764ba2;
+                border-color: var(--color-secondary);
                 box-shadow: 0 0 0 2px rgba(118, 75, 162, 0.1);
             }
         }
 
         .ant-input-prefix {
-            color: #764ba2;
+            color: var(--color-secondary);
         }
 
         .ant-btn-primary {
-            background: #ef683a;
+            background: var(--color-accent);
             border: none;
             border-radius: 8px;
             height: 45px;
@@ -53,7 +56,7 @@
 
         .ant-form-item-explain-error {
             margin-top: 4px;
-            color: #ff4d4f;
+            color: var(--color-destructive);
         }
     }
 }
@@ -66,26 +69,26 @@
     margin-top: 16px;
 
     .forgot-password {
-        color: #764ba2;
+        color: var(--color-secondary);
         transition: all 0.3s ease;
 
         &:hover {
-            color: #667eea;
+            color: var(--color-primary);
             text-decoration: underline;
         }
     }
 
     .register-text {
-        color: #666;
+        color: var(--color-muted-foreground);
     }
 
     .register-link {
-        color: #764ba2;
+        color: var(--color-secondary);
         font-weight: 500;
         transition: all 0.3s ease;
 
         &:hover {
-            color: #667eea;
+            color: var(--color-primary);
             text-decoration: underline;
         }
     }

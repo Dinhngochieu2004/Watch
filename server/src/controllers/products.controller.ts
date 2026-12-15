@@ -109,6 +109,9 @@ class controllerProducts {
     async getProductById(req: Request, res: Response) {
         const { id } = req.query;
         const product = await modelProduct.findById(id);
+        if (!product) {
+            throw new BadRequestError('Không tìm thấy sản phẩm');
+        }
         const relatedProducts = await modelProduct.find({
             category: product.category,
             _id: { $ne: id },
@@ -118,7 +121,7 @@ class controllerProducts {
         const dataPreviewProduct = await Promise.all(
             previewProduct.map(async (item) => {
                 const user = await modelUser.findById(item.userId);
-                return { ...item.toObject(), user: user.fullName };
+                return { ...item.toObject(), user: user ? user.fullName : null };
             }),
         );
         new OK({
@@ -190,12 +193,18 @@ class controllerProducts {
     }
 
     async updateProduct(req: Request, res: Response) {
-        const { id, name, price, discount, description, category, size, stock, images } = req.body;
-        const product = await modelProduct.findByIdAndUpdate(
-            id,
-            { name, price, discount, description, category, size, stock, images },
-            { new: true },
-        );
+        const { id, ...rest } = req.body;
+        if (!id) throw new BadRequestError('Thiếu id sản phẩm');
+        const allowed = [
+            'nameProduct', 'modelNumber', 'brand', 'collection', 'category', 'origin',
+            'gender', 'glassMaterial', 'movement', 'powerReserve', 'warrantyGlobal',
+            'dialDiameter', 'caseThickness', 'bezelMaterial', 'strapMaterial', 'faceColor',
+            'waterResistance', 'price', 'discount', 'description', 'images', 'stock',
+        ];
+        const update: Record<string, unknown> = {};
+        for (const k of allowed) if (rest[k] !== undefined) update[k] = rest[k];
+        const product = await modelProduct.findByIdAndUpdate(id, update, { new: true });
+        if (!product) throw new BadRequestError('Không tìm thấy sản phẩm');
         new OK({
             message: 'Cập nhật sản phẩm thành công',
             statusCode: 200,
@@ -228,9 +237,14 @@ class controllerProducts {
     async searchProduct(req: Request, res: Response, next: NextFunction) {
         const { valueSearch } = req.query;
 
-        const data = await modelProduct.find({
-            nameProduct: { $regex: valueSearch, $options: 'i' }, // Thêm $options: "i"
-        });
+        // Thoát ký tự regex: tránh NoSQL injection và regex quay lui thảm họa (ReDoS)
+        const safeSearch = String(valueSearch ?? '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+        const data = await modelProduct
+            .find({
+                nameProduct: { $regex: safeSearch, $options: 'i' },
+            })
+            .limit(50);
 
         new OK({
             message: 'Lấy sản phẩm tìm kiếm',

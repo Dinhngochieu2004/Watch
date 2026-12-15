@@ -67,10 +67,10 @@ const Blog = () => {
         return (
             <div className="container mx-auto px-4 py-16">
                 <div className="text-center">
-                    <Title level={3} className="text-gray-500">
+                    <Title level={3} className="text-muted-foreground">
                         Chưa có bài viết nào
                     </Title>
-                    <Paragraph className="text-gray-400">Hãy quay lại sau để xem những bài viết mới nhất.</Paragraph>
+                    <Paragraph className="text-muted-foreground">Hãy quay lại sau để xem những bài viết mới nhất.</Paragraph>
                 </div>
             </div>
         );
@@ -100,13 +100,13 @@ const Blog = () => {
                     className="w-full h-96 object-cover transition-transform duration-700 group-hover:scale-110"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                <Badge.Ribbon text="Nổi bật" color="red" className="opacity-90">
+                <Badge.Ribbon text="Nổi bật" color="#1c1917" className="opacity-90">
                     <div />
                 </Badge.Ribbon>
             </div>
 
             <div className="p-8">
-                <div className="flex items-center gap-4 mb-4 text-gray-500">
+                <div className="flex items-center gap-4 mb-4 text-muted-foreground">
                     <div className="flex items-center gap-2">
                         <Avatar size="small" icon={<UserOutlined />} />
                         <Text className="text-sm">Admin</Text>
@@ -121,18 +121,18 @@ const Blog = () => {
                     </div>
                 </div>
 
-                <Title level={3} className="mb-4 group-hover:text-orange-600 transition-colors duration-300">
+                <Title level={3} className="mb-4 group-hover:text-accent transition-colors duration-300">
                     {blog.title}
                 </Title>
 
                 {/* TODO(ts): BUG-28 bug có sẵn — blog không có trường `description`, nên đoạn tóm tắt luôn lặp lại tiêu đề (chưa sửa trong đợt migrate) */}
                 {/* @ts-expect-error */}
-                <Paragraph className="text-gray-600 mb-6 line-clamp-3">{blog.description || blog.title}</Paragraph>
+                <Paragraph className="text-muted-foreground mb-6 line-clamp-3">{blog.description || blog.title}</Paragraph>
                 <Link to={`/blogs/${blog._id}`}>
                     <Button
                         type="primary"
                         size="large"
-                        className="bg-gradient-to-r from-orange-500 to-red-500 border-0 hover:from-orange-600 hover:to-red-600 shadow-lg hover:shadow-xl transition-all duration-300"
+                        className="bg-accent border-0 hover:bg-accent-hover shadow-lg hover:shadow-xl transition-all duration-300"
                         icon={<ArrowRightOutlined />}
                         iconPosition="end"
                     >
@@ -159,7 +159,7 @@ const Blog = () => {
             </div>
 
             <div className="p-6">
-                <div className="flex items-center gap-3 mb-3 text-gray-500 text-xs">
+                <div className="flex items-center gap-3 mb-3 text-muted-foreground text-xs">
                     <div className="flex items-center gap-1">
                         <CalendarOutlined />
                         <span>{formatDate(blog.createdAt || new Date())}</span>
@@ -172,12 +172,12 @@ const Blog = () => {
 
                 <Title
                     level={5}
-                    className="mb-3 line-clamp-2 group-hover:text-orange-600 transition-colors duration-300"
+                    className="mb-3 line-clamp-2 group-hover:text-accent transition-colors duration-300"
                 >
                     {blog.title}
                 </Title>
 
-                <Paragraph className="text-gray-600 text-sm mb-4 line-clamp-2">
+                <Paragraph className="text-muted-foreground text-sm mb-4 line-clamp-2">
                     {/* TODO(ts): BUG-28 bug có sẵn — blog không có trường `description`, nên đoạn tóm tắt luôn lặp lại tiêu đề (chưa sửa trong đợt migrate) */}
                     {/* @ts-expect-error */}
                     {blog.description || blog.title}
@@ -185,7 +185,7 @@ const Blog = () => {
 
                 <Button
                     type="link"
-                    className="p-0 font-semibold text-orange-600 hover:text-orange-700 transition-colors duration-300"
+                    className="p-0 font-semibold text-accent hover:text-accent-hover transition-colors duration-300"
                     icon={<ArrowRightOutlined />}
                     iconPosition="end"
                 >
@@ -196,23 +196,23 @@ const Blog = () => {
     );
 
     return (
-        <div className="bg-gradient-to-b from-gray-50 to-white min-h-screen">
+        <div className="bg-background min-h-screen">
             <div className="container mx-auto px-4 py-20">
                 {/* Header Section */}
                 <div className="text-center mb-16">
                     <div className="inline-block mb-4">
-                        <Badge.Ribbon text="Mới nhất" color="orange">
+                        <Badge.Ribbon text="Mới nhất" color="#a16207">
                             <div className="bg-white px-6 py-2 rounded-lg shadow-sm">
                                 <Title
                                     level={1}
-                                    className="mb-0 bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent font-bold"
+                                    className="mb-0 text-primary font-bold"
                                 >
                                     Tin Tức & Bài Viết
                                 </Title>
                             </div>
                         </Badge.Ribbon>
                     </div>
-                    <Paragraph className="text-gray-600 text-lg max-w-2xl mx-auto leading-relaxed">
+                    <Paragraph className="text-muted-foreground text-lg max-w-[42rem] mx-auto leading-relaxed">
                         Khám phá những câu chuyện thú vị, xu hướng mới nhất và kiến thức chuyên sâu từ thế giới đồng hồ
                         cao cấp.
                     </Paragraph>
@@ -239,7 +239,7 @@ const Blog = () => {
                         <Link to="/blogs">
                             <Button
                                 size="large"
-                                className="bg-white border-2 border-orange-500 text-orange-600 hover:bg-orange-500 hover:text-white transition-all duration-300 px-8 py-2 h-auto font-semibold"
+                                className="bg-white border-2 border-accent text-accent hover:bg-accent hover:text-white transition-all duration-300 px-8 py-2 h-auto font-semibold"
                             >
                                 Xem tất cả bài viết
                                 <ArrowRightOutlined />

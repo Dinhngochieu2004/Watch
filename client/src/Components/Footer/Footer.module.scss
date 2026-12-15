@@ -1,6 +1,6 @@
 .wrapper {
     width: 100%;
-    background-color: #f8f8f8;
+    background-color: var(--color-muted);
     padding: 40px 0;
     margin-top: 20px;
 }
@@ -22,7 +22,7 @@
     font-size: 18px;
     font-weight: 600;
     margin-bottom: 20px;
-    color: #333;
+    color: var(--color-foreground);
     text-transform: uppercase;
 }
 
@@ -30,7 +30,7 @@
     font-size: 14px;
     line-height: 1.6;
     margin-bottom: 20px;
-    color: #555;
+    color: var(--color-muted-foreground);
 }
 
 .certification {
@@ -55,20 +55,20 @@
     }
 
     a {
-        color: #555;
+        color: var(--color-muted-foreground);
         text-decoration: none;
         font-size: 14px;
         transition: color 0.2s ease;
 
         &:hover {
-            color: #ff6600;
+            color: var(--color-accent);
         }
     }
 }
 
 .contact-info {
     font-size: 14px;
-    color: #555;
+    color: var(--color-muted-foreground);
     line-height: 1.6;
 
     .location {
@@ -80,7 +80,7 @@
     }
 
     .hotline {
-        color: #333;
+        color: var(--color-foreground);
         font-weight: 500;
         margin-top: 5px;
     }

@@ -23,7 +23,6 @@ function Header() {
     const { dataUser, dataCart, category } = useStore();
 
     const [idCategory, setIdCategory] = useState('all');
-    const [nameCategory, setNameCategory] = useState('Tất cả sản phẩm');
 
     const [valueSearch, setValueSearch] = useState('');
     const [dataSearch, setDataSearch] = useState<Product[]>([]);
@@ -68,7 +67,6 @@ function Header() {
     ];
 
     const onNavigate = () => {
-        localStorage.setItem('nameCategory', nameCategory);
         navigate(`/category/${idCategory}`);
     };
 
@@ -83,12 +81,8 @@ function Header() {
 
                 <div className={cx('search-box')}>
                     <select
-                        name=""
-                        id=""
-                        onChange={(e) => {
-                            setIdCategory(e.target.value);
-                            setNameCategory(e.target.options[e.target.selectedIndex].text);
-                        }}
+                        aria-label="Lọc theo danh mục"
+                        onChange={(e) => setIdCategory(e.target.value)}
                     >
                         <option value="all">Tất cả sản phẩm</option>
                         {category.map((item) => (
@@ -97,7 +91,7 @@ function Header() {
                             </option>
                         ))}
                     </select>
-                    <input type="text" placeholder="Tìm kiếm" onChange={(e) => setValueSearch(e.target.value)} />
+                    <input type="search" aria-label="Tìm kiếm sản phẩm" placeholder="Tìm kiếm" onChange={(e) => setValueSearch(e.target.value)} />
                     {valueSearch && (
                         <div className={cx('search-result-wrapper')}>
                             {dataSearch.length > 0 ? (
@@ -108,7 +102,7 @@ function Header() {
                                         <Link id={cx('search-result-item')} to={`/product/${item._id}`} key={item.id}>
                                             <div className={cx('search-result-item')}>
                                                 <img
-                                                    src={`${import.meta.env.VITE_URL_IMAGE_API}/${
+                                                    src={`${import.meta.env.VITE_URL_IMAGE_API}${
                                                         item.images.split(',')[0]
                                                     }`}
                                                     alt=""
@@ -126,8 +120,8 @@ function Header() {
                             )}
                         </div>
                     )}
-                    <button onClick={onNavigate}>
-                        <FontAwesomeIcon icon={faSearch} />
+                    <button type="button" aria-label="Tìm kiếm" onClick={onNavigate}>
+                        <FontAwesomeIcon icon={faSearch} aria-hidden="true" />
                     </button>
                 </div>
 

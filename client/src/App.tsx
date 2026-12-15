@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import './App.css';
 import Header from './Components/Header/Header';
 import HomePage from './Components/HomePage/HomePage';
 import Footer from './Components/Footer/Footer';

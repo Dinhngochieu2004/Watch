@@ -12,6 +12,7 @@ import routesBlog from '../routes/blog.routes';
 
 import multer from 'multer';
 import path from 'path';
+import { authAdmin } from '../auth/checkAuth';
 
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
@@ -80,7 +81,6 @@ function routes(app: Express) {
 
     /// coupon
     app.post('/api/create-coupon', routesCoupon);
-    app.get('/api/coupon', routesCoupon);
     app.get('/api/coupons', routesCoupon);
     app.delete('/api/delete-coupon', routesCoupon);
     app.post('/api/update-coupon', routesCoupon);
@@ -90,7 +90,7 @@ function routes(app: Express) {
 
     app.use('/api/message', routesMessage);
 
-    app.post('/api/upload-image', upload.array('images'), (req: Request, res: Response) => {
+    app.post('/api/upload-image', authAdmin, upload.array('images'), (req: Request, res: Response) => {
         const file = req.files as Express.Multer.File[] | undefined;
         if (!file) {
             return res.status(400).json({ message: 'No file uploaded' });

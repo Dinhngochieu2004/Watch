@@ -10,7 +10,6 @@ import {
     requestDeleteBlog,
     requestGetAllBlog,
     requestUpdateBlog,
-    requestUploadImage,
     requestUploadImageBlog,
 } from '../../../../config/request';
 import type { Blog } from '../../../../types/blog';
@@ -87,7 +86,8 @@ function BlogAdmin() {
             await requestDeleteBlog({ id });
             // toast.success('Xóa bài viết thành công!');
             fetchBlogs();
-        } catch (error) {
+        } catch (_error) {
+            void _error;
             // toast.error('Xóa bài viết thất bại!');
         } finally {
             setLoading(false);
@@ -163,7 +163,7 @@ function BlogAdmin() {
                 <div className="flex items-center">
                     <div
                         className="w-12 h-12 mr-2 bg-cover bg-center rounded"
-                        style={{ backgroundImage: `url(${import.meta.env.VITE_URL_IMAGE_API}/${record.image})` }}
+                        style={{ backgroundImage: `url(${import.meta.env.VITE_URL_IMAGE_API}${record.image})` }}
                     ></div>
                     <div>
                         <div className="font-medium">{text}</div>
@@ -351,7 +351,7 @@ function BlogAdmin() {
                         <h1 className="text-2xl font-bold mb-4">{previewBlog.title}</h1>
                         <div className="mb-4">
                             <img
-                                src={`${import.meta.env.VITE_URL_IMAGE_API}/${previewBlog.image}`}
+                                src={`${import.meta.env.VITE_URL_IMAGE_API}${previewBlog.image}`}
                                 alt={previewBlog.title}
                                 className="w-full h-auto rounded-lg"
                             />

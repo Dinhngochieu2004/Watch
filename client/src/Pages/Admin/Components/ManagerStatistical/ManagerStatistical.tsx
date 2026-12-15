@@ -14,7 +14,7 @@ import {
     PieChartOutlined,
     CalendarOutlined,
 } from '@ant-design/icons';
-import { Line, Pie, Column } from '@ant-design/plots';
+import { Column } from '@ant-design/plots';
 
 import { requestAdmin, requestStatistical } from '../../../../config/request';
 import { useNavigate } from 'react-router-dom';
@@ -51,7 +51,8 @@ function ManagerStatistical() {
             try {
                 await requestAdmin();
                 return;
-            } catch (error) {
+            } catch (_error) {
+                void _error;
                 navigate('/');
             }
         };
@@ -71,7 +72,7 @@ function ManagerStatistical() {
     }
 
     // Format revenue data for Line chart
-    const revenueData = statistical.revenue.byMonth.map((item) => ({
+    const _revenueData = statistical.revenue.byMonth.map((item) => ({
         month: `Tháng ${item._id}`,
         revenue: item.revenue,
     }));
@@ -98,13 +99,13 @@ function ManagerStatistical() {
     ];
 
     // Format category data for pie chart
-    const categoryData = statistical.products.byCategory.map((item) => ({
+    const _categoryData = statistical.products.byCategory.map((item) => ({
         type: item._id,
         value: item.count,
     }));
 
     // Format status data for pie chart
-    const orderStatusData = statistical.orders.byStatus.map((item) => ({
+    const _orderStatusData = statistical.orders.byStatus.map((item) => ({
         type: formatStatus(item._id),
         value: item.count,
     }));
@@ -136,7 +137,7 @@ function ManagerStatistical() {
     ];
 
     // Format payment method data for pie chart
-    const paymentMethodData = statistical.orders.byPaymentMethod.map((item) => ({
+    const _paymentMethodData = statistical.orders.byPaymentMethod.map((item) => ({
         type: formatPaymentMethod(item._id),
         value: item.count,
     }));
@@ -193,7 +194,7 @@ function ManagerStatistical() {
                             title="Tổng số người dùng"
                             value={statistical.users.total}
                             prefix={<UserOutlined />}
-                            valueStyle={{ color: '#0050b3' }}
+                            valueStyle={{ color: 'var(--color-primary)' }}
                         />
                         <div className={cx('card-footer')}>
                             <Text type="secondary">
@@ -210,7 +211,7 @@ function ManagerStatistical() {
                             title="Tổng số sản phẩm"
                             value={statistical.products.total}
                             prefix={<ShoppingOutlined />}
-                            valueStyle={{ color: '#531dab' }}
+                            valueStyle={{ color: 'var(--color-primary)' }}
                         />
                         <div className={cx('card-footer')}>
                             <Text type="secondary">{statistical.products.byCategory.length} danh mục</Text>
@@ -223,7 +224,7 @@ function ManagerStatistical() {
                             title="Tổng đơn hàng"
                             value={statistical.orders.total}
                             prefix={<ShoppingCartOutlined />}
-                            valueStyle={{ color: '#237804' }}
+                            valueStyle={{ color: 'var(--color-primary)' }}
                         />
                         <div className={cx('card-footer')}>
                             <Text type="secondary">
@@ -239,7 +240,7 @@ function ManagerStatistical() {
                             value={statistical.revenue.total}
                             prefix={<DollarOutlined />}
                             suffix="đ"
-                            valueStyle={{ color: '#ad4e00' }}
+                            valueStyle={{ color: 'var(--color-accent)' }}
                         />
                         <div className={cx('card-footer')}>
                             <Text type="secondary">
@@ -274,32 +275,25 @@ function ManagerStatistical() {
                             minColumnWidth={30}
                             maxColumnWidth={60}
                             label={{
-                                position: 'top',
-                                style: {
-                                    fill: '#595959',
-                                    fontSize: 12,
-                                },
-                                formatter: (v) => {
-                                    return v.revenue > 0 ? `${(v.revenue / 1000000).toFixed(1)}tr` : '';
-                                },
+                                position: 'outside',
+                                style: { fill: '#57534e', fontSize: 12 },
+                                text: (d: { revenue: number }) =>
+                                    d.revenue > 0 ? `${(d.revenue / 1000000).toFixed(1)}tr` : '',
                             }}
                             tooltip={{
-                                formatter: (data) => {
-                                    return {
+                                items: [
+                                    {
                                         name: 'Doanh thu',
-                                        value:
-                                            data.revenue > 0
-                                                ? `${data.revenue.toLocaleString('vi-VN')}đ (${data.count || 0} đơn)`
-                                                : 'Không có doanh thu',
-                                    };
-                                },
+                                        channel: 'y',
+                                        valueFormatter: (v: number) =>
+                                            v > 0 ? `${v.toLocaleString('vi-VN')}đ` : 'Không có doanh thu',
+                                    },
+                                ],
                             }}
-                            columnStyle={{
-                                radius: [10, 10, 0, 0],
-                                shadow: '0px 2px 5px rgba(0, 0, 0, 0.1)',
-                            }}
-                            color={(data) => {
-                                return data.revenue > 0 ? '#1890ff' : '#e6f7ff';
+                            style={{
+                                fill: (d: { revenue: number }) => (d.revenue > 0 ? '#a16207' : '#e7e5e4'),
+                                radiusTopLeft: 2,
+                                radiusTopRight: 2,
                             }}
                             yAxis={{
                                 min: 0,
@@ -346,7 +340,7 @@ function ManagerStatistical() {
                                     title="Tổng số đánh giá"
                                     value={statistical.reviews.total}
                                     prefix={<StarOutlined />}
-                                    valueStyle={{ color: '#faad14' }}
+                                    valueStyle={{ color: 'var(--color-accent)' }}
                                 />
                             </Card>
                         </Col>
@@ -357,7 +351,7 @@ function ManagerStatistical() {
                                     value={statistical.reviews.averageRating.toFixed(1)}
                                     suffix="/5"
                                     prefix={<StarOutlined />}
-                                    valueStyle={{ color: '#faad14' }}
+                                    valueStyle={{ color: 'var(--color-accent)' }}
                                 />
                                 <Progress
                                     percent={(statistical.reviews.averageRating / 5) * 100}
@@ -372,7 +366,7 @@ function ManagerStatistical() {
                                     title="Sản phẩm có đánh giá"
                                     value={statistical.reviews.bestRatedProducts.length}
                                     prefix={<StarOutlined />}
-                                    valueStyle={{ color: '#faad14' }}
+                                    valueStyle={{ color: 'var(--color-accent)' }}
                                 />
                             </Card>
                         </Col>

@@ -2,22 +2,26 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { ConfigProvider } from 'antd';
+import viVN from 'antd/locale/vi_VN';
 import { publicRoutes } from './Routes/index';
 
 import { Provider } from './store/Provider';
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-import Messger from './Components/Messger/Messger'; // TODO(ts): import có sẵn nhưng không dùng trong main; giữ để không đổi hành vi, bỏ `.jsx` cho khớp Messger.tsx (U23)
+import './App.css';
+import { antdTheme } from './theme/antdTheme';
 
 createRoot(document.getElementById('root')!).render(
     <StrictMode>
-        <Provider>
-            <Router>
-                <Routes>
-                    {publicRoutes.map((item, index) => {
-                        return <Route key={index} path={item.path} element={item.component} />;
-                    })}
-                </Routes>
-            </Router>
-        </Provider>
+        <ConfigProvider theme={antdTheme} locale={viVN}>
+            <Provider>
+                <Router>
+                    <Routes>
+                        {publicRoutes.map((item, index) => {
+                            return <Route key={index} path={item.path} element={item.component} />;
+                        })}
+                    </Routes>
+                </Router>
+            </Provider>
+        </ConfigProvider>
     </StrictMode>,
 );

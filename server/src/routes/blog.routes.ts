@@ -1,7 +1,7 @@
 import { Router } from 'express';
 const router = Router();
 
-import { authUser } from '../auth/checkAuth';
+import { authUser, authAdmin } from '../auth/checkAuth';
 
 import multer from 'multer';
 import path from 'path';
@@ -19,11 +19,11 @@ var upload = multer({ storage: storage });
 
 import controllerBlog from '../controllers/blog.controller';
 
-router.post('/upload-image', upload.single('image'), controllerBlog.uploadImage);
-router.post('/create', authUser, controllerBlog.createBlog);
+router.post('/upload-image', authAdmin, upload.single('image'), controllerBlog.uploadImage);
+router.post('/create', authAdmin, controllerBlog.createBlog);
 router.get('/get-all', controllerBlog.getAllBlog);
-router.post('/update', authUser, controllerBlog.updateBlog);
-router.post('/delete', authUser, controllerBlog.deleteBlog);
+router.post('/update', authAdmin, controllerBlog.updateBlog);
+router.post('/delete', authAdmin, controllerBlog.deleteBlog);
 router.get('/get-by-id', controllerBlog.getBlogById);
 
 export = router;

@@ -117,6 +117,7 @@ export interface IPayment {
     totalPrice?: number;
     paymentMethod?: 'COD' | 'VNPAY' | 'MOMO';
     nameCoupon?: string;
+    transactionId?: string;
     createdAt?: Date;
     updatedAt?: Date;
 }

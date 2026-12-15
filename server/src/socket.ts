@@ -22,9 +22,9 @@ async function initSocket(server: HttpServer): Promise<Server> {
         console.log('A user connected:', socket.id);
 
         const cookieHeader = socket.handshake.headers.cookie;
+        if (!cookieHeader) return;
 
-        // TODO(ts): cookieHeader có thể undefined; giữ hành vi gốc (ném TypeError khi không có cookie)
-        const tokenCookie = cookieHeader!
+        const tokenCookie = cookieHeader
             .split(';')
             .map((c) => c.trim())
             .find((c) => c.startsWith('token='));
@@ -33,7 +33,13 @@ async function initSocket(server: HttpServer): Promise<Server> {
 
         const token = tokenCookie.split('=')[1];
 
-        const { id } = (await verifyToken(token)) as AuthPayload;
+        let id: string;
+        try {
+            ({ id } = (await verifyToken(token)) as AuthPayload);
+        } catch {
+            // token hỏng/hết hạn: ngắt kết nối thay vì ném lỗi trong handler async
+            return socket.disconnect(true);
+        }
 
         socket.userId = id;
 

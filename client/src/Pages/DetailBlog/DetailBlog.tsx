@@ -29,7 +29,9 @@ function DetailBlog() {
     const [relatedBlogs, setRelatedBlogs] = useState<Blog[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const [liked, setLiked] = useState(false);
+    const [_liked, _setLiked] = useState(false);
+    void _liked;
+    void _setLiked;
 
     useEffect(() => {
         const fetchData = async () => {
@@ -67,7 +69,8 @@ function DetailBlog() {
         });
     };
 
-    const handleShare = (platform: 'facebook' | 'twitter' | 'linkedin') => {
+    const _handleShare = (platform: 'facebook' | 'twitter' | 'linkedin') => {
+        void _handleShare;
         const url = window.location.href;
         const title = blog?.title || 'Bài viết hay';
 
@@ -94,10 +97,10 @@ function DetailBlog() {
                     className="w-24 h-24 object-cover flex-shrink-0"
                 />
                 <div className="p-4 flex-1">
-                    <Title level={5} className="mb-2 line-clamp-2 group-hover:text-orange-600 transition-colors">
+                    <Title level={5} className="mb-2 line-clamp-2 group-hover:text-accent transition-colors">
                         {blog.title}
                     </Title>
-                    <Text className="text-gray-500 text-xs">{formatDate(blog.createdAt || new Date())}</Text>
+                    <Text className="text-muted-foreground text-xs">{formatDate(blog.createdAt || new Date())}</Text>
                 </div>
             </div>
         </Card>
@@ -105,7 +108,7 @@ function DetailBlog() {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-gray-50">
+            <div className="min-h-screen bg-background">
                 <Header />
                 <div className="container mx-auto px-4 py-20">
                     <Skeleton.Input style={{ width: 300, height: 20 }} className="mb-8" />
@@ -121,14 +124,14 @@ function DetailBlog() {
 
     if (error) {
         return (
-            <div className="min-h-screen bg-gray-50">
+            <div className="min-h-screen bg-background">
                 <Header />
                 <div className="container mx-auto px-4 py-20">
                     <Alert message="Lỗi tải bài viết" description={error} type="error" showIcon className="mb-8" />
                     <Button
                         type="primary"
                         onClick={() => navigate('/blogs')}
-                        className="bg-orange-500 hover:bg-orange-600"
+                        className="bg-accent hover:bg-accent-hover"
                     >
                         Quay lại danh sách bài viết
                     </Button>
@@ -140,7 +143,7 @@ function DetailBlog() {
 
     if (!blog) {
         return (
-            <div className="min-h-screen bg-gray-50">
+            <div className="min-h-screen bg-background">
                 <Header />
                 <div className="container mx-auto px-4 py-20">
                     <Alert
@@ -153,7 +156,7 @@ function DetailBlog() {
                     <Button
                         type="primary"
                         onClick={() => navigate('/blogs')}
-                        className="bg-orange-500 hover:bg-orange-600"
+                        className="bg-accent hover:bg-accent-hover"
                     >
                         Quay lại danh sách bài viết
                     </Button>
@@ -164,7 +167,7 @@ function DetailBlog() {
     }
 
     return (
-        <div className="min-h-screen bg-gray-50">
+        <div className="min-h-screen bg-background">
             <header>
                 <Header />
             </header>
@@ -179,7 +182,7 @@ function DetailBlog() {
                         </Breadcrumb.Item>
                         <Breadcrumb.Item
                             onClick={() => navigate('/blogs')}
-                            className="cursor-pointer hover:text-orange-600"
+                            className="cursor-pointer hover:text-accent"
                         >
                             <BookOutlined />
                             <span className="ml-1">Tin tức</span>
@@ -194,7 +197,7 @@ function DetailBlog() {
                         type="text"
                         icon={<ArrowLeftOutlined />}
                         onClick={() => navigate('/blogs')}
-                        className="mb-6 text-gray-600 hover:text-orange-600 hover:bg-orange-50"
+                        className="mb-6 text-muted-foreground hover:text-accent hover:bg-muted"
                     >
                         Quay lại danh sách
                     </Button>
@@ -205,7 +208,7 @@ function DetailBlog() {
                             <article className="bg-white rounded-lg shadow-sm overflow-hidden">
                                 {/* Header */}
                                 <div className="p-8 pb-6">
-                                    <Tag color="orange" className="mb-4">
+                                    <Tag color="#a16207" className="mb-4">
                                         Tin tức
                                     </Tag>
 
@@ -214,7 +217,7 @@ function DetailBlog() {
                                     </Title>
 
                                     {/* Meta Info */}
-                                    <div className="flex flex-wrap items-center gap-6 text-gray-500 mb-6">
+                                    <div className="flex flex-wrap items-center gap-6 text-muted-foreground mb-6">
                                         <div className="flex items-center gap-2">
                                             <Avatar size="small" icon={<UserOutlined />} />
                                             <Text>Admin</Text>
@@ -244,7 +247,7 @@ function DetailBlog() {
                                 {/* Content */}
                                 <div className="px-8 pb-8">
                                     <div className="prose prose-lg max-w-none">
-                                        <Paragraph className="text-gray-700 leading-relaxed text-base mb-6">
+                                        <Paragraph className="text-foreground leading-relaxed text-base mb-6">
                                             {/* TODO(ts): BUG-28 bug có sẵn — blog không có trường `description`, nên đoạn mở đầu luôn lặp lại tiêu đề (chưa sửa trong đợt migrate) */}
                                             {/* @ts-expect-error */}
                                             {blog.description || blog.title}
@@ -253,7 +256,7 @@ function DetailBlog() {
                                         {/* Mock content - replace with actual blog content */}
                                         {/* TODO(ts): BUG-19 bug có sẵn — render HTML nội dung blog không qua sanitize (chưa sửa trong đợt migrate) */}
                                         <p
-                                            className="text-gray-700 leading-relaxed text-base mb-6"
+                                            className="text-foreground leading-relaxed text-base mb-6"
                                             dangerouslySetInnerHTML={{ __html: blog.content }}
                                         />
                                     </div>

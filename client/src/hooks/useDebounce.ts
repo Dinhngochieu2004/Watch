@@ -8,8 +8,7 @@ function useDebounce<T>(value: T, delay: number): T {
         // tao effect
         const handler = setTimeout(() => setDebounceValue(value), delay); // xét thời gian gọi API
         return () => clearTimeout(handler); // clear timeout
-        // TODO(ts): bug có sẵn — dependency thiếu `delay`, đổi delay không đặt lại timer (chưa sửa trong đợt migrate)
-    }, [value]); // xét lại value, nếu thay đổi thì set code useeffect
+    }, [value, delay]);
     return debounceValue; // trả về value để gọi api
 }
 

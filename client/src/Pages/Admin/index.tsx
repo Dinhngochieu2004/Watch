@@ -12,7 +12,7 @@ import {
     MessageOutlined,
     BookOutlined,
 } from '@ant-design/icons';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import styles from './index.module.scss';
 import classNames from 'classnames/bind';
 
@@ -32,10 +32,11 @@ const { Text } = Typography;
 const cx = classNames.bind(styles);
 
 function AdminLayout() {
-    const navigate = useNavigate();
-    const location = useLocation();
+    const _navigate = useNavigate();
     const [collapsed, setCollapsed] = useState(false);
-    const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
+    const [_isMobile, setIsMobile] = useState(window.innerWidth <= 768);
+    void _navigate;
+    void _isMobile;
 
     const [selectedKey, setSelectedKey] = useState('dashboard');
 
@@ -99,15 +100,6 @@ function AdminLayout() {
         },
     ];
 
-    // Get current selected key from URL path
-    const getSelectedKey = () => {
-        const path = location.pathname;
-        const key = path.split('/').pop();
-        // TODO(ts): BUG-35 bug có sẵn — `[key]` luôn truthy nên không bao giờ rơi về `['dashboard']`; key lấy từ URL, không theo mục đã bấm (chưa sửa trong đợt migrate)
-        // @ts-expect-error
-        return [key] || ['dashboard'];
-    };
-
     return (
         <Layout className={cx('admin-layout')}>
             <Sider
@@ -136,7 +128,7 @@ function AdminLayout() {
                 </div>
                 <Menu
                     mode="inline"
-                    selectedKeys={getSelectedKey()}
+                    selectedKeys={[selectedKey]}
                     onClick={({ key }) => setSelectedKey(key)}
                     items={menuItems}
                     className={cx('menu')}
@@ -169,7 +161,7 @@ function AdminLayout() {
                         })}
                         <div className={cx('header-title')}>
                             <h2>
-                                {menuItems.find((item) => item.key === getSelectedKey()[0])?.label || 'Bảng điều khiển'}
+                                {menuItems.find((item) => item.key === selectedKey)?.label || 'Bảng điều khiển'}
                             </h2>
                         </div>
                     </div>

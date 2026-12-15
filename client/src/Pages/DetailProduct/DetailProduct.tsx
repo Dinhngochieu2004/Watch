@@ -105,7 +105,7 @@ function DetailProduct() {
                                                 className={cx('thumbnail-item', { active: image === selectedImage })}
                                             >
                                                 <img
-                                                    src={`${import.meta.env.VITE_URL_IMAGE_API}/${image}`}
+                                                    src={`${import.meta.env.VITE_URL_IMAGE_API}${image}`}
                                                     alt={`${product.nameProduct} - ảnh ${index + 1}`}
                                                 />
                                             </div>
@@ -114,7 +114,7 @@ function DetailProduct() {
                                 <div className={cx('main-image')}>
                                     {selectedImage && (
                                         <img
-                                            src={`${import.meta.env.VITE_URL_IMAGE_API}/${selectedImage}`}
+                                            src={`${import.meta.env.VITE_URL_IMAGE_API}${selectedImage}`}
                                             // TODO(ts): BUG-31 bug có sẵn — sản phẩm không có trường `name` (chỉ có `nameProduct`), nên `alt` của ảnh chính luôn undefined (chưa sửa trong đợt migrate)
                                             // @ts-expect-error
                                             alt={product?.name}

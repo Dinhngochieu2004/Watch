@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import modelBlog from '../models/blog.model';
-import { BadRequestError } from '../core/error.response';
+import { BadRequestError, NotFoundError } from '../core/error.response';
 import { Created, OK } from '../core/success.response';
 
 class BlogController {
@@ -38,7 +38,6 @@ class BlogController {
         const { title, content, image, id } = req.body;
         const findBlog = await modelBlog.findById(id);
         if (!findBlog) {
-            // @ts-expect-error // TODO(ts): NotFoundError không được import nhưng code gốc dùng
             return next(new NotFoundError('Bài viết không tồn tại'));
         }
         const blog = await modelBlog.findByIdAndUpdate(id, { title, content, image });

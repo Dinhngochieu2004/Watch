@@ -13,7 +13,7 @@
             }
 
             .subtitle {
-                color: #8c8c8c;
+                color: var(--color-muted-foreground);
                 margin-top: 4px;
                 margin-bottom: 0;
                 font-size: 14px;
@@ -37,13 +37,13 @@
     }
 
     .table-card {
-        border-radius: 8px;
-        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+        border-radius: var(--radius-card);
+        border: 1px solid var(--color-border);
 
         .coupons-table {
             :global {
                 .ant-table-thead > tr > th {
-                    background-color: #fafafa;
+                    background-color: var(--color-muted);
                     font-weight: 500;
                 }
 
@@ -56,7 +56,7 @@
                 }
 
                 .ant-table-expanded-row {
-                    background-color: #fafafa;
+                    background-color: var(--color-muted);
                 }
             }
         }
@@ -68,14 +68,14 @@
         gap: 8px;
 
         .coupon-icon {
-            color: #1677ff;
+            color: var(--color-accent);
             font-size: 14px;
         }
 
         .code {
             font-weight: 600;
             letter-spacing: 0.5px;
-            color: #1677ff;
+            color: var(--color-accent);
             font-family: 'Courier New', monospace;
         }
     }
@@ -83,7 +83,7 @@
     .discount-tag {
         font-weight: 600;
         padding: 1px 8px;
-        border-radius: 10px;
+        border-radius: var(--radius-card);
     }
 
     .usage-info {
@@ -96,7 +96,7 @@
         gap: 6px;
 
         .date-icon {
-            color: #8c8c8c;
+            color: var(--color-muted-foreground);
         }
     }
 
@@ -107,12 +107,12 @@
         font-weight: 500;
 
         .price-icon {
-            color: #52c41a;
+            color: var(--color-success);
         }
     }
 
     .inactive-row {
-        background-color: #fafafa;
+        background-color: var(--color-muted);
         opacity: 0.8;
     }
 
@@ -140,7 +140,7 @@
 
             strong {
                 margin-right: 8px;
-                color: #555;
+                color: var(--color-muted-foreground);
             }
         }
     }
@@ -151,7 +151,7 @@
             align-items: center;
 
             .modal-icon {
-                color: #f50;
+                color: var(--color-accent);
                 margin-right: 8px;
                 font-size: 18px;
             }
@@ -183,3 +183,4 @@
         }
     }
 }
+

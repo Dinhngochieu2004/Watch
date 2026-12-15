@@ -3,7 +3,7 @@ import styles from './Category.module.scss';
 import Header from '../../Components/Header/Header';
 import Footer from '../../Components/Footer/Footer';
 
-import { Select } from 'antd';
+import { Alert, Button, Empty, Select } from 'antd';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 
@@ -16,7 +16,6 @@ import type { Product } from '../../types/product';
 const cx = classNames.bind(styles);
 
 function Category() {
-    const [title, setTitle] = useState('');
     const [priceFilter, setPriceFilter] = useState('0');
     const [discountFilter, setDiscountFilter] = useState('0');
     const { id } = useParams();
@@ -26,11 +25,13 @@ function Category() {
     }`;
     const { data, error, loading, reFetch } = useFetch<Product[]>(url);
 
+    // Tên danh mục lấy từ API, không lấy localStorage: mở link trực tiếp thì localStorage rỗng.
+    const { data: categories } = useFetch<{ _id: string; name: string }[]>('/api/get-all-category');
+    const title = categories?.find((c) => c._id === id)?.name ?? '';
+
     useEffect(() => {
-        const nameCategory = localStorage.getItem('nameCategory');
-        setTitle(nameCategory);
-        document.title = `${nameCategory} - Đẹp nhất 2025 `;
-    }, [id]);
+        document.title = title ? `${title} | LuxTime` : 'Danh mục sản phẩm | LuxTime';
+    }, [title]);
 
     const handlePriceChange = (value: string) => {
         setPriceFilter(value);
@@ -58,7 +59,7 @@ function Category() {
                 </div>
 
                 <div className={cx('inner')}>
-                    <h2>{title}</h2>
+                    <h2 className="section-title">{title}</h2>
 
                     <div className={cx('filter')}>
                         <div className={cx('filter-title')}>
@@ -94,12 +95,25 @@ function Category() {
                     </div>
                     {loading ? (
                         <Loading />
-                    ) : (
+                    ) : error ? (
+                        <Alert
+                            type="error"
+                            showIcon
+                            message="Không thể tải danh sách sản phẩm."
+                            action={
+                                <Button type="link" onClick={reFetch}>
+                                    Thử lại
+                                </Button>
+                            }
+                        />
+                    ) : Array.isArray(data) && data.length > 0 ? (
                         <div className={cx('list-product')}>
                             {data.map((product) => (
                                 <CardBody key={product?._id} item={product} />
                             ))}
                         </div>
+                    ) : (
+                        <Empty description="Chưa có sản phẩm nào" />
                     )}
                 </div>
             </main>

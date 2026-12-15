@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Button, Card, Row, Col, Typography } from 'antd';
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 const { Meta } = Card;
 
 import { useStore } from '../../../hooks/userStore';
@@ -23,15 +23,12 @@ function ProductByCategory() {
     const { data } = useFetch<Product[]>(url);
 
     useEffect(() => {
-        console.log(data);
-        setFilteredProducts(data);
+        setFilteredProducts(Array.isArray(data) ? data : []);
     }, [data]);
     return (
         <div className="py-8 ">
             <div className="container mx-auto px-4">
-                <Title level={2} className="text-center mb-8 font-bold">
-                    Khám phá sản phẩm theo danh mục
-                </Title>
+                <h2 className="section-title">Khám phá sản phẩm theo danh mục</h2>
 
                 <div className="flex justify-center mb-8 space-x-2">
                     {category.map((cat) => (
@@ -40,11 +37,6 @@ function ProductByCategory() {
                             type={selectedCategory === cat._id ? 'primary' : 'default'}
                             size="large"
                             className="font-semibold rounded-lg"
-                            style={
-                                selectedCategory === cat._id
-                                    ? { backgroundColor: '#ef683a', borderColor: '#ef683a' }
-                                    : {}
-                            }
                             onClick={() => setSelectedCategory(cat._id)}
                         >
                             {cat.name}

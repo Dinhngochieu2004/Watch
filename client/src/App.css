@@ -1,10 +1,135 @@
-@import url('https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600;700&display=swap');
 
 @import 'slick-carousel/slick/slick.css';
 @import 'slick-carousel/slick/slick-theme.css';
 
 @import 'tailwindcss';
 
-* {
-    font-family: 'Roboto', 'Open Sans', sans-serif;
+/*
+ * Design tokens — LuxTime (Minimalism & Swiss Style, stone + gold).
+ * Nguồn: design-system/luxtime/MASTER.md. @theme của Tailwind v4 vừa phát
+ * biến ra :root cho SCSS module dùng, vừa sinh utility (bg-accent, text-accent…).
+ */
+@theme static {
+    --color-primary: #1c1917;
+    --color-on-primary: #ffffff;
+    --color-secondary: #44403c;
+    --color-on-secondary: #ffffff;
+    --color-accent: #a16207;
+    --color-accent-hover: #854d0e;
+    --color-on-accent: #ffffff;
+    --color-background: #fafaf9;
+    --color-foreground: #0c0a09;
+    --color-card: #ffffff;
+    --color-card-foreground: #0c0a09;
+    /* Muted làm ấm lại cho hợp bảng màu stone (token gốc #E8ECF0 ngả xanh). */
+    --color-muted: #f5f5f4;
+    --color-muted-foreground: #57534e;
+    --color-border: #d6d3d1;
+    --color-destructive: #dc2626;
+    --color-on-destructive: #ffffff;
+    --color-success: #15803d;
+    --color-ring: #1c1917;
+
+    --font-heading: 'Cormorant', Georgia, serif;
+    --font-body: 'Montserrat', system-ui, sans-serif;
+
+    /* Cảnh báo: các khoá này nằm trong thang --spacing-* của Tailwind v4, nên
+     * max-w-md / max-w-sm / max-w-2xl… lấy giá trị ở đây (16px) thay vì thang
+     * container. Dùng giá trị tường minh cho các utility chiều rộng, ví dụ max-w-[28rem]. */
+    --spacing-xs: 4px;
+    --spacing-sm: 8px;
+    --spacing-md: 16px;
+    --spacing-lg: 24px;
+    --spacing-xl: 32px;
+    --spacing-2xl: 48px;
+    --spacing-3xl: 64px;
+
+    --radius-card: 4px;
+
+    --ease-brand: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+:root {
+    --transition-brand: 220ms var(--ease-brand);
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--color-foreground);
+    background: var(--color-background);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Serif chỉ dùng cho tiêu đề lớn. h3/h4 là tên sản phẩm, nhãn nhỏ — giữ sans cho dễ đọc. */
+h1,
+h2 {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+    color: var(--color-primary);
+}
+
+/* Tiêu đề mục trang khách. Dùng class vì antd Typography ghi đè selector phần tử. */
+.section-title {
+    font-family: var(--font-heading);
+    font-size: clamp(28px, 3vw, 40px);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: 0.01em;
+    color: var(--color-primary);
+    text-align: center;
+    margin: 0 0 var(--spacing-xl);
+}
+
+.section-title::after {
+    content: '';
+    display: block;
+    width: 48px;
+    height: 2px;
+    margin: var(--spacing-md) auto 0;
+    background: var(--color-accent);
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button,
+[role='button'],
+a[href],
+summary {
+    cursor: pointer;
+}
+
+:focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+}
+
+img {
+    max-width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }

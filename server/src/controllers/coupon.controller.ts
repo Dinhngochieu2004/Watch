@@ -1,10 +1,5 @@
 import { Request, Response } from 'express';
 import modelCoupon from '../models/coupon.model';
-import modelCart from '../models/cartUser.model';
-import modelProduct from '../models/products.model';
-import { BadRequestError } from '../core/error.response';
-import { OK } from '../core/success.response';
-import dayjs from 'dayjs';
 
 class controllerCoupon {
     async createCoupon(req: Request, res: Response) {
@@ -24,29 +19,8 @@ class controllerCoupon {
         return res.status(201).json({ message: 'Tạo mã giảm giá thành công' });
     }
 
-    async getCoupons(req: Request, res: Response) {
-        const { id } = req.user!;
-        const today = dayjs().toDate(); // Lấy ngày hiện tại dạng `Date`
-
-        const findCart = await modelCart.findOne({ userId: id });
-        if (!findCart) {
-            throw new BadRequestError('Không tìm thấy giỏ hàng');
-        }
-
-        // Lọc các coupon hợp lệ
-        const validCoupons = await modelCoupon.find({
-            startDate: { $lte: today }, // Ngày bắt đầu <= hôm nay
-            endDate: { $gte: today }, // Ngày kết thúc >= hôm nay
-            quantity: { $gt: 0 }, // Số lượng > 0
-            // @ts-expect-error // TODO(ts): totalCartBefore không có trong schema nhưng code gốc dùng
-            minPrice: { $lte: findCart.totalCartBefore },
-        });
-
-        return res.status(200).json({
-            success: true,
-            coupons: validCoupons,
-        });
-    }
+    // getCoupons đã bị xóa: lọc theo field không tồn tại nên luôn trả về rỗng,
+    // và client lấy coupon hợp lệ từ `dataCoupon` của /api/get-cart.
 
     async getAllCoupon(req: Request, res: Response) {
         const dataCoupon = await modelCoupon.find();

@@ -35,3 +35,9 @@ export class BadUser2RequestError extends ErrorResponse {
         super(message, statusCode);
     }
 }
+
+export class NotFoundError extends ErrorResponse {
+    constructor(message: string = reasonPhrases.NOT_FOUND, statusCode: number = statusCodes.NOT_FOUND) {
+        super(message, statusCode);
+    }
+}

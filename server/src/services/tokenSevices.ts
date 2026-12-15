@@ -11,8 +11,12 @@ const createApiKey = async (userId: string) => {
     const privateKeyString = privateKey.export({ type: 'pkcs8', format: 'pem' });
     const publicKeyString = publicKey.export({ type: 'spki', format: 'pem' });
 
-    const newApiKey = new modelApiKey({ userId, publicKey: publicKeyString, privateKey: privateKeyString });
-    return await newApiKey.save();
+    // Upsert: mỗi người dùng chỉ giữ một cặp khóa, nên đăng xuất vô hiệu hóa được token cũ
+    return await modelApiKey.findOneAndUpdate(
+        { userId },
+        { publicKey: publicKeyString, privateKey: privateKeyString },
+        { upsert: true, new: true },
+    );
 };
 
 const createToken = async (payload: { id: string }) => {

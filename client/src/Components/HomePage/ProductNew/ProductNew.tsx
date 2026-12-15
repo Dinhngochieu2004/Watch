@@ -22,10 +22,11 @@ function ProductNew() {
         return <div>Error: {error}</div>;
     }
 
+    const list = Array.isArray(data) ? data : [];
     return (
         <div className={cx('wrapper')}>
             <div className={cx('product-list')}>
-                {data.map((item) => (
+                {list.map((item) => (
                     <CardBody item={item} key={item._id} />
                 ))}
             </div>

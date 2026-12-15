@@ -187,7 +187,7 @@ function ManagerOrder() {
                 <Image
                     width={70}
                     height={70}
-                    src={`${import.meta.env.VITE_URL_IMAGE_API}/${images.split(',')[0]}`}
+                    src={`${import.meta.env.VITE_URL_IMAGE_API}${images.split(',')[0]}`}
                     alt="Sản phẩm"
                     style={{ objectFit: 'cover' }}
                     preview={false}

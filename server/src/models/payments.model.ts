@@ -3,21 +3,24 @@ import { IPayment } from '../types/models';
 
 const modelPayments = new Schema<IPayment>(
     {
-        userId: { type: Schema.Types.ObjectId, ref: 'users', require: true },
+        userId: { type: Schema.Types.ObjectId, ref: 'users', required: true },
         product: [
             {
                 productId: { type: Schema.Types.ObjectId, ref: 'product' },
-                quantity: { type: Number, require: true },
+                quantity: { type: Number, required: true },
             },
         ],
-        fullName: { type: String, require: true },
-        phone: { type: String, require: true },
-        address: { type: String, require: true },
-        note: { type: String, require: true },
-        status: { type: String, require: true, enum: ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'] },
-        totalPrice: { type: Number, require: true },
-        paymentMethod: { type: String, require: true, enum: ['COD', 'VNPAY', 'MOMO'] },
-        nameCoupon: { type: String, require: true },
+        fullName: { type: String, required: true },
+        phone: { type: String, required: true },
+        address: { type: String, required: true },
+        note: { type: String },
+        status: { type: String, required: true, enum: ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'] },
+        totalPrice: { type: Number, required: true },
+        paymentMethod: { type: String, required: true, enum: ['COD', 'VNPAY', 'MOMO'] },
+        nameCoupon: { type: String },
+        // Mã giao dịch của cổng thanh toán. Dùng để nhận ra callback lặp lại,
+        // thay vì đoán theo (người dùng + tổng tiền) như trước.
+        transactionId: { type: String, unique: true, sparse: true },
     },
     {
         timestamps: true,

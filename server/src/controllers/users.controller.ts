@@ -11,7 +11,6 @@ import sendMailForgotPassword from '../utils/SendMail/sendMailForgotPassword';
 
 import bcrypt from 'bcrypt';
 
-import CryptoJS from 'crypto-js';
 
 import { BadRequestError } from '../core/error.response';
 import { Created, OK } from '../core/success.response';
@@ -21,8 +20,11 @@ import { createApiKey, createRefreshToken, createToken, verifyToken } from '../s
 import { jwtDecode } from 'jwt-decode';
 import jwt from 'jsonwebtoken';
 import otpGenerator from 'otp-generator';
+import { OAuth2Client } from 'google-auth-library';
 
 import 'dotenv/config';
+
+const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 class controllerUser {
     async register(req: Request, res: Response) {
@@ -77,7 +79,16 @@ class controllerUser {
 
     async loginGoogle(req: Request, res: Response) {
         const { credential } = req.body;
-        const dataToken: any = jwtDecode(credential);
+        if (!credential) throw new BadRequestError('Thiếu Google credential');
+        if (!process.env.GOOGLE_CLIENT_ID) throw new BadRequestError('Server thiếu cấu hình Google');
+        const ticket = await googleClient.verifyIdToken({
+            idToken: credential,
+            audience: process.env.GOOGLE_CLIENT_ID,
+        });
+        const dataToken = ticket.getPayload();
+        if (!dataToken || !dataToken.email || dataToken.email_verified !== true) {
+            throw new BadRequestError('Google token không hợp lệ');
+        }
         const user = await modelUser.findOne({ email: dataToken.email });
         if (user) {
             await createApiKey(user._id.toString());
@@ -181,13 +192,12 @@ class controllerUser {
 
     async authUser(req: Request, res: Response) {
         const user = req.user!;
-        const findUser = await modelUser.findOne({ _id: user.id });
+        // Bỏ password: cookie đã là httpOnly + HTTPS nên không cần lớp AES (khóa vốn nằm công khai trong bundle client)
+        const findUser = await modelUser.findById(user.id).select('-password');
         if (!findUser) {
             throw new BadRequestError('Tài khoản hoặc mật khẩu không chính xác');
         }
-        const userString = JSON.stringify(findUser);
-        const auth = CryptoJS.AES.encrypt(userString, process.env.SECRET_CRYPTO!).toString();
-        new OK({ message: 'success', metadata: { auth } }).send(res);
+        new OK({ message: 'success', metadata: findUser }).send(res);
     }
 
     async refreshToken(req: Request, res: Response) {
@@ -216,7 +226,8 @@ class controllerUser {
 
     async logout(req: Request, res: Response) {
         const { id } = req.user!;
-        await modelApiKey.deleteOne({ userId: id });
+        // deleteMany: xóa cả các khóa thừa do lần đăng nhập cũ tạo ra, nếu không token cũ vẫn dùng được
+        await modelApiKey.deleteMany({ userId: id });
         res.clearCookie('token');
         res.clearCookie('refreshToken');
         res.clearCookie('logged');
@@ -238,7 +249,7 @@ class controllerUser {
                 {
                     $facet: {
                         total: [{ $count: 'count' }],
-                        byLoginType: [{ $group: { _id: '$loginType', count: { $sum: 1 } } }],
+                        byLoginType: [{ $group: { _id: '$typeLogin', count: { $sum: 1 } } }],
                     },
                 },
             ]);
@@ -330,7 +341,7 @@ class controllerUser {
                         bestRatedProducts: [
                             {
                                 $group: {
-                                    _id: '$product',
+                                    _id: '$productId',
                                     averageRating: { $avg: '$rating' },
                                     reviewCount: { $sum: 1 },
                                 },
@@ -349,7 +360,7 @@ class controllerUser {
                             {
                                 $project: {
                                     _id: 1,
-                                    productDetails: { name: 1 },
+                                    productDetails: { nameProduct: 1 },
                                     averageRating: 1,
                                     reviewCount: 1,
                                 },
@@ -440,25 +451,23 @@ class controllerUser {
 
         const saltRounds = 10;
 
-        bcrypt.hash(otp, saltRounds, async function (err, hash) {
-            if (err) {
-                console.error('Error hashing OTP:', err);
-            } else {
-                await modelOtp.create({
-                    email: user.email,
-                    otp: hash,
-                    type: 'forgotPassword',
-                });
-                await sendMailForgotPassword(email, otp);
+        // await thay vì callback: nếu hash lỗi thì asyncHandler trả lỗi về, không để request treo
+        const hash = await bcrypt.hash(otp, saltRounds);
 
-                return res
-                    .setHeader('Set-Cookie', [
-                        `tokenResetPassword=${token};  Secure; Max-Age=300; Path=/; SameSite=Strict`,
-                    ])
-                    .status(200)
-                    .json({ message: 'Gửi thành công !!!' });
-            }
+        await modelOtp.create({
+            email: user.email,
+            otp: hash,
+            type: 'forgotPassword',
         });
+        await sendMailForgotPassword(email, otp);
+
+        res.cookie('tokenResetPassword', token, {
+            httpOnly: true, // thiếu cờ này thì script trên trang đọc được token đổi mật khẩu
+            secure: true,
+            sameSite: 'Strict' as any,
+            maxAge: 5 * 60 * 1000, // 5 phút
+        });
+        return res.status(200).json({ message: 'Gửi thành công !!!' });
     }
 
     async resetPassword(req: Request, res: Response) {

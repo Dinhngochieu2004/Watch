@@ -17,7 +17,7 @@ function HomePage() {
             <div className={cx('inner')}>
                 <div>
                     <div className={cx('header')}>
-                        <h2 className="text-2xl font-bold">Sản phẩm mới</h2>
+                        <h2 className="section-title">Sản phẩm mới</h2>
                     </div>
                     <ProductNew />
                 </div>

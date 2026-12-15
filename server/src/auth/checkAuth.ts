@@ -32,7 +32,7 @@ const authAdmin = async (req: Request, res: Response, next: NextFunction) => {
         const decoded = await verifyToken(token);
         const { id } = decoded as AuthPayload;
         const findUser = await modelUser.findById(id);
-        if (findUser?.isAdmin === false) {
+        if (!findUser || findUser.isAdmin !== true) {
             throw new BadUserRequestError('Bạn không có quyền truy cập');
         }
         req.user = decoded as AuthPayload;

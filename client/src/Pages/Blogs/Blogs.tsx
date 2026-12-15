@@ -99,14 +99,14 @@ function Blogs() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <div className="absolute top-4 left-4">
-                    <Tag color="orange" className="text-xs font-medium">
+                    <Tag color="#a16207" className="text-xs font-medium">
                         Tin tức
                     </Tag>
                 </div>
             </div>
 
             <div className="p-6 flex flex-col h-[calc(100%-14rem)]">
-                <div className="flex items-center gap-4 mb-3 text-gray-500 text-xs flex-wrap">
+                <div className="flex items-center gap-4 mb-3 text-muted-foreground text-xs flex-wrap">
                     <div className="flex items-center gap-1">
                         <UserOutlined />
                         <span>Admin</span>
@@ -123,12 +123,12 @@ function Blogs() {
 
                 <Title
                     level={5}
-                    className="mb-3 line-clamp-2 group-hover:text-orange-600 transition-colors duration-300 flex-grow-0"
+                    className="mb-3 line-clamp-2 group-hover:text-accent transition-colors duration-300 flex-grow-0"
                 >
                     {blog.title}
                 </Title>
 
-                <Paragraph className="text-gray-600 text-sm mb-4 line-clamp-3 flex-grow">
+                <Paragraph className="text-muted-foreground text-sm mb-4 line-clamp-3 flex-grow">
                     {/* TODO(ts): BUG-28 bug có sẵn — blog không có trường `description`, nên đoạn tóm tắt luôn lặp lại tiêu đề (chưa sửa trong đợt migrate) */}
                     {/* @ts-expect-error */}
                     {blog.description || blog.title}
@@ -136,7 +136,7 @@ function Blogs() {
                 <Link to={`/blogs/${blog._id}`}>
                     <Button
                         type="primary"
-                        className="bg-gradient-to-r from-orange-500 to-red-500 border-0 hover:from-orange-600 hover:to-red-600 self-start mt-auto"
+                        className="bg-accent border-0 hover:bg-accent-hover self-start mt-auto"
                     >
                         Đọc bài viết
                     </Button>
@@ -156,7 +156,7 @@ function Blogs() {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50">
+        <div className="min-h-screen bg-background">
             <header>
                 <Header />
             </header>
@@ -180,7 +180,7 @@ function Blogs() {
                     {/* Filter and Search Section */}
                     <div className="bg-white rounded-lg shadow-sm p-6 mb-8">
                         <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
-                            <div className="flex-1 max-w-md">
+                            <div className="flex-1 max-w-[28rem]">
                                 <Search
                                     placeholder="Tìm kiếm bài viết..."
                                     allowClear
@@ -193,7 +193,7 @@ function Blogs() {
                             </div>
 
                             <div className="flex items-center gap-4">
-                                <Text className="text-gray-600 whitespace-nowrap">Sắp xếp theo:</Text>
+                                <Text className="text-muted-foreground whitespace-nowrap">Sắp xếp theo:</Text>
                                 <Select value={sortBy} onChange={setSortBy} size="large" style={{ width: 150 }}>
                                     <Option value="newest">Mới nhất</Option>
                                     <Option value="oldest">Cũ nhất</Option>
@@ -203,12 +203,12 @@ function Blogs() {
                         </div>
 
                         <div className="mt-4 flex items-center justify-between">
-                            <Text className="text-gray-500">
-                                Tìm thấy <span className="font-semibold text-orange-600">{filteredBlogs.length}</span>{' '}
+                            <Text className="text-muted-foreground">
+                                Tìm thấy <span className="font-semibold text-accent">{filteredBlogs.length}</span>{' '}
                                 bài viết
                             </Text>
                             {searchTerm && (
-                                <Tag closable onClose={() => setSearchTerm('')} color="orange">
+                                <Tag closable onClose={() => setSearchTerm('')} color="#a16207">
                                     Tìm kiếm: "{searchTerm}"
                                 </Tag>
                             )}
@@ -244,7 +244,7 @@ function Blogs() {
                                     <Button
                                         type="primary"
                                         onClick={() => setSearchTerm('')}
-                                        className="bg-orange-500 hover:bg-orange-600"
+                                        className="bg-accent hover:bg-accent-hover"
                                     >
                                         Xóa bộ lọc
                                     </Button>
@@ -286,40 +286,6 @@ function Blogs() {
                 <Footer />
             </footer>
 
-            {/* TODO(ts): BUG-34 bug có sẵn — `jsx` là cú pháp styled-jsx nhưng dự án không dùng styled-jsx; React bỏ qua và cảnh báo thuộc tính boolean `jsx` (chưa sửa trong đợt migrate) */}
-            {/* @ts-expect-error */}
-            <style jsx>{`
-                .custom-pagination .ant-pagination-item-active {
-                    background: linear-gradient(135deg, #f97316, #dc2626);
-                    border-color: #f97316;
-                }
-
-                .custom-pagination .ant-pagination-item-active a {
-                    color: white;
-                }
-
-                .custom-pagination .ant-pagination-item:hover {
-                    border-color: #f97316;
-                }
-
-                .custom-pagination .ant-pagination-item:hover a {
-                    color: #f97316;
-                }
-
-                .line-clamp-2 {
-                    display: -webkit-box;
-                    -webkit-line-clamp: 2;
-                    -webkit-box-orient: vertical;
-                    overflow: hidden;
-                }
-
-                .line-clamp-3 {
-                    display: -webkit-box;
-                    -webkit-line-clamp: 3;
-                    -webkit-box-orient: vertical;
-                    overflow: hidden;
-                }
-            `}</style>
         </div>
     );
 }

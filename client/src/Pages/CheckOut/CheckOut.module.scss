@@ -1,6 +1,6 @@
 // General Page Layout
 .checkout-page {
-    background-color: #f8f9fa; // Light grey background for the whole page
+    background-color: var(--color-muted); // Light grey background for the whole page
 }
 
 .checkout-container {
@@ -13,13 +13,13 @@
     text-align: center;
     margin-bottom: 40px !important;
     font-weight: 600 !important;
-    color: #333;
+    color: var(--color-foreground);
 }
 
 // Shared section styling (replaces Card)
 .info-section,
 .order-section {
-    background-color: #ffffff;
+    background-color: var(--color-card);
     padding: 30px;
     border-radius: 12px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
@@ -30,8 +30,8 @@
     margin-bottom: 24px !important;
     font-size: 20px !important;
     font-weight: 600 !important;
-    color: #333;
-    border-bottom: 1px solid #eee;
+    color: var(--color-foreground);
+    border-bottom: 1px solid var(--color-border);
     padding-bottom: 16px;
 }
 
@@ -70,7 +70,7 @@
     height: 60px;
     object-fit: cover;
     border-radius: 8px;
-    border: 1px solid #f0f0f0;
+    border: 1px solid var(--color-border);
 }
 
 .item-details {
@@ -84,7 +84,7 @@
 
 .item-price {
     font-weight: 600;
-    color: #555;
+    color: var(--color-muted-foreground);
 }
 
 .order-summary {
@@ -104,7 +104,7 @@
     .total-price {
         font-size: 22px !important;
         font-weight: 700 !important;
-        color: #d9534f !important;
+        color: var(--color-destructive) !important;
     }
 }
 
@@ -120,19 +120,19 @@
 .payment-option {
     width: 100%;
     padding: 15px;
-    border: 1px solid #e8e8e8;
+    border: 1px solid var(--color-border);
     border-radius: 8px;
     transition: all 0.3s ease;
 
     &:hover {
-        border-color: #1677ff;
+        border-color: var(--color-accent);
         box-shadow: 0 2px 8px rgba(22, 119, 255, 0.1);
     }
 
     // Ant Design override for selected state
     :global(.ant-radio-wrapper-checked) & {
-        border-color: #1677ff !important;
-        background-color: #f0f6ff;
+        border-color: var(--color-accent) !important;
+        background-color: var(--color-muted);
     }
 }
 
@@ -144,7 +144,7 @@
 
 .payment-label {
     font-weight: 500;
-    color: #333;
+    color: var(--color-foreground);
 }
 
 // Submit Button
@@ -158,7 +158,7 @@
 // Ant Design Overrides (keep them minimal)
 :global(.ant-form-item-label > label) {
     font-weight: 500;
-    color: #555;
+    color: var(--color-muted-foreground);
 }
 
 :global(.ant-input-affix-wrapper) {
@@ -171,7 +171,7 @@
 }
 
 :global(.ant-input-prefix) {
-    color: #888;
+    color: var(--color-muted-foreground);
 }
 
 // Coupon Section Styles
@@ -183,7 +183,7 @@
     font-size: 16px;
     font-weight: 600;
     margin-bottom: 12px;
-    color: #333;
+    color: var(--color-foreground);
 }
 
 .coupon-list {
@@ -193,9 +193,9 @@
 }
 
 .coupon-item {
-    background-color: #fff0f0;
-    border: 1px dashed #ffb8b8;
-    color: #d9534f;
+    background-color: var(--color-muted);
+    border: 1px dashed var(--color-destructive);
+    color: var(--color-destructive);
     padding: 8px 12px;
     border-radius: 6px;
     cursor: pointer;
@@ -205,8 +205,8 @@
     align-items: center;
 
     &:hover {
-        background-color: #d9534f;
-        color: #fff;
-        border-color: #d9534f;
+        background-color: var(--color-destructive);
+        color: var(--color-card);
+        border-color: var(--color-destructive);
     }
 }

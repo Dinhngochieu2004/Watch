@@ -17,7 +17,8 @@ function Messger() {
     const { dataUser, newMessageUser } = useStore();
     const [inputValue, setInputValue] = useState('');
     const [isOpen, setIsOpen] = useState(false);
-    const [isTyping, setIsTyping] = useState(false);
+    const [isTyping, _setIsTyping] = useState(false);
+    void _setIsTyping;
     const [unreadCount, setUnreadCount] = useState<string | number>('');
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -79,10 +80,10 @@ function Messger() {
     return (
         <div className="fixed bottom-6 right-6 z-50">
             {isOpen ? (
-                <div className="w-80 sm:w-96 h-[550px] bg-white rounded-2xl shadow-2xl flex flex-col transition-all duration-500 transform animate-in slide-in-from-bottom-4 border border-gray-100">
+                <div className="w-80 sm:w-96 h-[550px] bg-white rounded-2xl shadow-2xl flex flex-col transition-all duration-500 transform animate-in slide-in-from-bottom-4 border border-border">
                     {/* Header với gradient */}
-                    <header className="bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-700 text-white p-4 rounded-t-2xl flex justify-between items-center relative overflow-hidden">
-                        <div className="absolute inset-0 bg-gradient-to-r from-blue-400/20 to-transparent"></div>
+                    <header className="bg-primary text-white p-4 rounded-t-2xl flex justify-between items-center relative overflow-hidden">
+                        <div className="absolute inset-0 bg-transparent"></div>
                         <div className="flex items-center gap-3 relative z-10">
                             <div className="relative">
                                 <Avatar
@@ -90,11 +91,11 @@ function Messger() {
                                     icon={<CustomerServiceOutlined />}
                                     className="bg-white/20 border-2 border-white/30"
                                 />
-                                <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-green-400 rounded-full border-2 border-white"></div>
+                                <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-success rounded-full border-2 border-white"></div>
                             </div>
                             <div>
                                 <h3 className="font-bold text-lg">LuxTime Support</h3>
-                                <p className="text-xs text-blue-100">Luôn sẵn sàng hỗ trợ</p>
+                                <p className="text-xs text-on-primary">Luôn sẵn sàng hỗ trợ</p>
                             </div>
                         </div>
                         <Button
@@ -106,7 +107,7 @@ function Messger() {
                     </header>
 
                     {/* Messages area với background pattern */}
-                    <main className="flex-1 p-4 overflow-y-auto bg-gradient-to-b from-gray-50 to-white relative">
+                    <main className="flex-1 p-4 overflow-y-auto bg-background relative">
                         <div className="absolute inset-0 opacity-5">
                             <div
                                 className="w-full h-full"
@@ -130,14 +131,14 @@ function Messger() {
                                     <div
                                         className={`p-3 rounded-2xl shadow-sm transition-all duration-200 hover:shadow-md ${
                                             msg.senderId === dataUser._id
-                                                ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-br-md'
-                                                : 'bg-white text-gray-800 rounded-bl-md border border-gray-100'
+                                                ? 'bg-primary text-white rounded-br-md'
+                                                : 'bg-white text-foreground rounded-bl-md border border-border'
                                         }`}
                                     >
                                         <p className="text-sm leading-relaxed">{formatMessageText(msg.text)}</p>
                                     </div>
                                     <p
-                                        className={`text-xs text-gray-400 mt-1 opacity-0 group-hover:opacity-100 transition-opacity ${
+                                        className={`text-xs text-muted-foreground mt-1 opacity-0 group-hover:opacity-100 transition-opacity ${
                                             msg.senderId === dataUser._id ? 'text-right' : 'text-left'
                                         }`}
                                     >
@@ -152,15 +153,15 @@ function Messger() {
                         {/* Typing indicator */}
                         {isTyping && (
                             <div className="flex items-end gap-3 mb-4 animate-pulse">
-                                <div className="bg-white p-3 rounded-2xl rounded-bl-md border border-gray-100 shadow-sm">
+                                <div className="bg-white p-3 rounded-2xl rounded-bl-md border border-border shadow-sm">
                                     <div className="flex gap-1">
-                                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+                                        <div className="w-2 h-2 bg-border rounded-full animate-bounce"></div>
                                         <div
-                                            className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
+                                            className="w-2 h-2 bg-border rounded-full animate-bounce"
                                             style={{ animationDelay: '0.1s' }}
                                         ></div>
                                         <div
-                                            className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
+                                            className="w-2 h-2 bg-border rounded-full animate-bounce"
                                             style={{ animationDelay: '0.2s' }}
                                         ></div>
                                     </div>
@@ -172,7 +173,7 @@ function Messger() {
                     </main>
 
                     {/* Footer với gradient */}
-                    <footer className="p-4 bg-gradient-to-r from-gray-50 to-white border-t border-gray-100 rounded-b-2xl">
+                    <footer className="p-4 bg-background border-t border-border rounded-b-2xl">
                         <div className="flex items-center ">
                             <div className="flex-1 relative">
                                 <Input
@@ -180,7 +181,7 @@ function Messger() {
                                     onChange={(e) => setInputValue(e.target.value)}
                                     placeholder="Nhập tin nhắn của bạn..."
                                     onPressEnter={handleSendMessage}
-                                    className="rounded-full border-gray-200 hover:border-blue-400 focus:border-blue-500 transition-colors pr-12"
+                                    className="rounded-full border-border hover:border-accent focus:border-accent transition-colors pr-12"
                                     size="large"
                                 />
                                 <Button type="text" className="absolute right-2 top-1/2 transform -translate-y-1/2" />
@@ -197,7 +198,7 @@ function Messger() {
                                     setIsOpen(true);
                                     setUnreadCount(0);
                                 }}
-                                className="w-14 h-14 rounded-full bg-blue-500 hover:bg-blue-600 
+                                className="w-14 h-14 rounded-full bg-primary hover:bg-accent 
                                    flex items-center justify-center shadow-md hover:shadow-xl 
                                    transition-all duration-300 ease-in-out group"
                             >

@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import modelCategory from '../models/category.model';
 import modelProduct from '../models/products.model';
-import { BadRequestError } from '../core/error.response';
+import { BadRequestError, NotFoundError } from '../core/error.response';
 import { Created, OK } from '../core/success.response';
 
 class controllerCategory {
@@ -41,7 +41,6 @@ class controllerCategory {
         const { id } = req.query;
         const category = await modelCategory.findByIdAndDelete(id);
         if (!category) {
-            // @ts-expect-error // TODO(ts): NotFoundError không được import nhưng code gốc dùng
             throw new NotFoundError('Danh mục không tồn tại');
         }
 
