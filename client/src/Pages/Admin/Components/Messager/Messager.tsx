@@ -84,7 +84,7 @@ const Messager = () => {
                 {selectedUser ? (
                     <ChatWindow selectedUser={selectedUser} messages={messages} setMessages={setMessages} />
                 ) : (
-                    <div className="flex items-center justify-center h-full text-gray-500">
+                    <div className="flex items-center justify-center h-full text-muted-foreground">
                         Chọn một cuộc trò chuyện để bắt đầu
                     </div>
                 )}

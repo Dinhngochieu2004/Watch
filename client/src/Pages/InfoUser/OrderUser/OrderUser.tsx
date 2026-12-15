@@ -111,7 +111,7 @@ function OrderUser() {
             title: 'Mã đơn hàng',
             dataIndex: '_id',
             key: '_id',
-            render: (id) => <span style={{ fontWeight: 600, color: '#1890ff' }}>#{id.slice(0, 8)}</span>,
+            render: (id) => <span className={cx('order-id')}>#{id.slice(0, 8)}</span>,
             width: 160,
         },
         {
@@ -143,8 +143,8 @@ function OrderUser() {
                             />
                             <div>
                                 <div className={cx('product-name')}>{item.nameProduct}</div>
-                                <div style={{ fontSize: '13px', color: '#666' }}>SL: {item.quantity}</div>
-                                <div style={{ fontWeight: 600, color: '#f56a00', marginTop: '4px' }}>
+                                <div className={cx('product-quantity')}>SL: {item.quantity}</div>
+                                <div className={cx('product-price')}>
                                     {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(
                                         item.price,
                                     )}
@@ -160,7 +160,7 @@ function OrderUser() {
             dataIndex: 'totalPrice',
             key: 'totalPrice',
             render: (price) => (
-                <span style={{ fontWeight: 600, color: '#f56a00', fontSize: '15px' }}>
+                <span className={cx('order-total')}>
                     {new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(price)}
                 </span>
             ),

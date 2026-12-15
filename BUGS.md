@@ -253,6 +253,55 @@ Corrections to agent claims in this pass:
   `res.coupons` is correct — `/api/coupons` really returns `{ success, coupons }`. Only the missing
   `try`/`catch` was real.
 
+### Fourth pass — UI / UX rows (commit below)
+
+All 26 UI rows are now closed: 20 fixed, 6 refuted or deliberately left. The client typechecks and
+builds (37.3 s), and the Tailwind utilities used below were confirmed present in the emitted
+`dist/assets/index-*.css`.
+
+| Location | Fix |
+|---|---|
+| OrderUser.tsx:114, 146-147, 163 | Four inline styles (`#1890ff`, `#666`, `#f56a00` twice, `fontSize` 13px/15px) replaced with new `.order-id`, `.product-quantity`, `.product-price` and `.order-total` classes in `OrderUser.module.scss`, on `--color-accent` and `--color-muted-foreground` at the scss sizes 12px/14px. Closes four rows. |
+| LoginUser.module.scss:33,53 | Purple `rgba(118, 75, 162, x)` focus ring and button shadow are now `rgb(161 98 7 / x)` (`--color-accent`). |
+| Register.module.scss:33,53 | Same swap. |
+| CheckOut.module.scss:129 | Ant-blue `rgba(22, 119, 255, 0.1)` focus shadow is now `rgb(161 98 7 / 0.1)`. |
+| ChatWindow.tsx:59-112 | `bg-blue-500 text-white` own-message bubble is now `bg-primary text-on-primary` (17.5:1); `bg-gray-50` to `bg-background`, `bg-white` to `bg-card`, `border-gray-200`/`border-gray-100` to `border-border`, `text-gray-800` to `text-foreground`. Closes two rows. |
+| UserSidebar.tsx:29-87 | Selected row `bg-blue-50 border-blue-500` is now `bg-muted border-accent`; `bg-green-400` dot to `bg-success`; `hover:bg-gray-50` to `hover:bg-muted`; `bg-white` to `bg-card`; `border-gray-200` to `border-border`; `text-gray-800` to `text-foreground`; `text-gray-400` and `text-gray-500` to `text-muted-foreground` (7.6:1 on white). Closes four rows. |
+| CheckOut.tsx:142,151 | Payment icon colours `#108ee9` and `#a50064` are now `var(--color-secondary)` and `var(--color-accent)`. |
+| Header.tsx:168 | Avatar fallback `#87d068` is now `var(--color-secondary)`; the white `UserOutlined` icon on it measures 10.3:1, up from about 1.9:1. |
+| CouponManagement.tsx:227 | `<Tag color="#f50">` is now `color="var(--color-destructive)"` (white text, 4.83:1). antd 5.24.7 passes any non-preset colour straight into inline `backgroundColor`, so the custom property resolves. |
+| ManagerStatistical.tsx:358 | `strokeColor="#faad14"` is now `var(--color-accent)`, matching the `valueStyle` of the two `Statistic` components beside it. |
+| BlogAdmin.tsx:171,361 | `text-gray-500` to `text-muted-foreground`. |
+| Messager.tsx:87 | `text-gray-500` empty-state text to `text-muted-foreground`. |
+| DetailProduct.module.scss, Header.module.scss | Pure-black `rgba(0, 0, 0, x)` box-shadows are now `rgb(28 25 23 / x)`, matching `CardBody.module.scss`. Closes two rows. |
+
+The shadow swap was applied to every `.scss` module rather than only the two rows named, because the
+same literal appeared in `CartUser`, `ForgotPassword`, `OrderUser` and `PaymentSuccess` too (18 uses in
+9 files). The alpha values are unchanged, so each shadow keeps its weight.
+
+A repository-wide scan now finds no Ant colour literal (`#1890ff`, `#1677ff`, `#108ee9`, `#f56a00`,
+`#87d068`, `#faad14`, `#52c41a`, `#ff4d4f`, `#a50064`, `#f50`) and no stock Tailwind palette class
+(`gray-*`, `blue-*`, `green-*`, `red-*`, …) anywhere in `client/src`.
+
+Refuted or deliberately left:
+
+- **Refuted**: "`CartUser.module.scss:27` uses an undefined `--spacing-3xl`". `App.css:40-46` defines
+  `--spacing-xs` through `--spacing-3xl`, including `--spacing-2xl: 48px` and `--spacing-3xl: 64px`.
+  The padding resolves to 64px. No change made.
+- **Refuted**: "`ManagerProduct.tsx` has bare `<Input />` with no `aria-label` at three lines". Every
+  `Input`, `InputNumber` and `Select` in that file sits inside a `Form.Item` that carries both `name`
+  and `label`, and antd wires `label[for]` to the control's generated `id`. The controls are labelled.
+  No change made.
+- **Left deliberately**: `App.css:26` `--color-muted: #f5f5f4` overriding the design-system value
+  `#E8ECF0`. The override is intentional and already carries a comment saying why: `#E8ECF0` is a cool
+  blue-grey that fights the stone palette. The source token is the thing that should change, which is a
+  design decision, not a bug.
+- **Left deliberately**: `App.css:40` naming the spacing scale `--spacing-*` where
+  `design-system/luxtime/tokens.css` names it `--space-*`. Renaming is the correct fix and would also
+  stop the Tailwind v4 collision the comment above those lines warns about, where `max-w-md` and
+  friends pick up 16px from this scale. It touches every scss module and every width utility, so it
+  needs its own pass with a visual check, not a swap inside a colour fix.
+
 ### Still open after this pass
 
 - **Callback with a missing cart still returns 404 after the customer has paid.** Freezing the amount
@@ -260,7 +309,9 @@ Corrections to agent claims in this pass:
   order from. The real fix is to create the order up front as awaiting-payment when the payment URL is
   built, instead of at callback time. That is a redesign of the payment flow, it needs a decision about
   existing pending carts, and it cannot be verified without gateway sandbox credentials. Not attempted.
-- All UI findings (26 rows): off-palette colours, contrast, responsive and accessibility. Untouched.
+- Renaming `--spacing-*` to `--space-*` to match the design system and free the Tailwind spacing scale.
+- No UI fix in this pass was checked in a browser. They are colour-token substitutions, verified by
+  typecheck, a successful build, and by confirming each Tailwind utility is present in the output CSS.
 - Frontend P2 rows, including the three dead-code entries.
 - The frontend agent reported that its audit was cut short, so the frontend list is not exhaustive.
 - `/api/get-all-product` still takes 2.8 s for 9 products (a query per product). P2, untouched.

@@ -26,13 +26,13 @@ function UserSidebar({ listUserMessage, selectedUser, onSelectUser, searchTerm, 
     );
 
     return (
-        <div className="h-[90vh] flex flex-col bg-white border-r border-gray-200 p-4">
+        <div className="h-[90vh] flex flex-col bg-card border-r border-border p-4">
             {/* Header */}
-            <div className="p-4 border-b border-gray-200">
-                <h3 className="text-lg font-semibold text-gray-800 mb-3">Tin nhắn</h3>
+            <div className="p-4 border-b border-border">
+                <h3 className="text-lg font-semibold text-foreground mb-3">Tin nhắn</h3>
                 <Input
                     placeholder="Tìm kiếm người dùng..."
-                    prefix={<SearchOutlined className="text-gray-400" />}
+                    prefix={<SearchOutlined className="text-muted-foreground" />}
                     value={searchTerm}
                     onChange={(e) => onSearchChange(e.target.value)}
                     className="rounded-lg"
@@ -45,8 +45,8 @@ function UserSidebar({ listUserMessage, selectedUser, onSelectUser, searchTerm, 
                     dataSource={filteredUsers}
                     renderItem={(user) => (
                         <List.Item
-                            className={`cursor-pointer transition-all duration-200 hover:bg-gray-50 px-4 py-3 border-none ${
-                                selectedUser?.id === user.id ? 'bg-blue-50 border-r-2 border-blue-500' : ''
+                            className={`cursor-pointer transition-all duration-200 hover:bg-muted px-4 py-3 border-none ${
+                                selectedUser?.id === user.id ? 'bg-muted border-r-2 border-accent' : ''
                             }`}
                             onClick={() => onSelectUser(user)}
                         >
@@ -59,12 +59,12 @@ function UserSidebar({ listUserMessage, selectedUser, onSelectUser, searchTerm, 
                                         className="flex-shrink-0"
                                     />
                                     {user.isOnline && (
-                                        <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-green-400 rounded-full border-2 border-white"></div>
+                                        <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-success rounded-full border-2 border-card"></div>
                                     )}
                                 </div>
                                 <div className="flex-1 min-w-0">
                                     <div className="flex items-center justify-between">
-                                        <Text strong className="text-gray-800 truncate">
+                                        <Text strong className="text-foreground truncate">
                                             {user.fullName}
                                         </Text>
                                         {user.unreadMessage > 0 && <Badge count={user.unreadMessage} size="small" />}
@@ -73,7 +73,7 @@ function UserSidebar({ listUserMessage, selectedUser, onSelectUser, searchTerm, 
                                         <Text type="secondary" className="text-xs">
                                             Tin nhắn đến : {user.latestMessage}
                                         </Text>
-                                        <Text className="text-gray-400 text-xs">{dayjs(user.latestAt).fromNow()}</Text>
+                                        <Text className="text-muted-foreground text-xs">{dayjs(user.latestAt).fromNow()}</Text>
                                     </div>
                                 </div>
                             </div>
@@ -83,8 +83,8 @@ function UserSidebar({ listUserMessage, selectedUser, onSelectUser, searchTerm, 
             </div>
 
             {/* Footer */}
-            <div className="p-4 border-t border-gray-200">
-                <Text className="text-gray-500 text-sm">{filteredUsers.length} người dùng</Text>
+            <div className="p-4 border-t border-border">
+                <Text className="text-muted-foreground text-sm">{filteredUsers.length} người dùng</Text>
             </div>
         </div>
     );

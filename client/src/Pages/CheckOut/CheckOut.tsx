@@ -139,7 +139,7 @@ function CheckOut() {
 
     // Payment method icons
     const paymentIcons = {
-        COD: <DollarOutlined style={{ fontSize: '24px', color: '#108ee9' }} />,
+        COD: <DollarOutlined style={{ fontSize: '24px', color: 'var(--color-secondary)' }} />,
         VNPAY: (
             <img
                 style={{ width: '24px', height: '24px' }}
@@ -148,7 +148,7 @@ function CheckOut() {
                 height="24"
             />
         ),
-        MOMO: <WalletOutlined style={{ fontSize: '24px', color: '#a50064' }} />,
+        MOMO: <WalletOutlined style={{ fontSize: '24px', color: 'var(--color-accent)' }} />,
     };
 
     return (

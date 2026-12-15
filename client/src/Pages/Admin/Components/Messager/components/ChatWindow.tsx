@@ -56,7 +56,7 @@ function ChatWindow({ selectedUser, messages, setMessages }: ChatWindowProps) {
 
     if (!selectedUser || !selectedUser.senderId) {
         return (
-            <div className="h-full flex flex-col items-center justify-center bg-gray-50 p-4">
+            <div className="h-full flex flex-col items-center justify-center bg-background p-4">
                 <Empty
                     image="https://gw.alipayobjects.com/zos/antfincdn/ZHrcdLPrvN/empty.svg"
                     description={<Text strong>Chọn một cuộc trò chuyện để bắt đầu</Text>}
@@ -66,9 +66,9 @@ function ChatWindow({ selectedUser, messages, setMessages }: ChatWindowProps) {
     }
 
     return (
-        <div className="h-[92.5vh] flex flex-col bg-white border-l border-gray-200">
+        <div className="h-[92.5vh] flex flex-col bg-card border-l border-border">
             {/* Chat Header */}
-            <header className="p-4 bg-white border-b border-gray-200 flex items-center gap-3 flex-shrink-0">
+            <header className="p-4 bg-card border-b border-border flex items-center gap-3 flex-shrink-0">
                 <Avatar size={40} src={selectedUser.avatar} icon={<UserOutlined />} />
                 <div>
                     <Title level={5} className="!mb-0">
@@ -85,7 +85,7 @@ function ChatWindow({ selectedUser, messages, setMessages }: ChatWindowProps) {
             </header>
 
             {/* Messages Area */}
-            <main className="flex-1  p-4 overflow-y-auto bg-gray-50">
+            <main className="flex-1  p-4 overflow-y-auto bg-background">
                 {messages.map((msg, index) => (
                     <div
                         key={index}
@@ -97,8 +97,8 @@ function ChatWindow({ selectedUser, messages, setMessages }: ChatWindowProps) {
                         <div
                             className={`max-w-[70%] py-2 px-3 rounded-lg shadow-sm ${
                                 msg.senderId === dataUser._id
-                                    ? 'bg-blue-500 text-white'
-                                    : 'bg-white text-gray-800 border border-gray-100'
+                                    ? 'bg-primary text-on-primary'
+                                    : 'bg-card text-foreground border border-border'
                             }`}
                         >
                             <p className="text-sm">{msg.text}</p>
@@ -109,7 +109,7 @@ function ChatWindow({ selectedUser, messages, setMessages }: ChatWindowProps) {
             </main>
 
             {/* Input Footer */}
-            <footer className="p-4 bg-white border-t border-gray-200 flex-shrink-0">
+            <footer className="p-4 bg-card border-t border-border flex-shrink-0">
                 <div className="flex items-center gap-2">
                     <Input
                         value={inputValue}

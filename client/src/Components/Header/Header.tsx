@@ -165,7 +165,7 @@ function Header() {
                                             size={40}
                                             icon={<UserOutlined />}
                                             style={{
-                                                backgroundColor: '#87d068',
+                                                backgroundColor: 'var(--color-secondary)',
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 justifyContent: 'center',

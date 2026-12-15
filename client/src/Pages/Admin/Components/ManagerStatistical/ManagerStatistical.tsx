@@ -355,7 +355,7 @@ function ManagerStatistical() {
                                 />
                                 <Progress
                                     percent={(statistical.reviews.averageRating / 5) * 100}
-                                    strokeColor="#faad14"
+                                    strokeColor="var(--color-accent)"
                                     showInfo={false}
                                 />
                             </Card>

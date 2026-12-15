@@ -168,7 +168,7 @@ function BlogAdmin() {
                     ></div>
                     <div>
                         <div className="font-medium">{text}</div>
-                        <div className="text-xs text-gray-500">
+                        <div className="text-xs text-muted-foreground">
                             {new Date(record.createdAt).toLocaleDateString('vi-VN')}
                         </div>
                     </div>
@@ -358,7 +358,7 @@ function BlogAdmin() {
                             />
                         </div>
 
-                        <div className="flex items-center text-sm text-gray-500 mb-4">
+                        <div className="flex items-center text-sm text-muted-foreground mb-4">
                             <div className="mr-4">
                                 <strong>Ngày tạo:</strong> {new Date(previewBlog.createdAt).toLocaleDateString('vi-VN')}
                             </div>

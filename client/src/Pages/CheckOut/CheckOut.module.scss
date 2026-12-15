@@ -22,7 +22,7 @@
     background-color: var(--color-card);
     padding: 30px;
     border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 4px 20px rgb(28 25 23 / 0.05);
     height: 100%;
 }
 
@@ -126,7 +126,7 @@
 
     &:hover {
         border-color: var(--color-accent);
-        box-shadow: 0 2px 8px rgba(22, 119, 255, 0.1);
+        box-shadow: 0 2px 8px rgb(161 98 7 / 0.1);
     }
 
     // Ant Design override for selected state

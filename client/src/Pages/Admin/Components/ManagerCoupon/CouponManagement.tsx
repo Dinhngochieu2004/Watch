@@ -224,7 +224,7 @@ function CouponManagement() {
             dataIndex: 'discount',
             key: 'discount',
             render: (discount: number) => (
-                <Tag color="#f50" className={cx('discount-tag')}>
+                <Tag color="var(--color-destructive)" className={cx('discount-tag')}>
                     {discount.toLocaleString('vi-VN')}đ
                 </Tag>
             ),
