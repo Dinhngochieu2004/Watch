@@ -64,13 +64,24 @@ function CouponManagement() {
     const [coupons, setCoupons] = useState<Coupon[]>([]);
 
     const fetchData = async () => {
-        const res = await requestGetAllProduct();
-        setProducts(res.metadata);
+        try {
+            const res = await requestGetAllProduct();
+            setProducts(res?.metadata ?? []);
+        } catch (error) {
+            console.error('Failed to fetch products:', error);
+            setProducts([]);
+        }
     };
 
     const fetchCoupons = async () => {
-        const res = await requestGetAllCoupon();
-        setCoupons(res.coupons);
+        try {
+            // /api/coupons trả { success, coupons }, không phải metadata như các API admin khác.
+            const res = await requestGetAllCoupon();
+            setCoupons(res?.coupons ?? []);
+        } catch (error) {
+            console.error('Failed to fetch coupons:', error);
+            setCoupons([]);
+        }
     };
 
     useEffect(() => {
@@ -110,7 +121,8 @@ function CouponManagement() {
 
     const handleSubmit = () => {
         form.validateFields()
-            .then(async (values) => {
+            .then(
+                async (values) => {
                 const { dateRange, ...rest } = values;
                 const couponData = {
                     ...rest,
@@ -124,29 +136,41 @@ function CouponManagement() {
                         ...couponData,
                         _id: editingCoupon._id,
                     };
-                    console.log(updatedCoupons);
 
-                    await requestUpdateCoupon(updatedCoupons);
+                    try {
+                        await requestUpdateCoupon(updatedCoupons);
+                    } catch (error: any) {
+                        message.error(error?.response?.data?.message ?? 'Cập nhật mã giảm giá thất bại');
+                        return;
+                    }
                     fetchCoupons();
                     message.success('Mã giảm giá đã được cập nhật!');
                 } else {
-                    // Add new coupon
+                    // Không tự sinh _id ở client: server đặt _id của nó và bỏ qua field này,
+                    // nên Date.now() chỉ gây hiểu nhầm là id do client quyết.
                     const newCoupon = {
-                        _id: Date.now().toString(),
                         ...couponData,
                         used: 0,
                     };
 
-                    await requestCreateCoupon(newCoupon);
+                    try {
+                        await requestCreateCoupon(newCoupon);
+                    } catch (error: any) {
+                        message.error(error?.response?.data?.message ?? 'Thêm mã giảm giá thất bại');
+                        return;
+                    }
                     fetchCoupons();
                     message.success('Mã giảm giá đã được thêm mới!');
                 }
                 setIsModalOpen(false);
                 form.resetFields();
-            })
-            .catch((info) => {
-                console.log('Validate Failed:', info);
-            });
+                },
+                // Nhánh thứ hai của .then chỉ chạy khi form không hợp lệ, nên lỗi API
+                // không còn bị báo nhầm thành "Validate Failed".
+                (info) => {
+                    console.log('Validate Failed:', info);
+                },
+            );
     };
 
     const handleDelete = async (id: string) => {
@@ -157,7 +181,12 @@ function CouponManagement() {
             okType: 'danger',
             cancelText: 'Hủy',
             async onOk() {
-                await requestDeleteCoupon(id);
+                try {
+                    await requestDeleteCoupon(id);
+                } catch (error: any) {
+                    message.error(error?.response?.data?.message ?? 'Xóa mã giảm giá thất bại');
+                    return;
+                }
                 fetchCoupons();
                 message.success('Mã giảm giá đã được xóa!');
             },

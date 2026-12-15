@@ -43,7 +43,7 @@ function ManagerCategory() {
         try {
             setLoading(true);
             const response = await requestGetAllCategory();
-            setCategories(response.metadata);
+            setCategories(response?.metadata ?? []);
         } catch (error) {
             message.error('Không thể tải danh sách danh mục');
             console.error(error);
@@ -91,10 +91,12 @@ function ManagerCategory() {
             }
             handleCancel();
             fetchCategories();
-        } catch (error) {
-            if (!editingCategory) {
-                message.error(error.response?.data?.message || 'Không thể tạo danh mục');
-            }
+        } catch (error: any) {
+            // Trước đây chỉ báo lỗi khi tạo mới, nên lỗi cập nhật bị nuốt im lặng.
+            message.error(
+                error?.response?.data?.message ||
+                    (editingCategory ? 'Không thể cập nhật danh mục' : 'Không thể tạo danh mục'),
+            );
             console.error(error);
         }
     };

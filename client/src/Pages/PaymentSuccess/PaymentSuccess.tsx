@@ -44,7 +44,8 @@ function PaymentSuccess() {
         const fetchData = async () => {
             try {
                 const res = await requestGetPaymentSuccess(id);
-                setPaymentInfo(res.metadata);
+                // Thiếu metadata thì giữ null, không để paymentInfo.orderId nổ.
+                setPaymentInfo(res?.metadata ?? null);
             } catch (error) {
                 console.error('Error fetching payment data:', error);
             }

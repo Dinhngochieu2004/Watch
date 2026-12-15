@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Form, Input, Button, Radio, Row, Col, Typography, Space, Divider, AutoComplete } from 'antd';
+import React, { useEffect, useRef, useState } from 'react';
+import { Form, Input, Button, Radio, Row, Col, Typography, Space, Divider, AutoComplete, message } from 'antd';
 import {
     HomeOutlined,
     PhoneOutlined,
@@ -43,8 +43,9 @@ function CheckOut() {
     const [form] = Form.useForm<CheckOutValues>();
     const [addressOptions, setAddressOptions] = useState<GoongPrediction[]>([]);
     const [paymentMethod, setPaymentMethod] = useState('COD');
-    const [loading, _setLoading] = useState(false);
-    void _setLoading;
+    const [loading, setLoading] = useState(false);
+    const addressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const addressRequestIdRef = useRef(0);
     const [address, setAddress] = useState('');
     const [coupon, setCoupon] = useState<Partial<Coupon>>({});
 
@@ -79,47 +80,60 @@ function CheckOut() {
             return;
         }
 
-        // In a real application, this would make an API call to fetch address suggestions
-        setTimeout(async () => {
-            const response = await axios.get('https://rsapi.goong.io/Place/AutoComplete', {
-                params: {
-                    input: value,
-                    api_key: import.meta.env.VITE_GOONG_API_KEY,
-                },
-            });
-
-            const data = response.data.predictions;
-
-            setAddressOptions(data);
-        }, 300); // Simulate network delay
+        // Gõ tiếp thì huỷ lần tra cứu trước, và chỉ nhận kết quả của lần gọi mới nhất:
+        // trước đây kết quả về muộn ghi đè gợi ý của từ khoá mới hơn, và lỗi mạng
+        // thì không ai bắt.
+        if (addressTimerRef.current) clearTimeout(addressTimerRef.current);
+        const requestId = ++addressRequestIdRef.current;
+        addressTimerRef.current = setTimeout(async () => {
+            try {
+                const response = await axios.get('https://rsapi.goong.io/Place/AutoComplete', {
+                    params: {
+                        input: value,
+                        api_key: import.meta.env.VITE_GOONG_API_KEY,
+                    },
+                });
+                if (requestId !== addressRequestIdRef.current) return;
+                setAddressOptions(response.data?.predictions ?? []);
+            } catch (error) {
+                if (requestId !== addressRequestIdRef.current) return;
+                console.error('Failed to fetch address suggestions:', error);
+                setAddressOptions([]);
+            }
+        }, 300);
     };
 
     const navigate = useNavigate();
 
     const onFinish = async (values: CheckOutValues) => {
+        if (loading) return;
         const data = {
             fullName: values.fullName,
             phone: values.phone,
             address: values.address,
             note: values.notes,
-            totalPrice: dataCart?.totalPrice,
+            // Không gửi totalPrice: server luôn tính lại tổng tiền từ giỏ của chính nó.
             typePayment: paymentMethod,
             nameCoupon: values.nameCoupon,
         };
 
-        await requestUpdateInfoCart(data);
-        if (paymentMethod === 'COD') {
+        setLoading(true);
+        try {
+            await requestUpdateInfoCart(data);
             const res = await requestCreatePayment(data);
-            navigate(`/payments/${res.metadata._id}`);
-            await getCart();
-        }
-        if (paymentMethod === 'VNPAY') {
-            const res = await requestCreatePayment(data);
+            if (paymentMethod === 'COD') {
+                if (!res?.metadata?._id) throw new Error('Phản hồi tạo đơn không hợp lệ');
+                navigate(`/payments/${res.metadata._id}`);
+                await getCart();
+                return;
+            }
+            // VNPAY và MOMO trả về URL của cổng thanh toán.
+            if (!res?.metadata) throw new Error('Không nhận được liên kết thanh toán');
             window.open(res.metadata, '_blank');
-        }
-        if (paymentMethod === 'MOMO') {
-            const res = await requestCreatePayment(data);
-            window.open(res.metadata, '_blank');
+        } catch (error: any) {
+            message.error(error?.response?.data?.message ?? error?.message ?? 'Đặt hàng thất bại');
+        } finally {
+            setLoading(false);
         }
     };
 

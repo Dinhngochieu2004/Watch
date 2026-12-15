@@ -29,10 +29,19 @@ const Chatbot = () => {
             setInputMessage('');
             setIsLoading(true);
 
-            // TODO(ts): bug có sẵn — requestChatbot lỗi thì isLoading kẹt true (chưa sửa trong đợt migrate)
-            const res = await requestChatbot({ question: userMessage });
-            setMessages((prev) => [...prev, { text: res, sender: 'bot', timestamp: new Date() }]);
-            setIsLoading(false);
+            try {
+                const res = await requestChatbot({ question: userMessage });
+                setMessages((prev) => [...prev, { text: res, sender: 'bot', timestamp: new Date() }]);
+            } catch (error) {
+                // Trước đây lỗi không được bắt nên isLoading kẹt true và ô nhập bị khoá vĩnh viễn.
+                console.error('Chatbot request failed:', error);
+                setMessages((prev) => [
+                    ...prev,
+                    { text: 'Xin lỗi, hiện không trả lời được. Vui lòng thử lại.', sender: 'bot', timestamp: new Date() },
+                ]);
+            } finally {
+                setIsLoading(false);
+            }
         }
     };
 

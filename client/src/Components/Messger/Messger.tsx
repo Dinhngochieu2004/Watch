@@ -34,8 +34,14 @@ function Messger() {
             const data = {
                 senderId: dataUser._id,
             };
-            const res = await requestGetMessageUser(data);
-            setMessages(res.metadata);
+            try {
+                const res = await requestGetMessageUser(data);
+                // Thiếu metadata thì giữ mảng rỗng, không để messages.map nổ.
+                setMessages(res?.metadata ?? []);
+            } catch (error) {
+                console.error('Failed to fetch message history:', error);
+                setMessages([]);
+            }
         };
         if (dataUser._id) fetchData();
     }, []);
@@ -60,7 +66,9 @@ function Messger() {
                 text: inputValue,
             };
             const res = await requestCreateMessage(data);
-            setMessages([...messages, res.metadata]);
+            // Dùng dạng hàm: tin nhắn đến qua socket giữa lúc gửi sẽ không bị mất,
+            // trước đây mảng messages lúc render bị ghi đè lên state mới hơn.
+            if (res?.metadata) setMessages((prev) => [...prev, res.metadata]);
             setInputValue('');
         } catch (error) {
             console.log(error);

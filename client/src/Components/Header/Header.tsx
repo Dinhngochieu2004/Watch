@@ -30,12 +30,25 @@ function Header() {
     const debound = useDebounce(valueSearch, 800);
 
     useEffect(() => {
+        // Mỗi lần gõ tạo một lần gọi; cờ này bỏ kết quả của lần gọi đã cũ,
+        // trước đây kết quả về muộn ghi đè kết quả của từ khoá mới hơn.
+        let cancelled = false;
         const fetchSearch = async () => {
-            const res = await requestSearch(debound);
-            setDataSearch(res.metadata);
+            try {
+                const res = await requestSearch(debound);
+                if (cancelled) return;
+                setDataSearch(res?.metadata ?? []);
+            } catch (error) {
+                if (cancelled) return;
+                console.error('Failed to search products:', error);
+                setDataSearch([]);
+            }
         };
         if (debound === '') return;
         fetchSearch();
+        return () => {
+            cancelled = true;
+        };
     }, [debound]);
 
     const navigate = useNavigate();

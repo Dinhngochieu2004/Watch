@@ -225,6 +225,34 @@ Runtime findings:
 | **Money loss**: both callbacks repriced from the live cart, so any cart or price change between building the payment URL and the gateway calling back rejected an already-paid transaction with 400 and left no order | `cartUser.model.ts`, `types/models.ts`, `payments.controller.ts` | the amount sent to the gateway is now frozen onto the cart (`lockedTotal`) and the callbacks compare that; **not exercised against a real gateway — no sandbox credentials** |
 | Payments charged the running `cart.totalPrice`, so an admin price or discount change after the last cart write was ignored | new `services/pricing.service.ts`, `cartUser.controller.ts`, `payments.controller.ts` | `cartSubtotal` recomputes from current product prices; 4 new tests, including a mid-flight price change |
 
+### Third pass — frontend P1 (commit below)
+
+Root causes, not one fix per symptom:
+
+| Fix | Files | Verified by |
+|---|---|---|
+| **Stored XSS**: three `dangerouslySetInnerHTML` sites rendered editor HTML with no sanitizing | new `utils/sanitizeHtml.ts` (DOMPurify), `DetailProduct.tsx`, `DetailBlog.tsx`, `BlogAdmin.tsx` | product page still renders 62 rich-HTML blocks, no injected script tags |
+| `useFetch` used its own bare axios, so a 401 was never retried; it also had no stale-response guard and assigned `metadata` unguarded | `hooks/useFetch.ts` | now uses `apiClient` (which owns the refresh interceptor), a request counter drops out-of-order and post-unmount responses, and a missing `metadata` stays `null` |
+| `res.metadata` assigned unguarded at **14** call sites, then `.map`/`.length`/`.filter`/`.toFixed` threw on undefined. The agent reported 8; a sweep found 6 more | `Provider.tsx`, `Header.tsx`, `Blog.tsx`, `Blogs.tsx`, `PaymentSuccess.tsx`, `Messger.tsx`, and 7 admin components | `?? []` / `?? {}` / `?? null` matching each state's initial shape; `tsc`, lint, build, browser pass all clean |
+| Cart increase sent `quantity + 1` with no cap and no error path | `CartUser.tsx` | the server already rejects this atomically via `reserveStock`, so the client now surfaces the server's message through one shared `runCartAction` instead of duplicating the stock rule (a client check would still race across two tabs) |
+| Checkout submit had no `try`/`catch` and a deliberately discarded loading setter (`void _setLoading`), so a failed or repeated submit was unguarded | `CheckOut.tsx` | loading state wired up, double submit blocked, errors surfaced; also stopped sending the `totalPrice` the server ignores |
+| Goong address lookup had no catch, no cancel and no stale guard | `CheckOut.tsx` | timer ref plus request counter; out-of-order suggestions discarded |
+| `DetailProduct` crashed on an absent `relatedProducts`, on a review whose user was deleted, and on add-to-cart/buy-now while `product` was still undefined; neither cart call had a catch | `DetailProduct.tsx` | guards plus `message.error`; related-products block renders 5 cards |
+| `error.response.data` read directly inside a catch, which throws again on a network error with no response | `OrderUser.tsx` | optional chaining with a fallback message |
+| A failed review submit advanced the modal as if it had succeeded, and the success toast printed `undefined` (`selectedProduct.name`; the field is `nameProduct`) | `OrderUser.tsx` | returns on failure; field corrected, `@ts-expect-error` removed |
+| Chatbot left `isLoading` stuck true forever on failure, disabling the input | `Chatbot.tsx` | `finally` resets it and an apology message is shown |
+| Coupon form's single `.catch` reported API failures as `Validate Failed` and showed nothing; delete had no catch | `CouponManagement.tsx` | validation and API failure separated into the two `.then` branches, each API call has its own catch |
+| Category update failures were silently dropped (the error toast only fired when creating) | `ManagerCategory.tsx` | one message covering both paths |
+| Messenger send appended to the render-time `messages` array, dropping socket messages that arrived in between | `Messger.tsx` | functional `setMessages((prev) => ...)` |
+
+Corrections to agent claims in this pass:
+- **Refuted**: "new coupon `_id` is generated on the client and trusted by the server". `createCoupon`
+  destructures only the six business fields and ignores `_id`. The client-side `Date.now()` id was dead
+  weight, and is removed, but it was never a vulnerability.
+- **Refuted**: "`fetchCoupons` reads `res.coupons` while every other admin fetch reads `metadata`".
+  `res.coupons` is correct — `/api/coupons` really returns `{ success, coupons }`. Only the missing
+  `try`/`catch` was real.
+
 ### Still open after this pass
 
 - **Callback with a missing cart still returns 404 after the customer has paid.** Freezing the amount
@@ -232,5 +260,7 @@ Runtime findings:
   order from. The real fix is to create the order up front as awaiting-payment when the payment URL is
   built, instead of at callback time. That is a redesign of the payment flow, it needs a decision about
   existing pending carts, and it cannot be verified without gateway sandbox credentials. Not attempted.
-- Everything in the P1 lists above that is not in either fix table: all frontend P1, all UI findings.
+- All UI findings (26 rows): off-palette colours, contrast, responsive and accessibility. Untouched.
+- Frontend P2 rows, including the three dead-code entries.
+- The frontend agent reported that its audit was cut short, so the frontend list is not exhaustive.
 - `/api/get-all-product` still takes 2.8 s for 9 products (a query per product). P2, untouched.

@@ -23,7 +23,7 @@ function ManagerUser() {
         setLoading(true);
         try {
             const response = await requestGetAllUser();
-            setUsers(response.metadata);
+            setUsers(response?.metadata ?? []);
         } catch (error) {
             message.error('Không thể tải danh sách người dùng');
             console.error(error);

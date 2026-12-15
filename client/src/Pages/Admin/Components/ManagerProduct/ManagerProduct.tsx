@@ -37,8 +37,14 @@ function ManagerProduct() {
 
     useEffect(() => {
         const fetchCategories = async () => {
-            const response = await requestGetAllCategory();
-            setCategories(response.metadata);
+            try {
+                const response = await requestGetAllCategory();
+                // Thiếu metadata thì giữ mảng rỗng, không để categories.map nổ.
+                setCategories(response?.metadata ?? []);
+            } catch (error) {
+                console.error('Failed to fetch categories:', error);
+                setCategories([]);
+            }
         };
         fetchCategories();
     }, []);
@@ -47,7 +53,7 @@ function ManagerProduct() {
     const fetchProducts = async () => {
         try {
             const response = await requestGetAllProduct();
-            setProducts(response.metadata);
+            setProducts(response?.metadata ?? []);
         } catch (error) {
             message.error('Lỗi khi tải dữ liệu sản phẩm');
             console.error(error);

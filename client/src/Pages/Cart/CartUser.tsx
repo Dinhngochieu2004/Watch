@@ -3,7 +3,7 @@ import styles from './CartUser.module.scss';
 import Header from '../../Components/Header/Header';
 import Footer from '../../Components/Footer/Footer';
 
-import { Button, Empty } from 'antd';
+import { Button, Empty, message } from 'antd';
 import { Link } from 'react-router-dom';
 import { useStore } from '../../hooks/userStore';
 import { requestDeleteProductCart, requestUpdateProductCart } from '../../config/request';
@@ -19,31 +19,36 @@ function CartUser() {
         document.title = 'Giỏ hàng';
     }, []);
 
+    // Tồn kho do server quyết (reserveStock kiểm và trừ trong một lệnh nguyên tử),
+    // nên ở đây chỉ hiện lỗi server trả về thay vì tự kiểm lại trên client —
+    // kiểm trên client vẫn hở khi hai tab cùng tăng số lượng.
+    const runCartAction = async (action: () => Promise<unknown>, fallbackMessage: string) => {
+        try {
+            await action();
+        } catch (error: any) {
+            message.error(error?.response?.data?.message ?? fallbackMessage);
+        } finally {
+            await getCart();
+        }
+    };
+
     const handleDeleteProductCart = async (productId: string) => {
-        const data = {
-            productId,
-        };
-        await requestDeleteProductCart(data);
-        await getCart();
+        await runCartAction(() => requestDeleteProductCart({ productId }), 'Xoá sản phẩm thất bại');
     };
 
     const onIncreaseQuantity = async (product: CartItem['item'], productId: string) => {
-        const data = {
-            productId,
-            quantity: product.quantity + 1,
-        };
-        await requestUpdateProductCart(data);
-        await getCart();
+        await runCartAction(
+            () => requestUpdateProductCart({ productId, quantity: product.quantity + 1 }),
+            'Cập nhật số lượng thất bại',
+        );
     };
 
     const onDecreaseQuantity = async (product: CartItem['item'], productId: string) => {
         if (product.quantity === 1) return;
-        const data = {
-            productId,
-            quantity: product.quantity - 1,
-        };
-        await requestUpdateProductCart(data);
-        await getCart();
+        await runCartAction(
+            () => requestUpdateProductCart({ productId, quantity: product.quantity - 1 }),
+            'Cập nhật số lượng thất bại',
+        );
     };
     return (
         <div className={cx('wrapper')}>

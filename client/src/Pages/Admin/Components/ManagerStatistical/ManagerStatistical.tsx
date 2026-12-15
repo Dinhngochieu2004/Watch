@@ -34,7 +34,7 @@ function ManagerStatistical() {
             try {
                 setLoading(true);
                 const response = await requestStatistical();
-                setStatistical(response.metadata);
+                setStatistical(response?.metadata ?? null);
                 setLoading(false);
             } catch (error) {
                 console.error('Error fetching statistical data:', error);
@@ -116,7 +116,7 @@ function ManagerStatistical() {
             title: 'Sản phẩm',
             dataIndex: 'productDetails',
             key: 'name',
-            render: (product) => product.name,
+            render: (product) => product?.name ?? '—',
         },
         {
             title: 'Đánh giá trung bình',
@@ -348,7 +348,7 @@ function ManagerStatistical() {
                             <Card bordered={false}>
                                 <Statistic
                                     title="Đánh giá trung bình"
-                                    value={statistical.reviews.averageRating.toFixed(1)}
+                                    value={(statistical.reviews?.averageRating ?? 0).toFixed(1)}
                                     suffix="/5"
                                     prefix={<StarOutlined />}
                                     valueStyle={{ color: 'var(--color-accent)' }}

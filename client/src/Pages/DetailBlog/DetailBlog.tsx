@@ -18,6 +18,7 @@ import Header from '../../Components/Header/Header';
 import { requestGetBlogById, requestGetAllBlog } from '../../config/request';
 import { useParams, useNavigate } from 'react-router-dom';
 import type { Blog } from '../../types/blog';
+import { sanitizeHtml } from '../../utils/sanitizeHtml';
 
 const { Title, Paragraph, Text } = Typography;
 const URL_IMAGE = import.meta.env.VITE_URL_IMAGE_API;
@@ -257,7 +258,7 @@ function DetailBlog() {
                                         {/* TODO(ts): BUG-19 bug có sẵn — render HTML nội dung blog không qua sanitize (chưa sửa trong đợt migrate) */}
                                         <p
                                             className="text-foreground leading-relaxed text-base mb-6"
-                                            dangerouslySetInnerHTML={{ __html: blog.content }}
+                                            dangerouslySetInnerHTML={{ __html: sanitizeHtml(blog.content) }}
                                         />
                                     </div>
                                 </div>

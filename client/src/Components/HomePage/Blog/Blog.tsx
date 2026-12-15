@@ -17,7 +17,8 @@ const Blog = () => {
             try {
                 setLoading(true);
                 const response = await requestGetAllBlog();
-                setBlogs(response.metadata);
+                // Thân phản hồi thiếu metadata thì giữ mảng rỗng, không để blogs.length nổ.
+                setBlogs(response?.metadata ?? []);
             } catch (error) {
                 console.error('Failed to fetch blogs:', error);
             } finally {

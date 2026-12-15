@@ -13,6 +13,7 @@ import {
     requestUploadImageBlog,
 } from '../../../../config/request';
 import type { Blog } from '../../../../types/blog';
+import { sanitizeHtml } from '../../../../utils/sanitizeHtml';
 
 const { TabPane } = Tabs;
 
@@ -37,7 +38,7 @@ function BlogAdmin() {
         setLoading(true);
         // Giả lập API call
         const res = await requestGetAllBlog();
-        setBlogs(res.metadata);
+        setBlogs(res?.metadata ?? []);
         setLoading(false);
     };
 
@@ -368,7 +369,7 @@ function BlogAdmin() {
 
                         <div className="mb-4">
                             <strong className="block mb-2">Nội dung:</strong>
-                            <div dangerouslySetInnerHTML={{ __html: previewBlog.content }}></div>
+                            <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(previewBlog.content) }}></div>
                         </div>
                     </div>
                 )}

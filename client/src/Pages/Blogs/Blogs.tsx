@@ -33,8 +33,10 @@ function Blogs() {
             try {
                 setLoading(true);
                 const response = await requestGetAllBlog();
-                setBlogs(response.metadata);
-                setFilteredBlogs(response.metadata);
+                // Thân phản hồi thiếu metadata thì giữ mảng rỗng, không để blogs.filter nổ.
+                const list = response?.metadata ?? [];
+                setBlogs(list);
+                setFilteredBlogs(list);
             } catch (error) {
                 console.error('Failed to fetch blogs:', error);
             } finally {

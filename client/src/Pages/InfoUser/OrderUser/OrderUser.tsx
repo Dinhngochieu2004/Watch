@@ -70,10 +70,16 @@ function OrderUser() {
             rating,
         };
 
-        await requestCreatePreviewProduct(data);
-        // TODO(ts): BUG-29 bug có sẵn — sản phẩm trong đơn chỉ có `nameProduct`, không có `name`, nên thông báo hiện "undefined" (chưa sửa trong đợt migrate)
-        // @ts-expect-error
-        message.success(`Đánh giá sản phẩm "${selectedProduct.name}" đã được gửi thành công!`);
+        try {
+            await requestCreatePreviewProduct(data);
+        } catch (error: any) {
+            // Trước đây lỗi không được bắt nên modal vẫn nhảy sang sản phẩm kế tiếp
+            // như thể đã gửi đánh giá thành công.
+            message.error(error?.response?.data?.message ?? 'Gửi đánh giá thất bại');
+            return;
+        }
+        // Sản phẩm trong đơn chỉ có `nameProduct`, không có `name`, nên trước đây hiện "undefined".
+        message.success(`Đánh giá sản phẩm "${selectedProduct.nameProduct}" đã được gửi thành công!`);
 
         if (selectedProductIndex < currentOrder.product.length - 1) {
             setSelectedProductIndex(selectedProductIndex + 1);
@@ -96,7 +102,7 @@ function OrderUser() {
             fetchOrder();
             message.success(`Đơn hàng #${orderId} đã được huỷ thành công!`);
         } catch (error) {
-            message.error(error.response.data.message);
+            message.error(error?.response?.data?.message ?? 'Huỷ đơn hàng thất bại');
         }
     };
 

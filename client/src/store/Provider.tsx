@@ -16,13 +16,25 @@ export function Provider({ children }: { children: ReactNode }) {
     const token = cookies.get('logged');
 
     const getAuthUser = async () => {
-        const res = await requestAuth();
-        setDataUser(res.metadata);
+        try {
+            const res = await requestAuth();
+            // State khởi tạo là {}; giữ đúng shape đó khi thân phản hồi thiếu metadata,
+            // nếu không dataUser._id ở nhiều component sẽ nổ.
+            setDataUser(res?.metadata ?? {});
+        } catch (error) {
+            console.error('Failed to fetch auth user:', error);
+            setDataUser({});
+        }
     };
 
     const getCart = async () => {
-        const res = await requestGetCart();
-        setDataCart(res.metadata);
+        try {
+            const res = await requestGetCart();
+            setDataCart(res?.metadata ?? {});
+        } catch (error) {
+            console.error('Failed to fetch cart:', error);
+            setDataCart({});
+        }
     };
 
     const fetchCategory = async () => {

@@ -18,8 +18,14 @@ const Messager = () => {
     const { dataUser, newMessageAdmin } = useStore();
 
     const fetchData = async () => {
-        const res = await requestGetAllMessage();
-        setListUserMessage(res.metadata);
+        try {
+            const res = await requestGetAllMessage();
+            // Thiếu metadata thì giữ mảng rỗng, không để danh sách .map nổ.
+            setListUserMessage(res?.metadata ?? []);
+        } catch (error) {
+            console.error('Failed to fetch message list:', error);
+            setListUserMessage([]);
+        }
     };
 
     const handleSelectUser = async (user) => {
@@ -47,7 +53,7 @@ const Messager = () => {
 
                 try {
                     const res = await requestGetMessage(data);
-                    setMessages(res.metadata);
+                    setMessages(res?.metadata ?? []);
                 } catch (error) {
                     console.error('Failed to fetch messages:', error);
                     setMessages([]); // Xóa tin nhắn cũ nếu có lỗi

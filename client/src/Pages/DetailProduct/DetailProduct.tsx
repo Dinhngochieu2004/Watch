@@ -13,6 +13,7 @@ import CardBody from '../../Components/CardBody/CardBody';
 import { requestCreateCart } from '../../config/request';
 import { useStore } from '../../hooks/userStore';
 import type { PreviewProduct, ProductDetail } from '../../types/product';
+import { sanitizeHtml } from '../../utils/sanitizeHtml';
 const cx = classNames.bind(styles);
 
 function DetailProduct() {
@@ -28,7 +29,8 @@ function DetailProduct() {
     const { getCart } = useStore();
 
     const product = data?.product;
-    const relatedProducts = data?.relatedProducts;
+    // Phản hồi không có relatedProducts thì dùng mảng rỗng, không để .map nổ.
+    const relatedProducts = data?.relatedProducts ?? [];
     const reviews = reviewsData?.filter((review) => review.productId === id) || [];
 
     const productRef = useRef<HTMLDivElement>(null);
@@ -50,23 +52,34 @@ function DetailProduct() {
     };
 
     const handleAddToCart = async () => {
-        await requestCreateCart({
-            productId: product._id,
-            quantity,
-        });
-        await getCart();
-        message.success(`Đã thêm ${quantity} sản phẩm vào giỏ hàng`);
+        // Nút vẫn bấm được trong lúc product chưa về, trước đây click lúc đó ném lỗi.
+        if (!product?._id) return;
+        try {
+            await requestCreateCart({
+                productId: product._id,
+                quantity,
+            });
+            await getCart();
+            message.success(`Đã thêm ${quantity} sản phẩm vào giỏ hàng`);
+        } catch (error: any) {
+            message.error(error?.response?.data?.message ?? 'Thêm vào giỏ hàng thất bại');
+        }
     };
 
     const handleBuyNow = async () => {
-        const data = {
-            productId: product._id,
-            quantity: 1,
-        };
-        await requestCreateCart(data);
-        await getCart();
-        navigate('/checkout');
-        message.success('Đang chuyển đến trang thanh toán');
+        if (!product?._id) return;
+        try {
+            await requestCreateCart({
+                productId: product._id,
+                quantity: 1,
+            });
+            await getCart();
+            navigate('/checkout');
+            message.success('Đang chuyển đến trang thanh toán');
+        } catch (error: any) {
+            message.error(error?.response?.data?.message ?? 'Không thể chuyển đến trang thanh toán');
+            return;
+        }
     };
 
     const calculateDiscountedPrice = (price: number, discount: number) => {
@@ -221,7 +234,7 @@ function DetailProduct() {
                             <div className={cx('product-description')}>
                                 <h2>Mô tả sản phẩm</h2>
                                 {/* TODO(ts): BUG-19 bug có sẵn — render HTML mô tả sản phẩm không qua sanitize (chưa sửa trong đợt migrate) */}
-                                <div dangerouslySetInnerHTML={{ __html: product?.description }} />
+                                <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(product?.description) }} />
                             </div>
                             <div className={cx('product-specs')}>
                                 <h2>Thông tin sản phẩm</h2>
@@ -280,7 +293,7 @@ function DetailProduct() {
                                     renderItem={(review) => (
                                         <List.Item>
                                             <Comment
-                                                author={<a>{review.user.name}</a>}
+                                                author={<a>{review.user?.name ?? 'Ẩn danh'}</a>}
                                                 avatar={<Avatar icon={<UserOutlined />} />}
                                                 content={
                                                     <div>

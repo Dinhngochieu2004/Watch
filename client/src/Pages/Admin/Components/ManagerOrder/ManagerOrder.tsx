@@ -22,7 +22,7 @@ function ManagerOrder() {
         try {
             setLoading(true);
             const response = await requestGetOrderAdmin();
-            setOrders(response.metadata);
+            setOrders(response?.metadata ?? []);
             setLoading(false);
         } catch (error) {
             console.error('Error fetching orders:', error);
