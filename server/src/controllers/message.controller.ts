@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { logger } from '../utils/logger';
 import modelUser from '../models/users.model';
 import modelMessage from '../models/message.model';
 
@@ -32,7 +33,7 @@ class MessageController {
         if (receiverSocketId) {
             io.to(receiverSocketId).emit('newMessage', newMessage);
         } else {
-            console.log('Admin chưa online hoặc chưa kết nối socket');
+            logger.info('Người nhận chưa online hoặc chưa kết nối socket');
         }
 
         new Created({
@@ -58,7 +59,7 @@ class MessageController {
         if (receiverSocketId) {
             io.to(receiverSocketId).emit('newMessageUser', newMessage);
         } else {
-            console.log('Admin chưa online hoặc chưa kết nối socket');
+            logger.info('Người nhận chưa online hoặc chưa kết nối socket');
         }
 
         new Created({

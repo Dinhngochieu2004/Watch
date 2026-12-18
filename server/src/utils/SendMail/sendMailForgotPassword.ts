@@ -1,4 +1,5 @@
 import { google } from 'googleapis';
+import { logger } from '../logger';
 import nodemailer from 'nodemailer';
 import 'dotenv/config';
 
@@ -116,9 +117,9 @@ const SendMailForgotPassword = async (email: string, otp: string) => {
             `,
         });
 
-        console.log('Forgot password email sent:', info.messageId);
+        logger.info(`Forgot password email sent: ${info.messageId}`);
     } catch (error) {
-        console.log('Error sending forgot password email:', error);
+        logger.error('Error sending forgot password email', error);
     }
 };
 

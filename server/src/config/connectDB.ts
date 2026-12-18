@@ -1,4 +1,5 @@
 import Mongoose from 'mongoose';
+import { logger } from '../utils/logger';
 import dotenv from 'dotenv';
 dotenv.config();
 
@@ -10,11 +11,11 @@ const connectDB = async () => {
             useNewUrlParser: true,
             useUnifiedTopology: true,
         });
-        console.log('MongoDB connected ✅');
+        logger.info('MongoDB connected');
     } catch (error) {
         // Trước đây chỉ log rồi vẫn listen, nên mọi request lỗi khó hiểu thay vì
         // báo hỏng ngay lúc khởi động.
-        console.error('Failed to connect to MongoDB', error);
+        logger.error('Failed to connect to MongoDB', error);
         process.exit(1);
     }
 };

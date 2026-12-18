@@ -1,4 +1,5 @@
 import modelProduct from '../models/products.model';
+import { logger } from './logger';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
@@ -52,7 +53,7 @@ Trả lời ngắn gọn (2-3 câu), chỉ giới thiệu 1-2 sản phẩm phù 
 
         return response;
     } catch (error) {
-        console.error('Lỗi AI Service:', error);
+        logger.error('Lỗi AI Service', error);
 
         return 'Xin lỗi, hệ thống AI đang gặp sự cố. Vui lòng liên hệ nhân viên tư vấn để được hỗ trợ.';
     }

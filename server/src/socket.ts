@@ -1,4 +1,5 @@
 import { Server, Socket } from 'socket.io';
+import { logger } from './utils/logger';
 import type { Server as HttpServer } from 'http';
 import { verifyToken } from './services/tokenSevices';
 import modelUser from './models/users.model';
@@ -19,7 +20,7 @@ async function initSocket(server: HttpServer): Promise<Server> {
     });
 
     io.on('connection', async (socket: Socket) => {
-        console.log('A user connected:', socket.id);
+        logger.info(`Socket connected: ${socket.id}`);
 
         const cookieHeader = socket.handshake.headers.cookie;
         if (!cookieHeader) return;
@@ -48,18 +49,18 @@ async function initSocket(server: HttpServer): Promise<Server> {
         await modelUser.updateOne({ _id: socket.userId }, { lastLoginAt: new Date(), isOnline: true });
 
         socket.on('userConnected', async (userId: string) => {
-            console.log(`User ${userId} connected with socket ID: ${socket.id}`);
+            logger.info(`User ${userId} connected with socket ID: ${socket.id}`);
         });
 
         socket.on('disconnect', async () => {
             const findUser = await modelUser.findOne({ _id: socket.userId });
             if (findUser) {
                 await modelUser.updateOne({ _id: socket.userId }, { lastLoginAt: new Date(), isOnline: false });
-                console.log('Đã cập nhật');
+                logger.info('Đã cập nhật trạng thái offline');
             } else {
-                console.log('User not found');
+                logger.warn('Socket disconnect: không tìm thấy user');
             }
-            console.log('User disconnected:', socket.id);
+            logger.info(`Socket disconnected: ${socket.id}`);
             connectedUsers.delete(socket.userId!);
         });
     });
