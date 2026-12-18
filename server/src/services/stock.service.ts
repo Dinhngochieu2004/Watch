@@ -14,12 +14,12 @@ function assertQuantity(quantity: unknown): asserts quantity is number {
 async function reserveStock(productId: string, quantity: number) {
     assertQuantity(quantity);
     const updated = await modelProduct.findOneAndUpdate(
-        { _id: productId, stock: { $gte: quantity } },
+        { _id: productId, deletedAt: null, stock: { $gte: quantity } },
         { $inc: { stock: -quantity } },
         { new: true },
     );
     if (!updated) {
-        const exists = await modelProduct.exists({ _id: productId });
+        const exists = await modelProduct.exists({ _id: productId, deletedAt: null });
         throw new BadRequestError(exists ? 'Số lượng sản phẩm không đủ' : 'Sản phẩm không tồn tại');
     }
     return updated;

@@ -1,6 +1,7 @@
 import { Types } from 'mongoose';
 
 export interface IUser {
+    deletedAt?: Date | null;
     fullName?: string;
     phone?: string;
     email?: string;
@@ -32,6 +33,7 @@ export interface IOtp {
 }
 
 export interface IProduct {
+    deletedAt?: Date | null;
     nameProduct: string;
     modelNumber: string;
     brand: string;
@@ -60,6 +62,7 @@ export interface IProduct {
 }
 
 export interface ICategory {
+    deletedAt?: Date | null;
     name?: string;
     createdAt?: Date;
     updatedAt?: Date;
@@ -95,6 +98,7 @@ export interface ICartUser {
 }
 
 export interface ICoupon {
+    deletedAt?: Date | null;
     nameCoupon: string;
     discount: number;
     quantity: number;
@@ -109,6 +113,7 @@ export interface IPaymentItem {
 }
 
 export interface IPayment {
+    deletedAt?: Date | null;
     userId?: Types.ObjectId;
     product?: IPaymentItem[];
     fullName?: string;
@@ -126,6 +131,7 @@ export interface IPayment {
 }
 
 export interface IBlog {
+    deletedAt?: Date | null;
     title?: string;
     content?: string;
     image?: string;

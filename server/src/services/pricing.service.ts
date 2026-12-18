@@ -1,4 +1,5 @@
 import modelProduct from '../models/products.model';
+import type { ICartItem } from '../types/models';
 
 /** Thành tiền của một dòng giỏ hàng, sau giảm giá theo phần trăm của sản phẩm. */
 function calculateItemPrice(price: number, quantity: number, discount: number) {
@@ -15,8 +16,8 @@ function calculateItemPrice(price: number, quantity: number, discount: number) {
  * hoặc đổi mức giảm giá thì nó không còn đúng. Thanh toán phải dùng giá hiện tại.
  * Sản phẩm đã bị xoá thì bỏ qua dòng đó thay vì làm hỏng cả đơn.
  */
-async function cartSubtotal(cart: any) {
-    const items: any[] = cart?.product ?? [];
+async function cartSubtotal(cart: { product?: ICartItem[] } | null) {
+    const items: ICartItem[] = cart?.product ?? [];
     if (items.length === 0) return 0;
     const products = await modelProduct.find({ _id: { $in: items.map((item) => item.productId) } });
     const byId = new Map(products.map((p) => [p._id.toString(), p]));

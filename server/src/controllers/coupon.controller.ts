@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import modelCoupon from '../models/coupon.model';
+import { logger } from '../utils/logger';
 
 class controllerCoupon {
     async createCoupon(req: Request, res: Response) {
@@ -23,11 +24,11 @@ class controllerCoupon {
     // và client lấy coupon hợp lệ từ `dataCoupon` của /api/get-cart.
 
     async getAllCoupon(req: Request, res: Response) {
-        const dataCoupon = await modelCoupon.find();
+        const dataCoupon = await modelCoupon.find({ deletedAt: null });
 
         const data = await Promise.all(
             dataCoupon.map(async (coupon) => {
-                return { ...(coupon as any)._doc }; // TODO(ts): _doc là internal của Mongoose
+                return coupon.toObject();
             }),
         );
         return res.status(200).json({
@@ -39,10 +40,11 @@ class controllerCoupon {
     async deleteCoupon(req: Request, res: Response) {
         try {
             const { id } = req.query;
-            await modelCoupon.findByIdAndDelete(id);
+            await modelCoupon.updateOne({ _id: id, deletedAt: null }, { deletedAt: new Date() });
             return res.status(200).json({ message: 'Xoá mã giảm giá thành công' });
         } catch (error) {
-            return res.status(500).json({ message: 'error' });
+            logger.error('deleteCoupon failed', error);
+            return res.status(500).json({ message: 'Lỗi server' });
         }
     }
 

@@ -12,6 +12,8 @@ const modelUser = new Schema<IUser>(
         typeLogin: { type: String, require: true, enum: ['email', 'google'] },
         lastLoginAt: { type: Date, default: Date.now },
         isOnline: { type: Boolean, default: true },
+        // Soft delete: null/thiếu = còn hiệu lực. Bản ghi cũ chưa có trường này vẫn khớp { deletedAt: null }.
+        deletedAt: { type: Date, default: null },
     },
     {
         timestamps: true,

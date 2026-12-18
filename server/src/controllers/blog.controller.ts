@@ -27,7 +27,7 @@ class BlogController {
     }
 
     async getAllBlog(req: Request, res: Response, next: NextFunction) {
-        const blogs = await modelBlog.find();
+        const blogs = await modelBlog.find({ deletedAt: null });
         new OK({
             message: 'Lấy tất cả bài viết thành công',
             metadata: blogs,
@@ -36,7 +36,7 @@ class BlogController {
 
     async updateBlog(req: Request, res: Response, next: NextFunction) {
         const { title, content, image, id } = req.body;
-        const findBlog = await modelBlog.findById(id);
+        const findBlog = await modelBlog.findOne({ _id: id, deletedAt: null });
         if (!findBlog) {
             return next(new NotFoundError('Bài viết không tồn tại'));
         }
@@ -49,7 +49,7 @@ class BlogController {
 
     async deleteBlog(req: Request, res: Response, next: NextFunction) {
         const { id } = req.body;
-        await modelBlog.findByIdAndDelete(id);
+        await modelBlog.updateOne({ _id: id, deletedAt: null }, { deletedAt: new Date() });
         new OK({
             message: 'Xóa bài viết thành công',
         }).send(res);
@@ -57,7 +57,7 @@ class BlogController {
 
     async getBlogById(req: Request, res: Response, next: NextFunction) {
         const { id } = req.query;
-        const blog = await modelBlog.findById(id);
+        const blog = await modelBlog.findOne({ _id: id, deletedAt: null });
         new OK({
             message: 'Lấy bài viết thành công',
             metadata: blog,

@@ -1,4 +1,5 @@
 import './shims/slow-buffer';
+import { logger } from './utils/logger';
 import express, { Request, Response, NextFunction } from 'express';
 const app = express();
 const port = process.env.PORT;
@@ -16,6 +17,7 @@ import path from 'path';
 
 import route from './routes/index';
 import connectDB from './config/connectDB';
+import { errorHandler } from './core/errorHandler';
 import { askQuestion } from './utils/chatbot';
 
 connectDB();
@@ -61,22 +63,10 @@ app.post('/api/chatbot', chatbotLimiter, async (req: Request, res: Response) => 
 
 route(app);
 
-// TODO(ts): err typed as any; Express's error handler doesn't have a strict Error-subclass type
-app.use((err: any, req: Request, res: Response, next: NextFunction) => {
-    // A malformed :id reaches Mongoose as a CastError; answer 400 rather than 500 and
-    // without echoing the offending value back to the caller.
-    if (err?.name === 'CastError') {
-        return res.status(400).json({ success: false, message: 'Tham số không hợp lệ' });
-    }
-    const statusCode = err.statusCode || 500;
-    res.status(statusCode).json({
-        success: false,
-        message: err.message || 'Lỗi server',
-    });
-});
+app.use(errorHandler);
 
 initSocket(server);
 
 server.listen(port, () => {
-    console.log(`listen running on port ${port}`);
+    logger.info(`listen running on port ${port}`);
 });

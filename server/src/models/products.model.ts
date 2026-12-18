@@ -26,6 +26,8 @@ const modelProduct = new Schema<IProduct>(
         images: { type: String, required: true },
         stock: { type: Number, required: true },
         soldCount: { type: Number, default: 0 },
+        // Soft delete: null/thiếu = còn hiệu lực. Bản ghi cũ chưa có trường này vẫn khớp { deletedAt: null }.
+        deletedAt: { type: Date, default: null },
     },
     {
         timestamps: true,

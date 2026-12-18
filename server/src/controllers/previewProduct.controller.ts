@@ -27,14 +27,14 @@ class controllerPreviewProduct {
         const previewProduct = await modelPreviewProduct.find({}).limit(10);
 
         const resolved = await Promise.all(
-            previewProduct.map(async (item: any) => {
+            previewProduct.map(async (item) => {
                 const user = await modelUser.findById(item.userId);
                 const product = await modelProduct.findById(item.productId);
                 // Người dùng hoặc sản phẩm đã bị xoá thì bỏ qua đánh giá đó;
                 // trước đây dereference thẳng làm sập cả danh sách công khai.
                 if (!user || !product) return null;
                 return {
-                    ...item._doc, // TODO(ts): _doc là internal của Mongoose
+                    ...item.toObject(),
                     user: {
                         name: user.fullName,
                     },

@@ -5,9 +5,12 @@ export default defineConfig({
         environment: 'node',
         include: ['tests/**/*.test.ts'],
         pool: 'forks',
+        // Mỗi file test một process riêng: mongoose là singleton, dùng chung process thì
+        // model bị biên dịch lại và ném OverwriteModelError.
         poolOptions: {
             forks: {
-                singleFork: true,
+                singleFork: false,
+                isolate: true,
             },
         },
         fileParallelism: false,

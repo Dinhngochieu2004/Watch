@@ -19,7 +19,7 @@ class controllerCartUser {
         assertQuantity(quantity);
 
         // Tìm thông tin sản phẩm
-        const findDataProduct = await modelProduct.findById(productId);
+        const findDataProduct = await modelProduct.findOne({ _id: productId, deletedAt: null });
         if (!findDataProduct) {
             throw new BadRequestError('Sản phẩm không tồn tại');
         }
@@ -33,7 +33,7 @@ class controllerCartUser {
             const findCartUser = await modelCart.findOne({ userId: id });
 
             if (findCartUser) {
-                const findProduct = findCartUser.product.find((item: any) => item.productId.toString() === productId);
+                const findProduct = findCartUser.product.find((item) => item.productId.toString() === productId);
 
                 if (findProduct) {
                     findProduct.quantity += quantity;
@@ -43,12 +43,12 @@ class controllerCartUser {
 
                 // Lấy mọi sản phẩm trong giỏ bằng một truy vấn thay vì một truy vấn mỗi món
                 const products = await modelProduct.find({
-                    _id: { $in: findCartUser.product.map((item: any) => item.productId) },
+                    _id: { $in: findCartUser.product.map((item) => item.productId) },
                 });
                 const priceById = new Map(products.map((p) => [p._id.toString(), p]));
 
                 let totalPrice = 0;
-                for (const item of findCartUser.product as any[]) {
+                for (const item of findCartUser.product) {
                     const product = priceById.get(item.productId.toString());
                     totalPrice += calculateItemPrice(product?.price, item?.quantity, product?.discount);
                 }
@@ -95,10 +95,10 @@ class controllerCartUser {
 
         // Một truy vấn cho cả giỏ hàng thay vì một truy vấn mỗi món
         const products = await modelProduct.find({
-            _id: { $in: findCartUser.product.map((item: any) => item.productId) },
+            _id: { $in: findCartUser.product.map((item) => item.productId) },
         });
         const productById = new Map(products.map((p) => [p._id.toString(), p]));
-        const cartItems = findCartUser.product.map((item: any) => ({
+        const cartItems = findCartUser.product.map((item) => ({
             item,
             product: productById.get(item.productId.toString()) ?? null,
         }));
@@ -119,7 +119,7 @@ class controllerCartUser {
             throw new BadRequestError('Giỏ hàng không tồn tại');
         }
 
-        const findProduct = findCartUser.product.find((item: any) => item.productId.toString() === productId);
+        const findProduct = findCartUser.product.find((item) => item.productId.toString() === productId);
         if (!findProduct) {
             throw new BadRequestError('Sản phẩm không tồn tại trong giỏ hàng');
         }
@@ -135,7 +135,7 @@ class controllerCartUser {
 
         // Xóa sản phẩm khỏi giỏ hàng
         findCartUser.product = findCartUser.product.filter(
-            (item: any) => item.productId.toString() !== productId,
+            (item) => item.productId.toString() !== productId,
         );
         await releaseStock([{ productId, quantity: findProduct.quantity }]);
         // Cập nhật tổng giá
@@ -161,7 +161,7 @@ class controllerCartUser {
             throw new BadRequestError('Giỏ hàng không tồn tại');
         }
 
-        const findProduct = findCartUser.product.find((item: any) => item.productId.toString() === productId);
+        const findProduct = findCartUser.product.find((item) => item.productId.toString() === productId);
         if (!findProduct) {
             throw new BadRequestError('Sản phẩm không tồn tại trong giỏ hàng');
         }

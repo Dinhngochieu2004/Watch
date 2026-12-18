@@ -9,6 +9,8 @@ const modelCoupon = new Schema<ICoupon>(
         startDate: { type: Date, required: true },
         endDate: { type: Date, required: true },
         minPrice: { type: Number, required: true },
+        // Soft delete: null/thiếu = còn hiệu lực. Bản ghi cũ chưa có trường này vẫn khớp { deletedAt: null }.
+        deletedAt: { type: Date, default: null },
     },
     {
         timestamps: true,

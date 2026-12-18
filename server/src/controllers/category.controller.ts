@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import modelCategory from '../models/category.model';
 import modelProduct from '../models/products.model';
-import { BadRequestError, NotFoundError } from '../core/error.response';
+import { BadRequestError, ConflictRequestError, NotFoundError } from '../core/error.response';
 import { Created, OK } from '../core/success.response';
 
 class controllerCategory {
@@ -19,7 +19,7 @@ class controllerCategory {
     }
 
     async getAllCategory(req: Request, res: Response) {
-        const category = await modelCategory.find();
+        const category = await modelCategory.find({ deletedAt: null });
         new OK({
             message: 'Lấy danh mục thành công',
             statusCode: 200,
@@ -29,7 +29,7 @@ class controllerCategory {
 
     async updateCategory(req: Request, res: Response) {
         const { id, name } = req.body;
-        const category = await modelCategory.findByIdAndUpdate(id, { name }, { new: true });
+        const category = await modelCategory.findOneAndUpdate({ _id: id, deletedAt: null }, { name }, { new: true });
         new OK({
             message: 'Cập nhật danh mục thành công',
             statusCode: 200,
@@ -39,12 +39,20 @@ class controllerCategory {
 
     async deleteCategory(req: Request, res: Response) {
         const { id } = req.query;
-        const category = await modelCategory.findByIdAndDelete(id);
+        // Trước đây xóa danh mục kéo theo deleteMany toàn bộ sản phẩm của danh mục đó.
+        // Giờ chặn khi còn sản phẩm đang bán, còn lại thì soft delete.
+        const inUse = await modelProduct.exists({ category: String(id), deletedAt: null });
+        if (inUse) {
+            throw new ConflictRequestError('Danh mục còn sản phẩm, hãy chuyển hoặc xóa sản phẩm trước');
+        }
+        const category = await modelCategory.findOneAndUpdate(
+            { _id: id, deletedAt: null },
+            { deletedAt: new Date() },
+            { new: true },
+        );
         if (!category) {
             throw new NotFoundError('Danh mục không tồn tại');
         }
-
-        await modelProduct.deleteMany({ category: id });
 
         new OK({
             message: 'Xóa danh mục thành công',

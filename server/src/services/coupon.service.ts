@@ -7,6 +7,7 @@ import modelCoupon from '../models/coupon.model';
 function validCouponFilter(totalPrice: number) {
     const now = new Date();
     return {
+        deletedAt: null,
         startDate: { $lte: now },
         endDate: { $gte: now },
         quantity: { $gt: 0 },

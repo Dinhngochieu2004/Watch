@@ -92,7 +92,7 @@ class controllerProducts {
     async getProductNew(req: Request, res: Response) {
         // Lấy sản phẩm tạo trong 3 ngày trước
 
-        const product = await modelProduct.find({});
+        const product = await modelProduct.find({ deletedAt: null });
 
         const data = product.map((p) => ({
             ...p.toObject(),
@@ -108,13 +108,14 @@ class controllerProducts {
 
     async getProductById(req: Request, res: Response) {
         const { id } = req.query;
-        const product = await modelProduct.findById(id);
+        const product = await modelProduct.findOne({ _id: id, deletedAt: null });
         if (!product) {
             throw new BadRequestError('Không tìm thấy sản phẩm');
         }
         const relatedProducts = await modelProduct.find({
             category: product.category,
             _id: { $ne: id },
+            deletedAt: null,
         });
 
         const previewProduct = await modelPreviewProduct.find({ productId: id });
@@ -134,10 +135,11 @@ class controllerProducts {
     async getProductByCategory(req: Request, res: Response) {
         const { category, price, discount } = req.query;
 
-        let query: any = { category };
+        // Mongoose FilterQuery của IProduct không nhận discount là số bất kỳ ở dạng động, nên dùng Record
+        let query: Record<string, unknown> = { category, deletedAt: null };
 
         if (category === 'all') {
-            query = {};
+            query = { deletedAt: null };
         }
 
         // Add discount filter
@@ -178,7 +180,7 @@ class controllerProducts {
     }
 
     async getAllProduct(req: Request, res: Response) {
-        const products = await modelProduct.find();
+        const products = await modelProduct.find({ deletedAt: null });
         const data = await Promise.all(
             products.map(async (product) => {
                 const category = await modelCategory.findById(product.category);
@@ -205,7 +207,7 @@ class controllerProducts {
         ];
         const update: Record<string, unknown> = {};
         for (const k of allowed) if (rest[k] !== undefined) update[k] = rest[k];
-        const product = await modelProduct.findByIdAndUpdate(id, update, { new: true });
+        const product = await modelProduct.findOneAndUpdate({ _id: id, deletedAt: null }, update, { new: true });
         if (!product) throw new BadRequestError('Không tìm thấy sản phẩm');
         new OK({
             message: 'Cập nhật sản phẩm thành công',
@@ -216,7 +218,12 @@ class controllerProducts {
 
     async deleteProduct(req: Request, res: Response) {
         const { id } = req.query;
-        const product = await modelProduct.findByIdAndDelete(id);
+        // Soft delete: giữ sản phẩm để đơn hàng và giỏ hàng cũ vẫn tham chiếu được
+        const product = await modelProduct.findOneAndUpdate(
+            { _id: id, deletedAt: null },
+            { deletedAt: new Date() },
+            { new: true },
+        );
         if (!product) {
             throw new BadRequestError('Sản phẩm không tồn tại');
         }
@@ -228,7 +235,7 @@ class controllerProducts {
     }
 
     async getProductManufactured(req: Request, res: Response) {
-        const product = await modelProduct.find({ discount: { $gte: 10 } });
+        const product = await modelProduct.find({ discount: { $gte: 10 }, deletedAt: null });
         new OK({
             message: 'Lấy sản phẩm sản xuất thành công',
             statusCode: 200,
@@ -245,6 +252,7 @@ class controllerProducts {
         const data = await modelProduct
             .find({
                 nameProduct: { $regex: safeSearch, $options: 'i' },
+                deletedAt: null,
             })
             .limit(50);
 
