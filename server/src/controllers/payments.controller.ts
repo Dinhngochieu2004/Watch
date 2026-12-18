@@ -10,9 +10,11 @@ import { cartSubtotal } from '../services/pricing.service';
 import { releaseStock } from '../services/stock.service';
 
 import { BadRequestError } from '../core/error.response';
+import { logger } from '../utils/logger';
 import { Created, OK } from '../core/success.response';
 
-import querystring from 'querystring';
+import type { HydratedDocument } from 'mongoose';
+import type { ICartUser } from '../types/models';
 
 import * as crypto from 'crypto';
 import axios from 'axios';
@@ -30,7 +32,7 @@ const VNPAY_HOST = process.env.VNPAY_HOST || 'https://sandbox.vnpayment.vn/merch
 const VNPAY_TEST_MODE = process.env.VNPAY_TEST_MODE !== 'false';
 const MOMO_CREATE_URL = process.env.MOMO_CREATE_URL || 'https://test-payment.momo.vn/v2/gateway/api/create';
 
-async function caclulateTotalPrice(cart: any) {
+async function caclulateTotalPrice(cart: HydratedDocument<ICartUser>) {
     // Tính lại từ giá sản phẩm hiện tại. cart.totalPrice là số tích luỹ từ lần ghi giỏ
     // cuối, nên đơn sẽ thu theo giá cũ sau khi admin đổi giá hoặc mức giảm giá.
     const subtotal = await cartSubtotal(cart);
@@ -48,7 +50,7 @@ async function caclulateTotalPrice(cart: any) {
 
 // Chốt số tiền sẽ gửi sang cổng thanh toán vào chính giỏ hàng, để callback đối chiếu
 // đúng số đã tính khi tạo URL thay vì tính lại từ giỏ đã có thể thay đổi.
-async function lockCartTotal(cart: any) {
+async function lockCartTotal(cart: HydratedDocument<ICartUser>) {
     const amount = await caclulateTotalPrice(cart);
     cart.lockedTotal = amount;
     cart.lockedAt = new Date();
@@ -227,7 +229,9 @@ class controllerPayments {
             // đã trả tiền nếu giỏ hoặc giá đổi giữa chừng. Giỏ cũ chưa có lockedTotal thì
             // mới tính lại như trước.
             const expectedAmount = findCart.lockedTotal ?? (await caclulateTotalPrice(findCart));
-            if (Number(vnp_Amount) !== Number(expectedAmount) * 100 && Number(vnp_Amount) !== Number(expectedAmount)) {
+            // VNPay luôn gửi vnp_Amount = số tiền VND * 100. Chấp nhận thêm số chưa nhân 100 thì
+            // khách chỉ cần trả 1/100 giá trị đơn mà vẫn được ghi nhận là đã thanh toán.
+            if (Number(vnp_Amount) !== Number(expectedAmount) * 100) {
                 return res.status(400).json({ message: 'Sai số tiền thanh toán' });
             }
             const couponConsumed = await consumeCouponIfApplied(findCart.nameCoupon, await cartSubtotal(findCart));
@@ -245,11 +249,22 @@ class controllerPayments {
                 couponConsumed,
                 note: findCart.note,
             });
-            await newPayment.save();
+            try {
+                await newPayment.save();
+            } catch (saveError) {
+                // Hai callback trùng đến cùng lúc: callback sau đụng unique index transactionId.
+                // Hoàn lại lượt mã vừa trừ và trả về đơn đã tạo thay vì báo lỗi 500.
+                if ((saveError as { code?: number }).code === 11000) {
+                    if (couponConsumed) await modelCoupon.updateOne({ _id: findCart.nameCoupon }, { $inc: { quantity: 1 } });
+                    const dup = await modelPayments.findOne({ transactionId });
+                    if (dup) return res.redirect(`${process.env.DOMAIN_URL}/payments/${dup._id}`);
+                }
+                throw saveError;
+            }
             await findCart.deleteOne();
             return res.redirect(`${process.env.DOMAIN_URL}/payments/${newPayment._id}`);
         } catch (error) {
-            console.log(error);
+            logger.error('VNPay callback failed', error);
             return res.status(500).json({ message: 'Lỗi server' });
         }
     }
@@ -305,7 +320,16 @@ class controllerPayments {
             note: findCart.note,
             status: 'pending',
         });
-        await newPayment.save();
+        try {
+            await newPayment.save();
+        } catch (saveError) {
+            if ((saveError as { code?: number }).code === 11000) {
+                if (couponConsumed) await modelCoupon.updateOne({ _id: findCart.nameCoupon }, { $inc: { quantity: 1 } });
+                const dup = await modelPayments.findOne({ transactionId });
+                if (dup) return res.redirect(`${process.env.DOMAIN_URL}/payments/${dup._id}`);
+            }
+            throw saveError;
+        }
         await findCart.deleteOne();
         return res.redirect(`${process.env.DOMAIN_URL}/payments/${newPayment._id}`);
     }
@@ -313,19 +337,19 @@ class controllerPayments {
     async getPaymentSuccess(req: Request, res: Response) {
         const { idPayment } = req.query as Record<string, string>;
         const { id } = req.user!;
-        const findPayment = await modelPayments.findOne({ _id: idPayment, userId: id });
+        const findPayment = await modelPayments.findOne({ _id: idPayment, userId: id, deletedAt: null });
         if (!findPayment) {
             throw new BadRequestError('Không tìm thấy đơn hàng');
         }
 
         // Một truy vấn cho cả đơn thay vì một truy vấn mỗi sản phẩm
         const productDocs = await modelProduct.find({
-            _id: { $in: findPayment.product.map((item: any) => item.productId) },
+            _id: { $in: findPayment.product.map((item) => item.productId) },
         });
         const productById = new Map(productDocs.map((p) => [p._id.toString(), p]));
 
         const products = findPayment.product
-            .map((item: any) => {
+            .map((item) => {
                 // Sản phẩm đã bị xoá thì bỏ qua thay vì làm sập cả đơn hàng
                 const product = productById.get(item.productId?.toString());
                 if (!product) return null;
@@ -362,16 +386,16 @@ class controllerPayments {
     async getOrderUser(req: Request, res: Response) {
         try {
             const { id } = req.user!;
-            const orders = await modelPayments.find({ userId: id }).sort({ createdAt: -1 });
+            const orders = await modelPayments.find({ userId: id, deletedAt: null }).sort({ createdAt: -1 });
 
             // Trước đây: một truy vấn cho mỗi sản phẩm của mỗi đơn. Giờ gộp thành một truy vấn.
-            const allProductIds = orders.flatMap((order) => order.product.map((item: any) => item.productId));
+            const allProductIds = orders.flatMap((order) => order.product.map((item) => item.productId));
             const productDocs = await modelProduct.find({ _id: { $in: allProductIds } });
             const productById = new Map(productDocs.map((p) => [p._id.toString(), p]));
 
             const ordersWithProducts = await Promise.all(
                 orders.map(async (order) => {
-                    const productsDetails = order.product.map((item: any) => {
+                    const productsDetails = order.product.map((item) => {
                         const product = productById.get(item.productId?.toString());
                         if (!product) return null;
 
@@ -408,7 +432,7 @@ class controllerPayments {
                 metadata: ordersWithProducts,
             }).send(res);
         } catch (error) {
-            console.error('Error fetching user orders:', error);
+            logger.error('Error fetching user orders', error);
             throw new BadRequestError('Có lỗi xảy ra khi lấy đơn hàng');
         }
     }
@@ -416,7 +440,7 @@ class controllerPayments {
     async cancelOrder(req: Request, res: Response) {
         const { id } = req.user!;
         const { idOrder } = req.body;
-        const findOrder = await modelPayments.findOne({ _id: idOrder, userId: id });
+        const findOrder = await modelPayments.findOne({ _id: idOrder, userId: id, deletedAt: null });
         if (!findOrder) {
             throw new BadRequestError('Không tìm thấy đơn hàng');
         }
@@ -440,21 +464,21 @@ class controllerPayments {
         if (cancelled.nameCoupon && cancelled.couponConsumed) {
             await modelCoupon.updateOne({ _id: cancelled.nameCoupon }, { $inc: { quantity: 1 } });
         }
-        await releaseStock(cancelled.product as any[]);
+        await releaseStock(cancelled.product);
         new OK({ message: 'Đơn hàng đã được hủy bỏ' }).send(res);
     }
 
     async getOrderAdmin(req: Request, res: Response) {
-        const orders = await modelPayments.find().sort({ createdAt: -1 });
+        const orders = await modelPayments.find({ deletedAt: null }).sort({ createdAt: -1 });
 
         // Một truy vấn cho mọi đơn thay vì một truy vấn mỗi đơn (1.000 đơn = 1.001 truy vấn)
-        const allProductIds = orders.flatMap((order) => order.product.map((item: any) => item.productId));
+        const allProductIds = orders.flatMap((order) => order.product.map((item) => item.productId));
         const productDocs = await modelProduct.find({ _id: { $in: allProductIds } });
         const productById = new Map(productDocs.map((p) => [p._id.toString(), p]));
 
         const data = orders.map((order) => {
             const products = order.product
-                .map((item: any) => productById.get(item.productId?.toString()))
+                .map((item) => productById.get(item.productId?.toString()))
                 .filter((p) => p !== undefined);
             return { ...order.toObject(), products };
         });
@@ -466,7 +490,7 @@ class controllerPayments {
         const allowed = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'];
         if (!allowed.includes(status)) throw new BadRequestError('Trạng thái không hợp lệ');
 
-        const findOrder = await modelPayments.findOne({ _id: idOrder });
+        const findOrder = await modelPayments.findOne({ _id: idOrder, deletedAt: null });
         if (!findOrder) throw new BadRequestError('Không tìm thấy đơn hàng');
         const prev = findOrder.status;
         if (prev === status) {
@@ -492,14 +516,14 @@ class controllerPayments {
             if (updated.nameCoupon && updated.couponConsumed) {
                 await modelCoupon.updateOne({ _id: updated.nameCoupon }, { $inc: { quantity: 1 } });
             }
-            await releaseStock(updated.product as any[]);
+            await releaseStock(updated.product);
         }
 
         if (status === 'delivered') {
             // $inc thay cho đọc-sửa-ghi: hai đơn cùng chứa một sản phẩm được giao
             // cùng lúc thì trước đây một lượt bán bị ghi đè mất.
             await Promise.all(
-                updated.product.map((item: any) =>
+                updated.product.map((item) =>
                     modelProduct.updateOne({ _id: item.productId }, { $inc: { soldCount: item.quantity } }),
                 ),
             );
