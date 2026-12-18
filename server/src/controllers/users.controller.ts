@@ -12,6 +12,7 @@ import sendMailForgotPassword from '../utils/SendMail/sendMailForgotPassword';
 import bcrypt from 'bcrypt';
 
 
+import { logger } from '../utils/logger';
 import { BadRequestError } from '../core/error.response';
 import { Created, OK } from '../core/success.response';
 
@@ -155,7 +156,7 @@ class controllerUser {
         if (typeof email !== 'string' || typeof password !== 'string') {
             throw new BadRequestError('Tài khoản hoặc mật khẩu không chính xác !!!');
         }
-        const findUser = await modelUser.findOne({ email });
+        const findUser = await modelUser.findOne({ email, deletedAt: null });
         if (!findUser) {
             throw new BadRequestError('Tài khoản hoặc mật khẩu không chính xác !!!');
         }
@@ -213,7 +214,8 @@ class controllerUser {
 
         const decoded: any = await verifyToken(refreshToken);
 
-        const user = await modelUser.findById(decoded.id);
+        const user = await modelUser.findOne({ _id: decoded.id, deletedAt: null });
+        if (!user) throw new BadRequestError('Vui lòng đăng nhập lại');
         const token = await createToken({ id: user._id.toString() });
         res.cookie('token', token, {
             httpOnly: true, // Chặn truy cập từ JavaScript (bảo mật hơn)
@@ -246,7 +248,7 @@ class controllerUser {
     async updateUser(req: Request, res: Response) {
         const { id } = req.user!;
         const { fullName, address, phone } = req.body;
-        const user = await modelUser.findByIdAndUpdate(id, { fullName, address, phone }, { new: true });
+        const user = await modelUser.findByIdAndUpdate(id, { fullName, address, phone }, { new: true }).select('-password');
         new OK({ message: 'Cập nhật thông tin thành công', metadata: user }).send(res);
     }
 
@@ -254,6 +256,7 @@ class controllerUser {
         try {
             // Get user statistics
             const users = await modelUser.aggregate([
+                { $match: { deletedAt: null } },
                 {
                     $facet: {
                         total: [{ $count: 'count' }],
@@ -264,6 +267,7 @@ class controllerUser {
 
             // Get product statistics
             const products = await modelProduct.aggregate([
+                { $match: { deletedAt: null } },
                 {
                     $facet: {
                         total: [{ $count: 'count' }],
@@ -286,6 +290,7 @@ class controllerUser {
 
             // Get order statistics
             const orders = await modelPayment.aggregate([
+                { $match: { deletedAt: null } },
                 {
                     $facet: {
                         total: [{ $count: 'count' }],
@@ -297,7 +302,7 @@ class controllerUser {
 
             // Get revenue statistics
             const revenue = await modelPayment.aggregate([
-                { $match: { status: 'delivered' } }, // Count only completed orders
+                { $match: { status: 'delivered', deletedAt: null } }, // Count only completed orders
                 {
                     $facet: {
                         total: [{ $group: { _id: null, total: { $sum: '$totalPrice' } } }],
@@ -412,30 +417,31 @@ class controllerUser {
                 metadata: result,
             });
         } catch (error) {
-            console.error('Error getting statistical data:', error);
+            logger.error('Error getting statistical data', error);
             return res.status(500).json({
                 success: false,
                 message: 'Đã xảy ra lỗi khi lấy dữ liệu thống kê',
-                error: error.message,
             });
         }
     }
 
     async findAllUser(req: Request, res: Response) {
-        const users = await modelUser.find();
+        // Không trả hash mật khẩu cho client, kể cả cho admin
+        const users = await modelUser.find({ deletedAt: null }).select('-password');
         new OK({ message: 'Lấy tất cả người dùng thành công', metadata: users }).send(res);
     }
 
     async updateUserAdmin(req: Request, res: Response) {
         const { id, isAdminUser } = req.body;
-        const findAdmin = await modelUser.findOne({ isAdmin: true });
-        if (isAdminUser) {
-            const user = await modelUser.findByIdAndUpdate(id, { isAdmin: true }, { new: true });
-            new OK({ message: 'Cập nhật quyền thành công', metadata: user }).send(res);
-        } else {
-            const user = await modelUser.findByIdAndUpdate(id, { isAdmin: false }, { new: true });
-            new OK({ message: 'Cập nhật quyền thành công', metadata: user }).send(res);
+        if (!isAdminUser && String(id) === req.user!.id) {
+            // Tự hạ quyền chính mình có thể làm hệ thống không còn admin nào
+            throw new BadRequestError('Không thể tự gỡ quyền admin của chính mình');
         }
+        const user = await modelUser
+            .findOneAndUpdate({ _id: id, deletedAt: null }, { isAdmin: Boolean(isAdminUser) }, { new: true })
+            .select('-password');
+        if (!user) throw new BadRequestError('Người dùng không tồn tại');
+        new OK({ message: 'Cập nhật quyền thành công', metadata: user }).send(res);
     }
 
     async forgotPassword(req: Request, res: Response) {
@@ -488,6 +494,9 @@ class controllerUser {
 
         if (!token) {
             throw new BadRequestError('Vui lòng gửi yêu cầu quên mật khẩu');
+        }
+        if (typeof otp !== 'string' || typeof password !== 'string' || password.length < 6) {
+            throw new BadRequestError('Thông tin đặt lại mật khẩu không hợp lệ');
         }
 
         const decode: any = jwt.verify(token, process.env.JWT_SECRET!);

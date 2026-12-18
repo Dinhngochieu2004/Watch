@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { BadUserRequestError } from '../core/error.response';
+import { BadUserRequestError, BadUser2RequestError } from '../core/error.response';
 import { verifyToken } from '../services/tokenSevices';
 import modelUser from '../models/users.model';
 import { AuthPayload } from '../types/auth';
@@ -31,9 +31,10 @@ const authAdmin = async (req: Request, res: Response, next: NextFunction) => {
         const token = user;
         const decoded = await verifyToken(token);
         const { id } = decoded as AuthPayload;
-        const findUser = await modelUser.findById(id);
+        const findUser = await modelUser.findOne({ _id: id, deletedAt: null });
+        // Đã đăng nhập nhưng không phải admin là 403 (cấm), không phải 401 (chưa xác thực)
         if (!findUser || findUser.isAdmin !== true) {
-            throw new BadUserRequestError('Bạn không có quyền truy cập');
+            throw new BadUser2RequestError('Bạn không có quyền truy cập');
         }
         req.user = decoded as AuthPayload;
         next();
