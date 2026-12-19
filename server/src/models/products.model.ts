@@ -34,4 +34,8 @@ const modelProduct = new Schema<IProduct>(
     },
 );
 
+// Lọc theo danh mục (+ soft delete) và tìm theo tên.
+modelProduct.index({ deletedAt: 1, category: 1 });
+modelProduct.index({ nameProduct: 1 });
+
 export = mongoose.model<IProduct>('products', modelProduct);

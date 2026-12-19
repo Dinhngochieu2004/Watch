@@ -38,4 +38,7 @@ const modelPayments = new Schema<IPayment>(
     },
 );
 
+// Lịch sử đơn của một người dùng, mới nhất trước.
+modelPayments.index({ userId: 1, deletedAt: 1, createdAt: -1 });
+
 export = mongoose.model<IPayment>('payments', modelPayments);

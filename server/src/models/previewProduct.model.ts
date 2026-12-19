@@ -13,4 +13,6 @@ const modelPreviewProduct = new Schema<IPreviewProduct>(
     },
 );
 
+modelPreviewProduct.index({ productId: 1 });
+
 export = mongoose.model<IPreviewProduct>('previewProduct', modelPreviewProduct);

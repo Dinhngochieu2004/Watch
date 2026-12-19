@@ -28,4 +28,6 @@ const modelCartUser = new Schema<ICartUser>(
     },
 );
 
+modelCartUser.index({ userId: 1 });
+
 export = mongoose.model<ICartUser>('cartUser', modelCartUser);

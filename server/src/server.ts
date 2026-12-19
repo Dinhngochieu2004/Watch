@@ -3,7 +3,7 @@ import { logger } from './utils/logger';
 import express, { type Request, type Response, NextFunction } from 'express';
 const app = express();
 const port = process.env.PORT;
-import 'dotenv/config';
+import 'dotenv/config'; 
 
 import { initSocket } from './socket';
 import { createServer } from 'node:http';
@@ -19,6 +19,7 @@ import route from './routes/index';
 import connectDB from './config/connectDB';
 import { errorHandler } from './core/errorHandler';
 import { askQuestion } from './utils/chatbot';
+import compression from 'compression';
 import helmet from 'helmet';
 import { startCartExpiry } from './services/cartExpiry.service';
 
@@ -36,6 +37,9 @@ app.use(
         hsts: { maxAge: 15552000, includeSubDomains: true },
     }),
 );
+
+// Nén gzip JSON/HTML trả về; ảnh .avif đã nén sẵn nên compression tự bỏ qua.
+app.use(compression());
 
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));

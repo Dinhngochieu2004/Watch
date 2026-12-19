@@ -18,4 +18,13 @@ export default defineConfig({
         testTimeout: 30000,
         hookTimeout: 120000,
     },
+    server: {
+    allowedHosts: ['clean-caloric-confusing.ngrok-free.dev'],
+    proxy: {
+      '/api': {
+        target: 'http://localhost:3001',
+        changeOrigin: true,
+      },
+    },
+  },
 });
