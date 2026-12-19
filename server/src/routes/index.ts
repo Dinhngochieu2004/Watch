@@ -57,6 +57,9 @@ function routes(app: Express) {
     app.post('/api/create-payment', routesPayments);
     app.get('/api/check-payment-vnpay', routesPayments);
     app.get('/api/check-payment-momo', routesPayments);
+    app.post('/api/check-payment-momo', routesPayments);
+    app.get('/api/vnpay-ipn', routesPayments);
+    app.post('/api/mark-refunded', routesPayments);
     app.get('/api/get-payment-success', routesPayments);
     app.get('/api/get-order-user', routesPayments);
     app.post('/api/cancel-order', routesPayments);

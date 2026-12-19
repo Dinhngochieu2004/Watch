@@ -1,8 +1,7 @@
 .wrapper {
-    min-height: 100vh;
     display: flex;
     flex-direction: column;
-    background-color: var(--color-muted);
+    background-color: var(--color-background);
 }
 
 .breadcrumb {
@@ -10,11 +9,12 @@
     font-size: 14px;
     color: var(--color-muted-foreground);
 
-    span {
-        cursor: pointer;
-        &:hover {
-            color: var(--color-accent);
-        }
+    a:hover {
+        color: var(--color-accent);
+    }
+
+    [aria-current='page'] {
+        color: var(--color-foreground);
     }
 }
 
@@ -24,8 +24,8 @@
     line-height: 1.5;
     padding: 20px;
     border: 1px solid var(--color-border);
-    border-radius: 10px;
-    background-color: var(--color-muted);
+    border-radius: var(--radius-card);
+    background-color: var(--color-card);
     margin-top: 20px;
     margin-bottom: 20px;
     width: 100%;
@@ -36,8 +36,8 @@
 
 .product-list {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 20px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+    gap: var(--spacing-md);
     padding-top: 20px;
 }
 
@@ -62,12 +62,16 @@
 }
 
 .product-detail {
-    padding: 40px 0;
-    .container {
-        max-width: 80%;
-        margin: 0 auto;
-        padding: 0 15px;
-    }
+    padding: var(--spacing-lg) 0 var(--spacing-xl);
+}
+
+.container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 var(--spacing-md);
+}
+
+.product-detail {
 
     .product-layout {
         display: flex;
@@ -100,12 +104,16 @@
             }
 
             .thumbnail-item {
+                flex: none;
                 width: 70px;
                 height: 70px;
                 border: 1px solid var(--color-border);
+                border-radius: var(--radius-control);
+                background: var(--color-card);
                 padding: 2px;
                 cursor: pointer;
-                transition: border-color 0.2s;
+                transition: border-color var(--transition-brand);
+                overflow: hidden;
 
                 &:hover {
                     border-color: var(--color-accent);
@@ -133,7 +141,7 @@
             justify-content: center;
             background-color: var(--color-card);
             border-radius: 8px;
-            box-shadow: 0 4px 12px rgb(28 25 23 / 0.05);
+            box-shadow: var(--shadow-card);
 
             img {
                 max-width: 100%;
@@ -149,7 +157,7 @@
         background-color: var(--color-card);
         padding: 30px;
         border-radius: 8px;
-        box-shadow: 0 4px 20px rgb(28 25 23 / 0.08);
+        box-shadow: var(--shadow-card);
 
         @media (max-width: 992px) {
             max-width: 100%;
@@ -228,9 +236,9 @@
             flex-wrap: wrap;
 
             .sale-price {
-                font-size: 32px;
+                font-size: 30px;
                 font-weight: 700;
-                color: var(--color-primary);
+                color: var(--color-accent);
             }
 
             .original-price {
@@ -240,8 +248,8 @@
             }
 
             .discount-badge {
-                background-color: var(--color-primary);
-                color: var(--color-on-primary);
+                background-color: var(--color-accent);
+                color: var(--color-on-accent);
                 padding: 5px 10px;
                 border-radius: var(--radius-card);
                 font-size: 14px;
@@ -352,8 +360,7 @@
         }
 
         .policy-icon {
-            width: 24px;
-            height: 24px;
+            font-size: 24px;
             color: var(--color-accent);
         }
     }
@@ -379,7 +386,7 @@
     padding: 20px;
     background-color: var(--color-card);
     border-radius: 4px;
-    box-shadow: 0 1px 2px rgb(28 25 23 / 0.1);
+    box-shadow: var(--shadow-card);
 
     h2 {
         font-size: 20px;
@@ -445,7 +452,7 @@
         background-color: var(--color-card);
         padding: 25px;
         border-radius: 8px;
-        box-shadow: 0 4px 20px rgb(28 25 23 / 0.06);
+        box-shadow: var(--shadow-card);
 
         h2 {
             font-size: 22px;
@@ -467,7 +474,7 @@
         background-color: var(--color-card);
         padding: 25px;
         border-radius: 8px;
-        box-shadow: 0 4px 20px rgb(28 25 23 / 0.06);
+        box-shadow: var(--shadow-card);
         height: fit-content;
 
         h2 {

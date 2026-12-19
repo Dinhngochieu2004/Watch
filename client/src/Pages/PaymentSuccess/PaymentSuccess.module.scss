@@ -1,6 +1,5 @@
 .payment-success {
-    background-color: var(--color-muted);
-    min-height: 100vh;
+    background-color: var(--color-background);
     display: flex;
     flex-direction: column;
 
@@ -20,8 +19,8 @@
         .ant-result {
             background-color: var(--color-card);
             padding: 40px 20px;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgb(28 25 23 / 0.08);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-card);
             margin-bottom: 24px;
         }
 
@@ -31,13 +30,13 @@
 
         .ant-card {
             margin-bottom: 24px;
-            border-radius: 8px;
+            border-radius: var(--radius-card);
             overflow: hidden;
-            box-shadow: 0 4px 12px rgb(28 25 23 / 0.08);
+            box-shadow: var(--shadow-card);
         }
 
         .ant-card-head {
-            background-color: var(--color-muted);
+            background-color: var(--color-background);
             font-size: 18px;
         }
 
@@ -47,11 +46,11 @@
 
         .ant-descriptions-item-label {
             font-weight: 500;
-            background-color: var(--color-muted);
+            background-color: var(--color-background);
         }
 
         .ant-table-thead > tr > th {
-            background-color: var(--color-muted);
+            background-color: var(--color-background);
             font-weight: 500;
         }
 

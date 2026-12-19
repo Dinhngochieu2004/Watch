@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
-import { Table, Button, Space, Modal, Form, Input, Upload, Tabs, Tag, Popconfirm } from 'antd';
-import type { ColumnsType } from 'antd/es/table';
-import type { UploadFile } from 'antd/es/upload/interface';
+import { Table, Button, Space, Modal, Form, Input, Upload, Tabs, Tag, Popconfirm, message } from 'antd';
+import type { TableColumnsType } from 'antd';
+import type { UploadFile } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined, UploadOutlined, EyeOutlined } from '@ant-design/icons';
 import { Editor } from '@tinymce/tinymce-react';
 // import { toast, ToastContainer } from 'react-toastify';
@@ -15,7 +15,6 @@ import {
 import type { Blog } from '../../../../types/blog';
 import { sanitizeHtml } from '../../../../utils/sanitizeHtml';
 
-const { TabPane } = Tabs;
 
 function BlogAdmin() {
     const [blogs, setBlogs] = useState<Blog[]>([]);
@@ -45,6 +44,7 @@ function BlogAdmin() {
     const showAddModal = () => {
         setEditingBlog(null);
         form.resetFields();
+        setFileList([]);
         setIsModalVisible(true);
         setActiveTab('1');
     };
@@ -85,11 +85,10 @@ function BlogAdmin() {
         setLoading(true);
         try {
             await requestDeleteBlog({ id });
-            // toast.success('Xóa bài viết thành công!');
+            message.success('Xóa bài viết thành công');
             fetchBlogs();
-        } catch (_error) {
-            void _error;
-            // toast.error('Xóa bài viết thất bại!');
+        } catch (error) {
+            message.error(error.response?.data?.message || 'Xóa bài viết thất bại');
         } finally {
             setLoading(false);
         }
@@ -98,42 +97,46 @@ function BlogAdmin() {
     const handleSubmit = () => {
         form.validateFields().then(async (values) => {
             setLoading(true);
+            try {
+                // Lấy nội dung từ TinyMCE
+                const content = editorRef.current ? editorRef.current.getContent() : '';
 
-            // Lấy nội dung từ TinyMCE
-            const content = editorRef.current ? editorRef.current.getContent() : '';
+                let image = '';
+                if (fileList[0]?.originFileObj) {
+                    const formData = new FormData();
+                    formData.append('image', fileList[0].originFileObj);
+                    image = await requestUploadImageBlog(formData);
+                }
 
-            let image = '';
-            if (fileList[0].originFileObj) {
-                const formData = new FormData();
-                formData.append('image', fileList[0].originFileObj);
-                image = await requestUploadImageBlog(formData);
-            }
-
-            const blogData = {
-                ...values,
-                content,
-                // @ts-expect-error // TODO(ts): image khởi tạo string nhưng requestUploadImageBlog trả object có .metadata
-                image: image?.metadata || values.image,
-                createdAt: new Date().toISOString(),
-                updatedAt: new Date().toISOString(),
-            };
-
-            if (editingBlog) {
-                const data = {
-                    id: editingBlog._id,
-                    ...blogData,
+                const blogData = {
+                    ...values,
                     content,
+                    // @ts-expect-error // TODO(ts): image khởi tạo string nhưng requestUploadImageBlog trả object có .metadata
+                    image: image?.metadata || values.image,
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString(),
                 };
-                await requestUpdateBlog(data);
-                // toast.success('Cập nhật bài viết thành công!');
-            } else {
-                await requestCreateBlog(blogData);
-                // toast.success('Thêm bài viết mới thành công!');
+
+                if (editingBlog) {
+                    const data = {
+                        id: editingBlog._id,
+                        ...blogData,
+                        content,
+                    };
+                    await requestUpdateBlog(data);
+                    message.success('Cập nhật bài viết thành công');
+                } else {
+                    await requestCreateBlog(blogData);
+                    message.success('Thêm bài viết mới thành công');
+                }
+                fetchBlogs();
+                setIsModalVisible(false);
+                setFileList([]);
+            } catch (error) {
+                message.error(error.response?.data?.message || 'Lưu bài viết thất bại');
+            } finally {
+                setLoading(false);
             }
-            fetchBlogs();
-            setLoading(false);
-            setIsModalVisible(false);
-            setFileList([]);
         });
     };
 
@@ -155,7 +158,7 @@ function BlogAdmin() {
         return false; // Ngăn upload tự động
     };
 
-    const columns: ColumnsType<Blog> = [
+    const columns: TableColumnsType<Blog> = [
         {
             title: 'Tiêu đề',
             dataIndex: 'title',
@@ -216,7 +219,7 @@ function BlogAdmin() {
     return (
         <div className="p-6">
             {/* <ToastContainer /> */}
-            <div className="flex justify-between items-center mb-6">
+            <div className="flex flex-wrap gap-3 justify-between items-center mb-6">
                 <h1 className="text-2xl font-bold">Quản lý bài viết</h1>
                 <Button type="primary" icon={<PlusOutlined />} onClick={showAddModal}>
                     Thêm bài viết mới
@@ -229,7 +232,7 @@ function BlogAdmin() {
                 rowKey="_id"
                 loading={loading}
                 pagination={{ pageSize: 10 }}
-                className="bg-white rounded-lg shadow"
+                className="bg-card rounded-lg shadow"
             />
 
             {/* Modal thêm/sửa blog */}
@@ -247,13 +250,16 @@ function BlogAdmin() {
                     </Button>,
                 ]}
             >
-                <Tabs activeKey={activeTab} onChange={setActiveTab}>
-                    <TabPane tab="Thông tin cơ bản" key="1">
+                <Tabs
+                    activeKey={activeTab}
+                    onChange={setActiveTab}
+                    items={[
+                        { key: '1', label: 'Thông tin cơ bản', children: (<>
                         <Form form={form} layout="vertical">
                             <Form.Item
                                 name="title"
                                 label="Tiêu đề"
-                                rules={[{ required: true, message: 'Vui lòng nhập tiêu đề!' }]}
+                                rules={[{ required: true, whitespace: true, message: 'Vui lòng nhập tiêu đề!' }]}
                             >
                                 <Input placeholder="Nhập tiêu đề bài viết" />
                             </Form.Item>
@@ -279,9 +285,8 @@ function BlogAdmin() {
                                 </Upload>
                             </Form.Item>
                         </Form>
-                    </TabPane>
-
-                    <TabPane tab="Nội dung" key="2">
+                    </>) },
+                        { key: '2', label: 'Nội dung', children: (<>
                         <div className="mb-4">
                             <Editor
                                 apiKey={import.meta.env.VITE_TINYMCE_API_KEY_BLOG}
@@ -319,8 +324,9 @@ function BlogAdmin() {
                                 }}
                             />
                         </div>
-                    </TabPane>
-                </Tabs>
+                    </>) },
+                    ]}
+                />
             </Modal>
 
             {/* Modal xem trước blog */}

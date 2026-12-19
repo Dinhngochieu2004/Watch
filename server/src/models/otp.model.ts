@@ -1,5 +1,5 @@
 import mongoose, { Schema } from 'mongoose';
-import { IOtp } from '../types/models';
+import type { IOtp } from '../types/models';
 
 const modelOtp = new Schema<IOtp>(
     {

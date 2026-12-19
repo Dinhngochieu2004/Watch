@@ -121,6 +121,10 @@
         justify-content: space-between;
         align-items: center;
 
+        .header-right {
+            padding: 0 var(--spacing-lg);
+        }
+
         .header-left {
             display: flex;
             align-items: center;

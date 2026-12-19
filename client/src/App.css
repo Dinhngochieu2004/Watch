@@ -1,38 +1,39 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600;700&display=swap');
-
-@import 'slick-carousel/slick/slick.css';
-@import 'slick-carousel/slick/slick-theme.css';
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap&subset=vietnamese');
 
 @import 'tailwindcss';
 
 /*
- * Design tokens — LuxTime (Minimalism & Swiss Style, stone + gold).
- * Nguồn: design-system/luxtime/MASTER.md. @theme của Tailwind v4 vừa phát
- * biến ra :root cho SCSS module dùng, vừa sinh utility (bg-accent, text-accent…).
+ * Design tokens — LuxTime (hiện đại sáng sạch, nhấn xanh navy).
+ * Đây là NGUỒN DUY NHẤT của màu. @theme của Tailwind v4 phát biến ra :root cho
+ * SCSS module dùng và sinh utility (bg-accent, text-accent…). Bộ token tối ghi đè
+ * bên dưới theo [data-theme='dark']. antdTheme/ThemeProvider đọc lại các biến này
+ * lúc chạy để cấp token cho antd (antd không đọc được CSS variable).
  */
 @theme static {
-    --color-primary: #1c1917;
+    --color-primary: #0f172a;
     --color-on-primary: #ffffff;
-    --color-secondary: #44403c;
+    --color-secondary: #334155;
     --color-on-secondary: #ffffff;
-    --color-accent: #a16207;
-    --color-accent-hover: #854d0e;
+    --color-accent: #1e40af;
+    --color-accent-hover: #1e3a8a;
     --color-on-accent: #ffffff;
-    --color-background: #fafaf9;
-    --color-foreground: #0c0a09;
+    --color-background: #f8fafc;
+    --color-foreground: #0f172a;
     --color-card: #ffffff;
-    --color-card-foreground: #0c0a09;
-    /* Muted làm ấm lại cho hợp bảng màu stone (token gốc #E8ECF0 ngả xanh). */
-    --color-muted: #f5f5f4;
-    --color-muted-foreground: #57534e;
-    --color-border: #d6d3d1;
+    --color-card-foreground: #0f172a;
+    --color-muted: #f1f5f9;
+    --color-muted-foreground: #475569;
+    --color-placeholder: #64748b;
+    --color-border: #e2e8f0;
+    --color-border-strong: #cbd5e1;
     --color-destructive: #dc2626;
     --color-on-destructive: #ffffff;
     --color-success: #15803d;
-    --color-ring: #1c1917;
+    --color-ring: #1e40af;
+    --color-overlay: rgb(15 23 42 / 0.45);
 
-    --font-heading: 'Cormorant', Georgia, serif;
-    --font-body: 'Montserrat', system-ui, sans-serif;
+    --font-heading: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
     /* Cảnh báo: các khoá này nằm trong thang --spacing-* của Tailwind v4, nên
      * max-w-md / max-w-sm / max-w-2xl… lấy giá trị ở đây (16px) thay vì thang
@@ -45,13 +46,46 @@
     --spacing-2xl: 48px;
     --spacing-3xl: 64px;
 
-    --radius-card: 4px;
+    --radius-card: 8px;
+    --radius-control: 8px;
+
+    --shadow-card: 0 1px 2px rgb(15 23 42 / 0.06), 0 4px 12px rgb(15 23 42 / 0.06);
+    --shadow-raised: 0 8px 24px rgb(15 23 42 / 0.12);
 
     --ease-brand: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 :root {
-    --transition-brand: 220ms var(--ease-brand);
+    --transition-brand: 200ms var(--ease-brand);
+    color-scheme: light;
+}
+
+/* Bộ token tối: cùng tên biến, chỉ khác giá trị. Tương phản đã chọn để đạt WCAG AA. */
+:root[data-theme='dark'] {
+    color-scheme: dark;
+    --color-primary: #f1f5f9;
+    --color-on-primary: #0b1220;
+    --color-secondary: #cbd5e1;
+    --color-on-secondary: #0b1220;
+    --color-accent: #60a5fa;
+    --color-accent-hover: #93c5fd;
+    --color-on-accent: #0b1220;
+    --color-background: #0b1220;
+    --color-foreground: #e2e8f0;
+    --color-card: #111a2e;
+    --color-card-foreground: #e2e8f0;
+    --color-muted: #1a2540;
+    --color-muted-foreground: #a8b5ca;
+    --color-placeholder: #94a3b8;
+    --color-border: #243350;
+    --color-border-strong: #3a4c70;
+    --color-destructive: #f87171;
+    --color-on-destructive: #0b1220;
+    --color-success: #4ade80;
+    --color-ring: #93c5fd;
+    --color-overlay: rgb(0 0 0 / 0.6);
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 12px rgb(0 0 0 / 0.3);
+    --shadow-raised: 0 8px 24px rgb(0 0 0 / 0.5);
 }
 
 html {
@@ -66,25 +100,27 @@ body {
     color: var(--color-foreground);
     background: var(--color-background);
     -webkit-font-smoothing: antialiased;
+    transition:
+        background-color var(--transition-brand),
+        color var(--transition-brand);
 }
 
-/* Serif chỉ dùng cho tiêu đề lớn. h3/h4 là tên sản phẩm, nhãn nhỏ — giữ sans cho dễ đọc. */
 h1,
 h2 {
     font-family: var(--font-heading);
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1.2;
-    letter-spacing: 0.01em;
+    letter-spacing: -0.01em;
     color: var(--color-primary);
 }
 
 /* Tiêu đề mục trang khách. Dùng class vì antd Typography ghi đè selector phần tử. */
 .section-title {
     font-family: var(--font-heading);
-    font-size: clamp(28px, 3vw, 40px);
-    font-weight: 600;
-    line-height: 1.15;
-    letter-spacing: 0.01em;
+    font-size: clamp(24px, 3vw, 34px);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
     color: var(--color-primary);
     text-align: center;
     margin: 0 0 var(--spacing-xl);
@@ -94,7 +130,8 @@ h2 {
     content: '';
     display: block;
     width: 48px;
-    height: 2px;
+    height: 3px;
+    border-radius: 2px;
     margin: var(--spacing-md) auto 0;
     background: var(--color-accent);
 }
@@ -118,6 +155,22 @@ summary {
 
 img {
     max-width: 100%;
+}
+
+/* Link bỏ qua điều hướng, chỉ hiện khi focus bằng bàn phím. */
+.skip-link {
+    position: absolute;
+    left: var(--spacing-md);
+    top: -64px;
+    z-index: 2000;
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--radius-control);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+}
+
+.skip-link:focus {
+    top: var(--spacing-md);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,8 +1,6 @@
 import classNames from 'classnames/bind';
 import styles from './Register.module.scss';
 
-import Header from '../../Components/Header/Header';
-import Footer from '../../Components/Footer/Footer';
 
 import { GoogleOAuthProvider, GoogleLogin, type CredentialResponse } from '@react-oauth/google';
 
@@ -10,7 +8,8 @@ import { UserOutlined, LockOutlined, PhoneOutlined, HomeOutlined, MailOutlined }
 import { Link, useNavigate } from 'react-router-dom';
 
 import { Form, Input, Button, Row, Col, message } from 'antd';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { Logo } from '../../Components/Logo/Logo';
 
 import { requestRegister, requestLoginGoogle } from '../../config/request';
 
@@ -31,7 +30,9 @@ function Register() {
     }, []);
 
     const navigate = useNavigate();
+    const [submitting, setSubmitting] = useState(false);
     const onFinish = async (values: RegisterValues) => {
+        setSubmitting(true);
         try {
             await requestRegister(values);
             setTimeout(() => {
@@ -40,7 +41,9 @@ function Register() {
             navigate('/');
             message.success('Đăng ký thành công!');
         } catch (error) {
-            message.error(error.response.data.message);
+            message.error(error?.response?.data?.message ?? 'Đăng ký thất bại!');
+        } finally {
+            setSubmitting(false);
         }
     };
 
@@ -64,13 +67,12 @@ function Register() {
 
     return (
         <div className={cx('wrapper')}>
-            <header>
-                <Header />
-            </header>
-
-            <main className={cx('main')}>
-                <Form name="login-form" className={cx('login-form')} onFinish={onFinish}>
-                    <h2>Đăng ký</h2>
+            <div className={cx('main')}>
+                <div className={cx('brand')}>
+                    <Logo />
+                </div>
+                <Form name="register-form" className={cx('login-form')} onFinish={onFinish}>
+                    <h1>Đăng ký</h1>
                     <Form.Item name="fullName" rules={[{ required: true, message: 'Vui lòng nhập họ tên!' }]}>
                         <Input prefix={<UserOutlined />} placeholder="Họ và tên" size="large" />
                     </Form.Item>
@@ -128,14 +130,27 @@ function Register() {
                     </Form.Item>
 
                     <Form.Item>
-                        <Button type="primary" htmlType="submit" className={cx('register-button')} size="large" block>
+                        <Button
+                            type="primary"
+                            htmlType="submit"
+                            className={cx('register-button')}
+                            size="large"
+                            loading={submitting}
+                            data-testid="register-submit"
+                            block
+                        >
                             Đăng ký
                         </Button>
                     </Form.Item>
 
-                    <GoogleOAuthProvider clientId={import.meta.env.VITE_CLIENT_ID}>
-                        <GoogleLogin onSuccess={handleSuccess} onError={() => console.log('Login Failed')} />
-                    </GoogleOAuthProvider>
+                    <div className={cx('google-box')}>
+                        <GoogleOAuthProvider clientId={import.meta.env.VITE_CLIENT_ID}>
+                            <GoogleLogin
+                                onSuccess={handleSuccess}
+                                onError={() => message.error('Đăng nhập bằng Google thất bại. Vui lòng thử lại!')}
+                            />
+                        </GoogleOAuthProvider>
+                    </div>
 
                     <div className={cx('form-footer')}>
                         <Row justify="space-between" align="middle">
@@ -146,7 +161,7 @@ function Register() {
                             </Col>
                             <Col>
                                 <span className={cx('register-text')}>
-                                    đã có tài khoản?{' '}
+                                    Đã có tài khoản?{' '}
                                     <Link to="/login" className={cx('register-link')}>
                                         Đăng nhập ngay
                                     </Link>
@@ -155,11 +170,7 @@ function Register() {
                         </Row>
                     </div>
                 </Form>
-            </main>
-
-            <footer>
-                <Footer />
-            </footer>
+            </div>
         </div>
     );
 }

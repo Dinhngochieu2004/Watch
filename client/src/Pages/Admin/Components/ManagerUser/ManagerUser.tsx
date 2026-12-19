@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import classNames from 'classnames/bind';
 import styles from './ManagerUser.module.scss';
 import { Table, Switch, message, Typography, Space, Button } from 'antd';
-import type { ColumnsType } from 'antd/es/table';
+import type { TableColumnsType } from 'antd';
 import { requestGetAllUser, requestUpdateUserAdmin } from '../../../../config/request';
 import type { AuthUser } from '../../../../types/store';
 
@@ -12,6 +12,7 @@ const cx = classNames.bind(styles);
 function ManagerUser() {
     const [users, setUsers] = useState<AuthUser[]>([]);
     const [loading, setLoading] = useState(false);
+    const [pager, setPager] = useState({ page: 1, pageSize: 10, total: 0 });
     const [updateLoading, setUpdateLoading] = useState<Record<string, boolean>>({});
 
     useEffect(() => {
@@ -19,11 +20,12 @@ function ManagerUser() {
         fetchUsers();
     }, []);
 
-    const fetchUsers = async () => {
+    const fetchUsers = async (page = pager.page, pageSize = pager.pageSize) => {
         setLoading(true);
         try {
-            const response = await requestGetAllUser();
-            setUsers(response?.metadata ?? []);
+            const response = await requestGetAllUser(page, pageSize);
+            setUsers(response?.metadata?.items ?? []);
+            setPager({ page, pageSize, total: response?.metadata?.total ?? 0 });
         } catch (error) {
             message.error('Không thể tải danh sách người dùng');
             console.error(error);
@@ -33,8 +35,6 @@ function ManagerUser() {
     };
 
     const handleToggleAdmin = async (checked: boolean, userId: string) => {
-        console.log(userId);
-
         setUpdateLoading((prev) => ({ ...prev, [userId]: true }));
         try {
             await requestUpdateUserAdmin({ id: userId, isAdminUser: checked ? true : false });
@@ -42,14 +42,15 @@ function ManagerUser() {
 
             fetchUsers();
         } catch (error) {
-            message.error('Cập nhật quyền thất bại');
+            const serverMessage = (error as { response?: { data?: { message?: string } } })?.response?.data?.message;
+            message.error(serverMessage ?? 'Cập nhật quyền thất bại');
             console.error(error);
         } finally {
             setUpdateLoading((prev) => ({ ...prev, [userId]: false }));
         }
     };
 
-    const columns: ColumnsType<AuthUser> = [
+    const columns: TableColumnsType<AuthUser> = [
         {
             title: 'Họ tên',
             dataIndex: 'fullName',
@@ -67,8 +68,7 @@ function ManagerUser() {
                 <Switch
                     checked={record.isAdmin}
                     onChange={(checked) => handleToggleAdmin(checked, record._id)}
-                    // @ts-expect-error // TODO(ts): BUG-36 record.id không tồn tại trên AuthUser (có _id); loading spinner không bao giờ hiện
-                    loading={updateLoading[record.id]}
+                    loading={updateLoading[record._id]}
                     checkedChildren="Admin"
                     unCheckedChildren="User"
                 />
@@ -78,7 +78,7 @@ function ManagerUser() {
             title: 'Ngày tạo',
             dataIndex: 'createdAt',
             key: 'createdAt',
-            render: (date) => (date ? new Date(date).toLocaleDateString() : ''),
+            render: (date) => (date ? new Date(date).toLocaleDateString("vi-VN") : ''),
         },
     ];
 
@@ -91,10 +91,14 @@ function ManagerUser() {
                 <Table
                     columns={columns}
                     dataSource={users}
-                    rowKey="id"
+                    rowKey="_id"
                     loading={loading}
                     pagination={{
-                        pageSize: 10,
+                        current: pager.page,
+                        pageSize: pager.pageSize,
+                        total: pager.total,
+                        showSizeChanger: true,
+                        onChange: (page, pageSize) => fetchUsers(page, pageSize),
                         showTotal: (total) => `Tổng cộng ${total} người dùng`,
                     }}
                 />

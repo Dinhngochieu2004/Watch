@@ -1,38 +1,29 @@
 import classNames from 'classnames/bind';
 import styles from './HomePage.module.scss';
-import Slide from './Slide/Slide';
+import { Hero } from './Hero/Hero';
 import ProductNew from './ProductNew/ProductNew';
 import ProductByCategory from './ProductByCategory/ProductByCategory';
-import img1 from '../../assets/images/img1.jpg';
 import Blog from './Blog/Blog';
 const cx = classNames.bind(styles);
 
 function HomePage() {
     return (
         <div className={cx('wrapper')}>
-            <div>
-                <Slide />
-            </div>
+            <Hero />
 
             <div className={cx('inner')}>
-                <div>
-                    <div className={cx('header')}>
-                        <h2 className="section-title">Sản phẩm mới</h2>
-                    </div>
+                <section className={cx('section')}>
+                    <h2 className="section-title">Sản phẩm mới</h2>
                     <ProductNew />
-                </div>
+                </section>
 
-                <div>
+                <section className={cx('section')}>
                     <ProductByCategory />
-                </div>
+                </section>
 
-                <div>
-                    <img className="mx-auto" src={img1} alt="" />
-                </div>
-
-                <div>
+                <section className={cx('section')}>
                     <Blog />
-                </div>
+                </section>
             </div>
         </div>
     );

@@ -1,6 +1,6 @@
-import { Server, Socket } from 'socket.io';
+import { Server, type Socket } from 'socket.io';
 import { logger } from './utils/logger';
-import type { Server as HttpServer } from 'http';
+import type { Server as HttpServer } from 'node:http';
 import { verifyToken } from './services/tokenSevices';
 import modelUser from './models/users.model';
 import type { AuthPayload } from './types/auth';

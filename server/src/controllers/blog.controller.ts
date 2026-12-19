@@ -1,7 +1,8 @@
-import { Request, Response, NextFunction } from 'express';
+import type { Request, Response, NextFunction } from 'express';
 import modelBlog from '../models/blog.model';
 import { BadRequestError, NotFoundError } from '../core/error.response';
 import { Created, OK } from '../core/success.response';
+import { requireObjectId, requireString } from '../utils/validate';
 
 class BlogController {
     async uploadImage(req: Request, res: Response, next: NextFunction) {
@@ -18,7 +19,9 @@ class BlogController {
     }
 
     async createBlog(req: Request, res: Response, next: NextFunction) {
-        const { title, content, image } = req.body;
+        const { image } = req.body;
+        const title = requireString(req.body.title, 'Tiêu đề');
+        const content = requireString(req.body.content, 'Nội dung', 100_000);
         const blog = await modelBlog.create({ title, content, image });
         new Created({
             message: 'Tạo bài viết thành công',
@@ -35,7 +38,10 @@ class BlogController {
     }
 
     async updateBlog(req: Request, res: Response, next: NextFunction) {
-        const { title, content, image, id } = req.body;
+        const { image } = req.body;
+        const id = requireObjectId(req.body.id, 'Mã bài viết');
+        const title = requireString(req.body.title, 'Tiêu đề');
+        const content = requireString(req.body.content, 'Nội dung', 100_000);
         const findBlog = await modelBlog.findOne({ _id: id, deletedAt: null });
         if (!findBlog) {
             return next(new NotFoundError('Bài viết không tồn tại'));
@@ -48,7 +54,7 @@ class BlogController {
     }
 
     async deleteBlog(req: Request, res: Response, next: NextFunction) {
-        const { id } = req.body;
+        const id = requireObjectId(req.body.id, 'Mã bài viết');
         await modelBlog.updateOne({ _id: id, deletedAt: null }, { deletedAt: new Date() });
         new OK({
             message: 'Xóa bài viết thành công',

@@ -3,13 +3,10 @@ import { Layout, Menu, Typography, Avatar, Card, Input, Button, Form, message, t
 import {
     UserOutlined,
     ShoppingOutlined,
-    HeartOutlined,
     LogoutOutlined,
     EditOutlined,
     SaveOutlined,
 } from '@ant-design/icons';
-import Footer from '../../Components/Footer/Footer';
-import Header from '../../Components/Header/Header';
 
 import style from './InfoUser.module.scss';
 import classNames from 'classnames/bind';
@@ -56,8 +53,6 @@ function InfoUser() {
 
                 await requestUpdateUser(data);
                 await getAuthUser();
-                console.log('Edited values:', values);
-                // Here you would typically call an API to update the user information
                 message.success('Cập nhật thông tin thành công!');
                 setIsEditing(false);
             })
@@ -84,11 +79,12 @@ function InfoUser() {
                                         type="primary"
                                         icon={<SaveOutlined />}
                                         onClick={handleSave}
+                                        data-testid="profile-save"
                                         className={cx('save-btn')}
                                     >
                                         Lưu
                                     </Button>
-                                    <Button onClick={handleCancel} className={cx('cancel-btn')}>
+                                    <Button onClick={handleCancel} className={cx('cancel-btn')} data-testid="profile-cancel">
                                         Hủy
                                     </Button>
                                 </div>
@@ -97,6 +93,7 @@ function InfoUser() {
                                     type="primary"
                                     icon={<EditOutlined />}
                                     onClick={handleEdit}
+                                    data-testid="profile-edit"
                                     className={cx('edit-btn')}
                                 >
                                     Chỉnh sửa
@@ -106,7 +103,7 @@ function InfoUser() {
                     >
                         <div className={cx('user-info-container')}>
                             <div className={cx('user-avatar')}>
-                                <Avatar size={100} icon={<UserOutlined />} />
+                                <Avatar size={100} src={dataUser.avatar} icon={<UserOutlined />} alt="Ảnh đại diện" />
                             </div>
                             <Form form={form} layout="vertical" className={cx('user-details')}>
                                 <div className={cx('info-item')}>
@@ -175,18 +172,11 @@ function InfoUser() {
 
     const handleMenuClick: MenuProps['onClick'] = (e) => {
         setSelectedKey(e.key);
-        if (e.key === '4') {
-            // Xử lý đăng xuất ở đây
-            console.log('Đăng xuất');
-        }
     };
 
     return (
         <div>
-            <header>
-                <Header />
-            </header>
-            <main>
+            <div>
                 <Layout className={cx('user-info-layout')}>
                     <Sider width={250} className={cx('user-sidebar')}>
                         <Title level={4} className={cx('sidebar-title')}>
@@ -218,10 +208,7 @@ function InfoUser() {
                     </Sider>
                     <Content className={cx('user-content')}>{renderContent()}</Content>
                 </Layout>
-            </main>
-            <footer>
-                <Footer />
-            </footer>
+            </div>
         </div>
     );
 }

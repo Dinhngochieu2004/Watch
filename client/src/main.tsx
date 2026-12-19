@@ -1,27 +1,57 @@
-import { StrictMode } from 'react';
+import { StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { ConfigProvider } from 'antd';
-import viVN from 'antd/locale/vi_VN';
-import { publicRoutes } from './Routes/index';
+import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
+import { Button, Result } from 'antd';
+import { layoutRoutes, standaloneRoutes } from './Routes/index';
 
 import { Provider } from './store/Provider';
+import { ThemeProvider } from './store/ThemeProvider';
+import { MainLayout } from './Components/Layout/MainLayout';
+import { ErrorBoundary } from './Components/ErrorBoundary/ErrorBoundary';
+import Loading from './Components/Loading/Loading';
 import './App.css';
-import { antdTheme } from './theme/antdTheme';
 
 createRoot(document.getElementById('root')!).render(
     <StrictMode>
-        <ConfigProvider theme={antdTheme} locale={viVN}>
+        <ThemeProvider>
             <Provider>
                 <Router>
                     <Routes>
-                        {publicRoutes.map((item, index) => {
-                            return <Route key={index} path={item.path} element={item.component} />;
-                        })}
+                        <Route element={<MainLayout />}>
+                            {layoutRoutes.map((item) => (
+                                <Route key={item.path} path={item.path} element={item.component} />
+                            ))}
+                            <Route
+                                path="*"
+                                element={
+                                    <Result
+                                        status="404"
+                                        title="404"
+                                        subTitle="Trang bạn tìm không tồn tại."
+                                        extra={
+                                            <Link to="/">
+                                                <Button type="primary">Về trang chủ</Button>
+                                            </Link>
+                                        }
+                                    />
+                                }
+                            />
+                        </Route>
+                        {standaloneRoutes.map((item) => (
+                            <Route
+                                key={item.path}
+                                path={item.path}
+                                element={
+                                    <ErrorBoundary>
+                                        <Suspense fallback={<Loading />}>{item.component}</Suspense>
+                                    </ErrorBoundary>
+                                }
+                            />
+                        ))}
                     </Routes>
                 </Router>
             </Provider>
-        </ConfigProvider>
+        </ThemeProvider>
     </StrictMode>,
 );

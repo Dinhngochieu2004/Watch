@@ -18,13 +18,16 @@ import { Column } from '@ant-design/plots';
 
 import { requestAdmin, requestStatistical } from '../../../../config/request';
 import { useNavigate } from 'react-router-dom';
+import { useTheme } from '../../../../hooks/useTheme';
 import type { StatisticalData } from '../../../../types/statistical';
 
 const { Title, Text } = Typography;
-const { TabPane } = Tabs;
 const cx = classNames.bind(styles);
 
 function ManagerStatistical() {
+    const { mode } = useTheme();
+    // Biểu đồ vẽ canvas nên không đọc được CSS variable trực tiếp; đọc giá trị token lúc render.
+    const cssVar = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
     const [statistical, setStatistical] = useState<StatisticalData | null>(null);
     const [loading, setLoading] = useState(true);
 
@@ -62,7 +65,8 @@ function ManagerStatistical() {
     if (loading) {
         return (
             <div className={cx('loading-container')}>
-                <Spin size="large" tip="Đang tải dữ liệu thống kê..." />
+                <Spin size="large" />
+                <Text type="secondary">Đang tải dữ liệu thống kê...</Text>
             </div>
         );
     }
@@ -251,15 +255,10 @@ function ManagerStatistical() {
                 </Col>
             </Row>
 
-            <Tabs defaultActiveKey="1" className={cx('tabs-container')}>
-                <TabPane
-                    tab={
-                        <span>
+            <Tabs defaultActiveKey="1" className={cx('tabs-container')} items={[
+{ key: '1', label: (<span>
                             <RiseOutlined /> Doanh thu
-                        </span>
-                    }
-                    key="1"
-                >
+                        </span>), children: (<>
                     <Card
                         title={
                             <div>
@@ -272,11 +271,12 @@ function ManagerStatistical() {
                             data={completeRevenueData}
                             xField="day"
                             yField="revenue"
+                            theme={mode === 'dark' ? 'classicDark' : 'classic'}
                             minColumnWidth={30}
                             maxColumnWidth={60}
                             label={{
                                 position: 'outside',
-                                style: { fill: '#57534e', fontSize: 12 },
+                                style: { fill: cssVar('--color-muted-foreground'), fontSize: 12 },
                                 text: (d: { revenue: number }) =>
                                     d.revenue > 0 ? `${(d.revenue / 1000000).toFixed(1)}tr` : '',
                             }}
@@ -291,7 +291,7 @@ function ManagerStatistical() {
                                 ],
                             }}
                             style={{
-                                fill: (d: { revenue: number }) => (d.revenue > 0 ? '#a16207' : '#e7e5e4'),
+                                fill: (d: { revenue: number }) => (d.revenue > 0 ? cssVar('--color-accent') : cssVar('--color-border')),
                                 radiusTopLeft: 2,
                                 radiusTopRight: 2,
                             }}
@@ -301,16 +301,10 @@ function ManagerStatistical() {
                             }}
                         />
                     </Card>
-                </TabPane>
-
-                <TabPane
-                    tab={
-                        <span>
+                </>) },
+{ key: '2', label: (<span>
                             <ShoppingOutlined /> Sản phẩm
-                        </span>
-                    }
-                    key="2"
-                >
+                        </span>), children: (<>
                     <Row gutter={[16, 16]}>
                         <Col xs={24} lg={24}>
                             <Card title="Sản phẩm bán chạy" variant="borderless">
@@ -323,16 +317,10 @@ function ManagerStatistical() {
                             </Card>
                         </Col>
                     </Row>
-                </TabPane>
-
-                <TabPane
-                    tab={
-                        <span>
+                </>) },
+{ key: '4', label: (<span>
                             <StarOutlined /> Đánh giá
-                        </span>
-                    }
-                    key="4"
-                >
+                        </span>), children: (<>
                     <Row gutter={[16, 16]}>
                         <Col xs={24} md={8}>
                             <Card variant="borderless">
@@ -381,8 +369,8 @@ function ManagerStatistical() {
                             </Card>
                         </Col>
                     </Row>
-                </TabPane>
-            </Tabs>
+                </>) }
+]} />
         </div>
     );
 }

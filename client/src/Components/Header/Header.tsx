@@ -1,24 +1,28 @@
 import classNames from 'classnames/bind';
 import styles from './Header.module.scss';
 
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faSearch } from '@fortawesome/free-solid-svg-icons';
-
-import logo from '../../assets/images/logo.webp';
 import { Link, useNavigate } from 'react-router-dom';
-import { Avatar, Dropdown } from 'antd';
+import { Avatar, Button, Dropdown } from 'antd';
+import {
+    UserOutlined,
+    ShoppingOutlined,
+    LogoutOutlined,
+    ShoppingCartOutlined,
+    SearchOutlined,
+} from '@ant-design/icons';
 
 import { requestLogout, requestSearch } from '../../config/request';
-
-import { UserOutlined, ShoppingOutlined, LogoutOutlined, ShoppingCartOutlined } from '@ant-design/icons';
-
 import { useStore } from '../../hooks/userStore';
 import { useEffect, useState } from 'react';
 
 import useDebounce from '../../hooks/useDebounce';
 import type { Product } from '../../types/product';
+import { Logo } from '../Logo/Logo';
+import { ThemeToggle } from '../ThemeToggle/ThemeToggle';
 
 const cx = classNames.bind(styles);
+const priceFormat = new Intl.NumberFormat('vi-VN');
+
 function Header() {
     const { dataUser, dataCart, category } = useStore();
 
@@ -26,6 +30,7 @@ function Header() {
 
     const [valueSearch, setValueSearch] = useState('');
     const [dataSearch, setDataSearch] = useState<Product[]>([]);
+    const [searchLoading, setSearchLoading] = useState(false);
 
     const debound = useDebounce(valueSearch, 800);
 
@@ -34,6 +39,7 @@ function Header() {
         // trước đây kết quả về muộn ghi đè kết quả của từ khoá mới hơn.
         let cancelled = false;
         const fetchSearch = async () => {
+            setSearchLoading(true);
             try {
                 const res = await requestSearch(debound);
                 if (cancelled) return;
@@ -42,6 +48,8 @@ function Header() {
                 if (cancelled) return;
                 console.error('Failed to search products:', error);
                 setDataSearch([]);
+            } finally {
+                if (!cancelled) setSearchLoading(false);
             }
         };
         if (debound === '') return;
@@ -86,15 +94,14 @@ function Header() {
     return (
         <div className={cx('wrapper')}>
             <div className={cx('inner')}>
-                <div>
-                    <Link to="/">
-                        <img src={logo} alt="logo" />
-                    </Link>
-                </div>
+                <Link to="/" className={cx('brand')} aria-label="LuxTime - về trang chủ" data-testid="header-brand">
+                    <Logo collapseOnMobile />
+                </Link>
 
-                <div className={cx('search-box')}>
+                <div className={cx('search-box')} role="search">
                     <select
                         aria-label="Lọc theo danh mục"
+                        data-testid="header-category-select"
                         onChange={(e) => setIdCategory(e.target.value)}
                     >
                         <option value="all">Tất cả sản phẩm</option>
@@ -104,25 +111,36 @@ function Header() {
                             </option>
                         ))}
                     </select>
-                    <input type="search" aria-label="Tìm kiếm sản phẩm" placeholder="Tìm kiếm" onChange={(e) => setValueSearch(e.target.value)} />
+                    <input
+                        type="search"
+                        aria-label="Tìm kiếm sản phẩm"
+                        data-testid="header-search-input"
+                        placeholder="Tìm kiếm đồng hồ"
+                        onChange={(e) => setValueSearch(e.target.value)}
+                    />
                     {valueSearch && (
                         <div className={cx('search-result-wrapper')}>
-                            {dataSearch.length > 0 ? (
+                            {searchLoading ? (
+                                <div className={cx('search-result-empty')}>Đang tìm...</div>
+                            ) : dataSearch.length > 0 ? (
                                 <div className={cx('search-result')}>
                                     {dataSearch.map((item) => (
-                                        // TODO(ts): BUG-25 bug có sẵn — sản phẩm chỉ có `_id`, không có `id`, nên `key` luôn undefined (React cảnh báo key) (chưa sửa trong đợt migrate)
-                                        // @ts-expect-error
-                                        <Link id={cx('search-result-item')} to={`/product/${item._id}`} key={item.id}>
+                                        <Link
+                                            className={cx('search-result-link')}
+                                            to={`/product/${item._id}`}
+                                            key={item._id}
+                                            data-testid="header-search-result"
+                                        >
                                             <div className={cx('search-result-item')}>
                                                 <img
                                                     src={`${import.meta.env.VITE_URL_IMAGE_API}${
                                                         item.images.split(',')[0]
                                                     }`}
-                                                    alt=""
+                                                    alt={item.nameProduct}
                                                 />
                                                 <div className={cx('search-result-item-info')}>
                                                     <h3>{item.nameProduct}</h3>
-                                                    <p>{item.price.toLocaleString('vi-VN')}đ</p>
+                                                    <p>{priceFormat.format(item.price)}đ</p>
                                                 </div>
                                             </div>
                                         </Link>
@@ -133,48 +151,48 @@ function Header() {
                             )}
                         </div>
                     )}
-                    <button type="button" aria-label="Tìm kiếm" onClick={onNavigate}>
-                        <FontAwesomeIcon icon={faSearch} aria-hidden="true" />
+                    <button type="button" aria-label="Tìm kiếm" data-testid="header-search-button" onClick={onNavigate}>
+                        <SearchOutlined aria-hidden="true" />
                     </button>
                 </div>
 
                 <div className={cx('auth-box')}>
+                    <ThemeToggle />
                     {!dataUser._id ? (
                         <>
                             <Link to="/login">
-                                <button className={cx('button-login')}>Đăng nhập</button>
+                                <Button data-testid="header-login">Đăng nhập</Button>
                             </Link>
                             <Link to="/register">
-                                <button className={cx('button-register')}>Đăng ký</button>
+                                <Button type="primary" data-testid="header-register">
+                                    Đăng ký
+                                </Button>
                             </Link>
                         </>
                     ) : (
-                        <div style={{ display: 'flex', alignItems: 'center' }}>
-                            <Link id={cx('link')} to="/cart">
-                                <div className={cx('cart-box')}>
-                                    <ShoppingCartOutlined style={{ fontSize: '18px' }} /> Giỏ hàng (
+                        <>
+                            <Link to="/cart" data-testid="header-cart">
+                                <span className={cx('cart-box')}>
+                                    <ShoppingCartOutlined aria-hidden="true" />
+                                    <span className={cx('cart-label')}>Giỏ hàng</span> (
                                     {dataCart?.cartItems?.length || 0})
-                                </div>
+                                </span>
                             </Link>
-                            <Dropdown menu={{ items }} placement="bottomRight" arrow>
-                                <div className={cx('user-avatar')}>
+                            <Dropdown menu={{ items }} placement="bottomRight" arrow trigger={['click']}>
+                                <button
+                                    type="button"
+                                    className={cx('user-avatar')}
+                                    aria-label="Menu tài khoản"
+                                    data-testid="header-user-menu"
+                                >
                                     {dataUser.avatar ? (
-                                        <Avatar src={dataUser.avatar} size={40} />
+                                        <Avatar src={dataUser.avatar} size={40} alt="Ảnh đại diện" />
                                     ) : (
-                                        <Avatar
-                                            size={40}
-                                            icon={<UserOutlined />}
-                                            style={{
-                                                backgroundColor: 'var(--color-secondary)',
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                justifyContent: 'center',
-                                            }}
-                                        />
+                                        <Avatar size={40} icon={<UserOutlined />} className={cx('avatar-fallback')} />
                                     )}
-                                </div>
+                                </button>
                             </Dropdown>
-                        </div>
+                        </>
                     )}
                 </div>
             </div>

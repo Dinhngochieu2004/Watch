@@ -92,7 +92,7 @@ const Blog = () => {
         <Card
             hoverable
             className="group overflow-hidden border-0 shadow-lg hover:shadow-2xl transition-all duration-500 transform hover:-translate-y-2"
-            bodyStyle={{ padding: 0 }}
+            styles={{ body: { padding: 0 } }}
         >
             <div className="relative overflow-hidden">
                 <img
@@ -101,7 +101,7 @@ const Blog = () => {
                     className="w-full h-96 object-cover transition-transform duration-700 group-hover:scale-110"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                <Badge.Ribbon text="Nổi bật" color="#1c1917" className="opacity-90">
+                <Badge.Ribbon text="Nổi bật" color="var(--color-primary)" className="opacity-90">
                     <div />
                 </Badge.Ribbon>
             </div>
@@ -148,7 +148,7 @@ const Blog = () => {
         <Card
             hoverable
             className="group overflow-hidden border-0 shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
-            bodyStyle={{ padding: 0 }}
+            styles={{ body: { padding: 0 } }}
         >
             <div className="relative overflow-hidden">
                 <img
@@ -202,10 +202,10 @@ const Blog = () => {
                 {/* Header Section */}
                 <div className="text-center mb-16">
                     <div className="inline-block mb-4">
-                        <Badge.Ribbon text="Mới nhất" color="#a16207">
-                            <div className="bg-white px-6 py-2 rounded-lg shadow-sm">
+                        <Badge.Ribbon text="Mới nhất" color="var(--color-accent)">
+                            <div className="bg-card px-6 py-2 rounded-lg shadow-sm">
                                 <Title
-                                    level={1}
+                                    level={2}
                                     className="mb-0 text-primary font-bold"
                                 >
                                     Tin Tức & Bài Viết
@@ -240,7 +240,7 @@ const Blog = () => {
                         <Link to="/blogs">
                             <Button
                                 size="large"
-                                className="bg-white border-2 border-accent text-accent hover:bg-accent hover:text-white transition-all duration-300 px-8 py-2 h-auto font-semibold"
+                                className="bg-card border-2 border-accent text-accent hover:bg-accent hover:text-on-accent transition-all duration-300 px-8 py-2 h-auto font-semibold"
                             >
                                 Xem tất cả bài viết
                                 <ArrowRightOutlined />

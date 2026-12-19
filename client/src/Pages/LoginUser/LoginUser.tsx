@@ -1,8 +1,6 @@
 import classNames from 'classnames/bind';
 import styles from './LoginUser.module.scss';
 
-import Header from '../../Components/Header/Header';
-import Footer from '../../Components/Footer/Footer';
 
 import { GoogleOAuthProvider, GoogleLogin, type CredentialResponse } from '@react-oauth/google';
 
@@ -10,7 +8,8 @@ import { UserOutlined, LockOutlined } from '@ant-design/icons';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { Form, Input, Button, Row, Col, message } from 'antd';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { Logo } from '../../Components/Logo/Logo';
 
 import { requestLogin, requestLoginGoogle } from '../../config/request';
 
@@ -27,8 +26,10 @@ function LoginUser() {
     }, []);
 
     const navigate = useNavigate();
+    const [submitting, setSubmitting] = useState(false);
 
     const onFinish = async (values: LoginValues) => {
+        setSubmitting(true);
         try {
             await requestLogin(values);
             message.success('Đăng nhập thành công!');
@@ -38,6 +39,8 @@ function LoginUser() {
             }, 1000);
         } catch (error) {
             message.error(error.response?.data?.message || 'Đăng nhập thất bại!');
+        } finally {
+            setSubmitting(false);
         }
     };
 
@@ -61,13 +64,12 @@ function LoginUser() {
 
     return (
         <div className={cx('wrapper')}>
-            <header>
-                <Header />
-            </header>
-
-            <main className={cx('main')}>
+            <div className={cx('main')}>
+                <div className={cx('brand')}>
+                    <Logo />
+                </div>
                 <Form name="login-form" className={cx('login-form')} onFinish={onFinish}>
-                    <h2>Đăng nhập</h2>
+                    <h1>Đăng nhập</h1>
                     <Form.Item
                         name="email"
                         rules={[
@@ -81,7 +83,7 @@ function LoginUser() {
                             },
                         ]}
                     >
-                        <Input prefix={<UserOutlined />} placeholder="Email" size="large" />
+                        <Input prefix={<UserOutlined />} placeholder="Email" size="large" autoComplete="email" data-testid="login-email" />
                     </Form.Item>
 
                     <Form.Item
@@ -93,18 +95,37 @@ function LoginUser() {
                             },
                         ]}
                     >
-                        <Input.Password prefix={<LockOutlined />} placeholder="Mật khẩu" size="large" />
+                        <Input.Password
+                            prefix={<LockOutlined />}
+                            placeholder="Mật khẩu"
+                            size="large"
+                            autoComplete="current-password"
+                            data-testid="login-password"
+                        />
                     </Form.Item>
 
                     <Form.Item>
-                        <Button type="primary" htmlType="submit" className={cx('login-button')} size="large" block>
+                        <Button
+                            type="primary"
+                            htmlType="submit"
+                            className={cx('login-button')}
+                            size="large"
+                            loading={submitting}
+                            data-testid="login-submit"
+                            block
+                        >
                             Đăng nhập
                         </Button>
                     </Form.Item>
 
-                    <GoogleOAuthProvider clientId={import.meta.env.VITE_CLIENT_ID}>
-                        <GoogleLogin onSuccess={handleSuccess} onError={() => console.log('Login Failed')} />
-                    </GoogleOAuthProvider>
+                    <div className={cx('google-box')}>
+                        <GoogleOAuthProvider clientId={import.meta.env.VITE_CLIENT_ID}>
+                            <GoogleLogin
+                                onSuccess={handleSuccess}
+                                onError={() => message.error('Đăng nhập bằng Google thất bại. Vui lòng thử lại!')}
+                            />
+                        </GoogleOAuthProvider>
+                    </div>
 
                     <div className={cx('form-footer')}>
                         <Row justify="space-between" align="middle">
@@ -124,11 +145,7 @@ function LoginUser() {
                         </Row>
                     </div>
                 </Form>
-            </main>
-
-            <footer>
-                <Footer />
-            </footer>
+            </div>
         </div>
     );
 }

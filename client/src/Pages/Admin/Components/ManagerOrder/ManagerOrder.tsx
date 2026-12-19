@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Table, Tag, Select, Button, Card, Typography, Space, Modal, Divider, Row, Col, message, Image } from 'antd';
-import type { ColumnsType } from 'antd/es/table';
+import type { TableColumnsType } from 'antd';
 import { requestGetOrderAdmin, requestUpdateOrderStatus } from '../../../../config/request';
 import type { AdminOrder, OrderStatus } from '../../../../types/order';
 import type { Product } from '../../../../types/product';
@@ -8,9 +8,13 @@ import type { Product } from '../../../../types/product';
 const { Title, Text } = Typography;
 const { Option } = Select;
 
+// Đơn đã giao/đã hủy là trạng thái cuối, server từ chối mọi thay đổi.
+const isFinal = (status: string) => status === 'delivered' || status === 'cancelled';
+
 function ManagerOrder() {
     const [orders, setOrders] = useState<AdminOrder[]>([]);
     const [loading, setLoading] = useState(true);
+    const [pager, setPager] = useState({ page: 1, pageSize: 10, total: 0 });
     const [selectedOrder, setSelectedOrder] = useState<AdminOrder | null>(null);
     const [isModalVisible, setIsModalVisible] = useState(false);
 
@@ -18,11 +22,12 @@ function ManagerOrder() {
         fetchOrders();
     }, []);
 
-    const fetchOrders = async () => {
+    const fetchOrders = async (page = pager.page, pageSize = pager.pageSize) => {
         try {
             setLoading(true);
-            const response = await requestGetOrderAdmin();
-            setOrders(response?.metadata ?? []);
+            const response = await requestGetOrderAdmin(page, pageSize);
+            setOrders(response?.metadata?.items ?? []);
+            setPager({ page, pageSize, total: response?.metadata?.total ?? 0 });
             setLoading(false);
         } catch (error) {
             console.error('Error fetching orders:', error);
@@ -49,7 +54,8 @@ function ManagerOrder() {
             }
         } catch (error) {
             console.error('Error updating order status:', error);
-            message.error('Không thể cập nhật trạng thái đơn hàng');
+            const serverMessage = (error as { response?: { data?: { message?: string } } })?.response?.data?.message;
+            message.error(serverMessage ?? 'Không thể cập nhật trạng thái đơn hàng');
         }
     };
 
@@ -117,7 +123,7 @@ function ManagerOrder() {
         return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(price);
     };
 
-    const columns: ColumnsType<AdminOrder> = [
+    const columns: TableColumnsType<AdminOrder> = [
         {
             title: 'Mã đơn hàng',
             dataIndex: '_id',
@@ -165,6 +171,7 @@ function ManagerOrder() {
                         value={record.status}
                         style={{ width: 150 }}
                         size="small"
+                        disabled={isFinal(record.status)}
                         onChange={(value) => handleStatusChange(record._id, value)}
                     >
                         <Option value="pending">Chờ xác nhận</Option>
@@ -178,7 +185,7 @@ function ManagerOrder() {
         },
     ];
 
-    const orderItemColumns: ColumnsType<Product> = [
+    const orderItemColumns: TableColumnsType<Product> = [
         {
             title: 'Hình ảnh',
             dataIndex: 'images',
@@ -211,14 +218,21 @@ function ManagerOrder() {
                     dataSource={orders}
                     rowKey="_id"
                     loading={loading}
-                    pagination={{ pageSize: 10 }}
+                    pagination={{
+                        current: pager.page,
+                        pageSize: pager.pageSize,
+                        total: pager.total,
+                        showSizeChanger: true,
+                        onChange: (page, pageSize) => fetchOrders(page, pageSize),
+                    }}
+                    scroll={{ x: 'max-content' }}
                     locale={{ emptyText: 'Không có dữ liệu' }}
                 />
             </Card>
 
             <Modal
                 title="Chi tiết đơn hàng"
-                visible={isModalVisible}
+                open={isModalVisible}
                 onCancel={handleModalClose}
                 footer={null}
                 width={800}
@@ -306,6 +320,7 @@ function ManagerOrder() {
                                 <Select
                                     value={selectedOrder.status}
                                     style={{ width: 200 }}
+                                    disabled={isFinal(selectedOrder.status)}
                                     onChange={(value) => handleStatusChange(selectedOrder._id, value)}
                                 >
                                     <Option value="pending">Chờ xác nhận</Option>

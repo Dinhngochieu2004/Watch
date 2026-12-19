@@ -14,6 +14,7 @@ export default defineConfig({
             },
         },
         fileParallelism: false,
+        coverage: { provider: 'v8', include: ['src/**/*.ts'] },
         testTimeout: 30000,
         hookTimeout: 120000,
     },

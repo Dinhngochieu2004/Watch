@@ -72,7 +72,6 @@ export class ApiClient {
     async refreshToken() {
         try {
             await requestRefreshToken();
-            console.log('Token refreshed successfully');
         } catch (error) {
             console.error('Failed to refresh token:', error);
             throw error;

@@ -1,6 +1,6 @@
 import './shims/slow-buffer';
 import { logger } from './utils/logger';
-import express, { Request, Response, NextFunction } from 'express';
+import express, { type Request, type Response, NextFunction } from 'express';
 const app = express();
 const port = process.env.PORT;
 import 'dotenv/config';
@@ -13,18 +13,29 @@ import bodyParser from 'body-parser';
 import rateLimit from 'express-rate-limit';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
-import path from 'path';
+import path from 'node:path';
 
 import route from './routes/index';
 import connectDB from './config/connectDB';
 import { errorHandler } from './core/errorHandler';
 import { askQuestion } from './utils/chatbot';
+import helmet from 'helmet';
+import { startCartExpiry } from './services/cartExpiry.service';
 
 connectDB();
 
 // Chạy sau nginx: tin X-Forwarded-For của một tầng proxy, nếu không rate limit
 // sẽ coi mọi khách là cùng một IP và khóa chung tất cả.
 app.set('trust proxy', 1);
+
+// HSTS + các header bảo mật chuẩn. Ảnh /uploads được client (origin khác) nhúng nên phải cho cross-origin.
+app.use(
+    helmet({
+        crossOriginResourcePolicy: { policy: 'cross-origin' },
+        contentSecurityPolicy: false,
+        hsts: { maxAge: 15552000, includeSubDomains: true },
+    }),
+);
 
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
@@ -69,4 +80,5 @@ initSocket(server);
 
 server.listen(port, () => {
     logger.info(`listen running on port ${port}`);
+    startCartExpiry();
 });

@@ -1,12 +1,13 @@
 // General Page Layout
 .checkout-page {
-    background-color: var(--color-muted); // Light grey background for the whole page
+    background-color: var(--color-background);
 }
 
 .checkout-container {
-    width: 90%;
+    width: 100%;
+    max-width: 1280px;
     margin: 0 auto;
-    padding: 40px 20px;
+    padding: var(--spacing-xl) var(--spacing-md);
 }
 
 .checkout-title {
@@ -20,9 +21,9 @@
 .info-section,
 .order-section {
     background-color: var(--color-card);
-    padding: 30px;
-    border-radius: 12px;
-    box-shadow: 0 4px 20px rgb(28 25 23 / 0.05);
+    padding: var(--spacing-lg);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
     height: 100%;
 }
 
@@ -132,7 +133,7 @@
 
     &:hover {
         border-color: var(--color-accent);
-        box-shadow: 0 2px 8px rgb(161 98 7 / 0.1);
+        box-shadow: var(--shadow-card);
     }
 
     // Ant Design override for selected state
@@ -151,6 +152,31 @@
 .payment-label {
     font-weight: 500;
     color: var(--color-foreground);
+}
+
+.payment-icon {
+    font-size: 24px;
+    color: var(--color-secondary);
+
+    &.accent {
+        color: var(--color-accent);
+    }
+}
+
+.payment-space,
+.full-width {
+    width: 100%;
+
+    // AutoComplete bọc Input trong .ant-select nên Input thừa hưởng font nhỏ hơn
+    // của Select; ép lại để ô địa chỉ cao bằng các ô size="large" khác.
+    :global(.ant-input-affix-wrapper-lg) {
+        padding-block: 10px;
+
+        :global(.ant-input) {
+            font-size: 18px; // = fontSizeLG của theme (buildAntdTheme)
+            line-height: 26px;
+        }
+    }
 }
 
 // Submit Button

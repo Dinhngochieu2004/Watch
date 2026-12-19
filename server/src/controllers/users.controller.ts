@@ -1,4 +1,4 @@
-import { Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import modelUser from '../models/users.model';
 import modelApiKey from '../models/apiKey.model';
 
@@ -13,6 +13,7 @@ import bcrypt from 'bcrypt';
 
 
 import { logger } from '../utils/logger';
+import { parsePagination, requireObjectId } from '../utils/validate';
 import { BadRequestError } from '../core/error.response';
 import { Created, OK } from '../core/success.response';
 
@@ -41,7 +42,7 @@ class controllerUser {
         const user = await modelUser.findOne({ email });
         if (user) {
             throw new BadRequestError('Người dùng đã tồn tại');
-        } else {
+        }
             const saltRounds = 10;
             const salt = bcrypt.genSaltSync(saltRounds);
             const passwordHash = bcrypt.hashSync(password, salt);
@@ -79,7 +80,6 @@ class controllerUser {
                 maxAge: 7 * 24 * 60 * 60 * 1000, // 7 ngày
             });
             new Created({ message: 'Đăng ký thành công', metadata: { token, refreshToken } }).send(res);
-        }
     }
 
     async loginGoogle(req: Request, res: Response) {
@@ -427,12 +427,22 @@ class controllerUser {
 
     async findAllUser(req: Request, res: Response) {
         // Không trả hash mật khẩu cho client, kể cả cho admin
-        const users = await modelUser.find({ deletedAt: null }).select('-password');
-        new OK({ message: 'Lấy tất cả người dùng thành công', metadata: users }).send(res);
+        const { page, pageSize, skip } = parsePagination(req.query);
+        const filter = { deletedAt: null };
+        const [items, total] = await Promise.all([
+            modelUser.find(filter).select('-password').sort({ createdAt: -1 }).skip(skip).limit(pageSize),
+            modelUser.countDocuments(filter),
+        ]);
+        new OK({
+            message: 'Lấy tất cả người dùng thành công',
+            metadata: { items, total, page, pageSize },
+        }).send(res);
     }
 
     async updateUserAdmin(req: Request, res: Response) {
-        const { id, isAdminUser } = req.body;
+        const { isAdminUser } = req.body;
+        const id = requireObjectId(req.body.id, 'Mã người dùng');
+        if (typeof isAdminUser !== 'boolean') throw new BadRequestError('Quyền không hợp lệ');
         if (!isAdminUser && String(id) === req.user!.id) {
             // Tự hạ quyền chính mình có thể làm hệ thống không còn admin nào
             throw new BadRequestError('Không thể tự gỡ quyền admin của chính mình');

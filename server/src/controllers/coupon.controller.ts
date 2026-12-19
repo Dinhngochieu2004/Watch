@@ -1,21 +1,29 @@
-import { Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import modelCoupon from '../models/coupon.model';
 import { logger } from '../utils/logger';
+import { BadRequestError } from '../core/error.response';
+import { requireDate, requireNumber, requireObjectId, requireString } from '../utils/validate';
+
+// Dùng chung cho create/update: coupon sai (giảm âm, ngày ngược) làm hỏng giá đơn hàng.
+function parseCouponFields(body: Record<string, unknown>) {
+    // discount là số tiền VND trừ thẳng vào đơn (xem applyDiscount), không phải phần trăm.
+    const discount = requireNumber(body.discount, 'Mức giảm', { min: 1 });
+    const startDate = requireDate(body.startDate, 'Ngày bắt đầu');
+    const endDate = requireDate(body.endDate, 'Ngày kết thúc');
+    if (endDate <= startDate) throw new BadRequestError('Ngày kết thúc phải sau ngày bắt đầu');
+    return {
+        nameCoupon: requireString(body.nameCoupon, 'Tên mã'),
+        discount,
+        quantity: requireNumber(body.quantity, 'Số lượng', { min: 1, integer: true }),
+        minPrice: requireNumber(body.minPrice, 'Giá tối thiểu', { min: 1 }),
+        startDate,
+        endDate,
+    };
+}
 
 class controllerCoupon {
     async createCoupon(req: Request, res: Response) {
-        const { nameCoupon, discount, quantity, startDate, endDate, minPrice } = req.body;
-        if (!nameCoupon || !discount || !quantity || !startDate || !endDate || !minPrice) {
-            return res.status(400).json({ message: 'Vui lòng nhập đầy đủ thông tin' });
-        }
-        const newCoupon = new modelCoupon({
-            nameCoupon,
-            discount,
-            quantity,
-            startDate,
-            endDate,
-            minPrice,
-        });
+        const newCoupon = new modelCoupon(parseCouponFields(req.body));
         await newCoupon.save();
         return res.status(201).json({ message: 'Tạo mã giảm giá thành công' });
     }
@@ -49,16 +57,13 @@ class controllerCoupon {
     }
 
     async updateCoupon(req: Request, res: Response) {
-        const { _id, nameCoupon, discount, quantity, startDate, endDate, minPrice, productUsed } = req.body;
-        await modelCoupon.findByIdAndUpdate(_id, {
-            nameCoupon,
-            discount,
-            quantity,
-            startDate,
-            endDate,
-            minPrice,
-            productUsed,
-        });
+        const { productUsed } = req.body;
+        const _id = requireObjectId(req.body._id, 'Mã giảm giá');
+        const found = await modelCoupon.findOneAndUpdate(
+            { _id, deletedAt: null },
+            { ...parseCouponFields(req.body), productUsed },
+        );
+        if (!found) throw new BadRequestError('Mã giảm giá không tồn tại');
         return res.status(200).json({ message: 'Cập nhật mã giảm giá thành công' });
     }
 }

@@ -1,32 +1,59 @@
+import { theme as antdThemeApi } from 'antd';
 import type { ThemeConfig } from 'antd';
 
+export type ThemeMode = 'light' | 'dark';
+
+const cssVar = (name: string): string => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
 /**
- * Map antd sang design token LuxTime (xem design-system/luxtime/MASTER.md).
- * Giữ hex literal vì antd đọc giá trị lúc chạy, không đọc được CSS variable.
+ * Dựng ThemeConfig của antd từ các biến CSS trong App.css (nguồn token duy nhất).
+ * antd đọc giá trị lúc chạy và không đọc được CSS variable, nên phải đọc lại ở đây.
+ * Gọi sau khi data-theme đã được gán lên <html>.
  */
-export const antdTheme: ThemeConfig = {
-    token: {
-        colorPrimary: '#a16207',
-        colorLink: '#a16207',
-        colorInfo: '#a16207',
-        colorError: '#dc2626',
-        colorSuccess: '#15803d',
-        colorText: '#0c0a09',
-        colorTextSecondary: '#57534e',
-        // Mặc định của antd là rgba(0,0,0,.45) và rgba(0,0,0,.25): 2.6:1 và 2.0:1, dưới ngưỡng AA.
-        colorTextDescription: '#57534e',
-        colorTextPlaceholder: '#78716c',
-        colorBorder: '#d6d3d1',
-        colorBgContainer: '#ffffff',
-        colorBgLayout: '#fafaf9',
-        borderRadius: 4,
-        fontFamily: "'Montserrat', system-ui, sans-serif",
-        fontSize: 15,
-        controlHeight: 40,
-    },
-    components: {
-        Button: { fontWeight: 500, primaryShadow: 'none' },
-        Card: { headerFontSize: 18 },
-        Table: { headerBg: '#f5f5f4', headerColor: '#1c1917' },
-    },
-};
+export function buildAntdTheme(mode: ThemeMode): ThemeConfig {
+    const accent = cssVar('--color-accent');
+    const card = cssVar('--color-card');
+    const muted = cssVar('--color-muted');
+    return {
+        algorithm: mode === 'dark' ? antdThemeApi.darkAlgorithm : antdThemeApi.defaultAlgorithm,
+        token: {
+            colorPrimary: accent,
+            colorLink: accent,
+            colorInfo: accent,
+            colorError: cssVar('--color-destructive'),
+            colorSuccess: cssVar('--color-success'),
+            colorText: cssVar('--color-foreground'),
+            colorTextSecondary: cssVar('--color-muted-foreground'),
+            // Mặc định của antd (rgba .45/.25) dưới ngưỡng AA; ép về token đạt AA.
+            colorTextDescription: cssVar('--color-muted-foreground'),
+            colorTextPlaceholder: cssVar('--color-placeholder'),
+            colorBorder: cssVar('--color-border-strong'),
+            colorBorderSecondary: cssVar('--color-border'),
+            // Chữ trên nền đặc (nút primary, Tag có màu, Ribbon): trắng ở sáng, tối đậm ở chế độ tối.
+            colorTextLightSolid: cssVar('--color-on-accent'),
+            colorBgContainer: card,
+            colorBgElevated: card,
+            colorBgLayout: cssVar('--color-background'),
+            borderRadius: 8,
+            fontFamily: cssVar('--font-body'),
+            fontSize: 15,
+            controlHeight: 40,
+        },
+        components: {
+            Button: { fontWeight: 500, primaryShadow: 'none' },
+            Card: { headerFontSize: 18 },
+            Table: { headerBg: muted, headerColor: cssVar('--color-primary') },
+            // colorTextLightSolid bị đặt tối ở chế độ tối nên mục menu "dark" mặc định thành chữ tối trên nền tối
+            // (tương phản ~1.2). Ghi đè bằng token của theme để đạt AA ở cả hai chế độ.
+            Layout: { siderBg: card, lightSiderBg: card },
+            Menu: {
+                darkItemBg: card,
+                darkSubMenuItemBg: card,
+                darkItemColor: cssVar('--color-muted-foreground'),
+                darkItemHoverColor: cssVar('--color-foreground'),
+                darkItemSelectedColor: cssVar('--color-foreground'),
+                darkItemSelectedBg: muted,
+            },
+        },
+    };
+}

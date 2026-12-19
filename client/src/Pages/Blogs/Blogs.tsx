@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Typography, Card, Skeleton, Pagination, Input, Select, Tag, Button, Empty, Breadcrumb } from 'antd';
+import { Typography, Card, Skeleton, Pagination, Input, Select, Tag, Button, Empty, Breadcrumb, Alert } from 'antd';
 import {
     CalendarOutlined,
     EyeOutlined,
@@ -8,8 +8,6 @@ import {
     HomeOutlined,
     BookOutlined,
 } from '@ant-design/icons';
-import Footer from '../../Components/Footer/Footer';
-import Header from '../../Components/Header/Header';
 import { requestGetAllBlog } from '../../config/request';
 import { Link } from 'react-router-dom';
 import type { Blog } from '../../types/blog';
@@ -22,6 +20,7 @@ const URL_IMAGE = import.meta.env.VITE_URL_IMAGE_API;
 function Blogs() {
     const [blogs, setBlogs] = useState<Blog[]>([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(false);
     const [currentPage, setCCurrentPage] = useState(1);
     const [searchTerm, setSearchTerm] = useState('');
     const [sortBy, setSortBy] = useState('newest');
@@ -32,6 +31,7 @@ function Blogs() {
         const fetchBlogs = async () => {
             try {
                 setLoading(true);
+                setError(false);
                 const response = await requestGetAllBlog();
                 // Thân phản hồi thiếu metadata thì giữ mảng rỗng, không để blogs.filter nổ.
                 const list = response?.metadata ?? [];
@@ -39,6 +39,7 @@ function Blogs() {
                 setFilteredBlogs(list);
             } catch (error) {
                 console.error('Failed to fetch blogs:', error);
+                setError(true);
             } finally {
                 setLoading(false);
             }
@@ -91,7 +92,7 @@ function Blogs() {
         <Card
             hoverable
             className="group overflow-hidden border-0 shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 h-full"
-            bodyStyle={{ padding: 0 }}
+            styles={{ body: { padding: 0 } }}
         >
             <div className="relative overflow-hidden">
                 <img
@@ -101,7 +102,7 @@ function Blogs() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <div className="absolute top-4 left-4">
-                    <Tag color="#a16207" className="text-xs font-medium">
+                    <Tag color="var(--color-accent)" className="text-xs font-medium">
                         Tin tức
                     </Tag>
                 </div>
@@ -159,11 +160,7 @@ function Blogs() {
 
     return (
         <div className="min-h-screen bg-background">
-            <header>
-                <Header />
-            </header>
-
-            <main className="pt-20">
+            <div className="pt-6">
                 {/* Hero Section */}
 
                 <div className="container mx-auto px-4 ">
@@ -175,7 +172,9 @@ function Blogs() {
                                 title: (
                                     <>
                                         <HomeOutlined />
-                                        <span className="ml-1">Trang chủ</span>
+                                        <Link to="/" className="ml-1">
+                                            Trang chủ
+                                        </Link>
                                     </>
                                 ),
                             },
@@ -190,12 +189,16 @@ function Blogs() {
                         ]}
                     />
 
+                    <h1 className="section-title">Tin tức</h1>
+
                     {/* Filter and Search Section */}
-                    <div className="bg-white rounded-lg shadow-sm p-6 mb-8">
+                    <div className="bg-card border border-border rounded-lg shadow-sm p-6 mb-8">
                         <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
                             <div className="flex-1 max-w-[28rem]">
                                 <Search
                                     placeholder="Tìm kiếm bài viết..."
+                                    aria-label="Tìm kiếm bài viết"
+                                    data-testid="blogs-search"
                                     allowClear
                                     size="large"
                                     prefix={<SearchOutlined />}
@@ -207,7 +210,14 @@ function Blogs() {
 
                             <div className="flex items-center gap-4">
                                 <Text className="text-muted-foreground whitespace-nowrap">Sắp xếp theo:</Text>
-                                <Select value={sortBy} onChange={setSortBy} size="large" style={{ width: 150 }}>
+                                <Select
+                                    value={sortBy}
+                                    onChange={setSortBy}
+                                    size="large"
+                                    className="w-[150px]"
+                                    aria-label="Sắp xếp bài viết"
+                                    data-testid="blogs-sort"
+                                >
                                     <Option value="newest">Mới nhất</Option>
                                     <Option value="oldest">Cũ nhất</Option>
                                     <Option value="title">Tên A-Z</Option>
@@ -221,7 +231,7 @@ function Blogs() {
                                 bài viết
                             </Text>
                             {searchTerm && (
-                                <Tag closable onClose={() => setSearchTerm('')} color="#a16207">
+                                <Tag closable onClose={() => setSearchTerm('')} color="var(--color-accent)">
                                     Tìm kiếm: "{searchTerm}"
                                 </Tag>
                             )}
@@ -233,7 +243,7 @@ function Blogs() {
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                             {[...Array(9)].map((_, index) => (
                                 <Card key={index} className="overflow-hidden">
-                                    <Skeleton.Image style={{ width: '100%', height: 224 }} />
+                                    <Skeleton.Image active className="!w-full !h-56" />
                                     <div className="p-6">
                                         <Skeleton active paragraph={{ rows: 3 }} />
                                     </div>
@@ -242,8 +252,23 @@ function Blogs() {
                         </div>
                     )}
 
+                    {/* Error State */}
+                    {!loading && error && (
+                        <Alert
+                            type="error"
+                            showIcon
+                            className="mb-8"
+                            message="Không thể tải danh sách bài viết."
+                            action={
+                                <Button type="link" data-testid="blogs-retry" onClick={() => window.location.reload()}>
+                                    Tải lại
+                                </Button>
+                            }
+                        />
+                    )}
+
                     {/* Empty State */}
-                    {!loading && filteredBlogs.length === 0 && (
+                    {!loading && !error && filteredBlogs.length === 0 && (
                         <div className="text-center py-20">
                             <Empty
                                 image={Empty.PRESENTED_IMAGE_SIMPLE}
@@ -257,7 +282,7 @@ function Blogs() {
                                     <Button
                                         type="primary"
                                         onClick={() => setSearchTerm('')}
-                                        className="bg-accent hover:bg-accent-hover"
+                                        data-testid="blogs-clear-filter"
                                     >
                                         Xóa bộ lọc
                                     </Button>
@@ -293,12 +318,7 @@ function Blogs() {
                         </>
                     )}
                 </div>
-            </main>
-
-            <footer>
-                <Footer />
-            </footer>
-
+            </div>
         </div>
     );
 }

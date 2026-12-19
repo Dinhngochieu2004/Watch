@@ -3,8 +3,8 @@ import { Table, Tag, Button, Modal, Rate, Input, message, Radio } from 'antd';
 import style from './OrderUser.module.scss';
 import classNames from 'classnames/bind';
 import { requestCancelOrder, requestGetOrderUser, requestCreatePreviewProduct } from '../../../config/request';
-import { StarOutlined, CloseCircleOutlined } from '@ant-design/icons';
-import type { ColumnsType } from 'antd/es/table';
+import { StarOutlined, CloseCircleOutlined, DollarOutlined, WalletOutlined, CreditCardOutlined } from '@ant-design/icons';
+import type { TableColumnsType } from 'antd';
 import type { UserOrder, UserOrderProduct } from '../../../types/order';
 
 const cx = classNames.bind(style);
@@ -106,7 +106,7 @@ function OrderUser() {
         }
     };
 
-    const columns: ColumnsType<OrderRow> = [
+    const columns: TableColumnsType<OrderRow> = [
         {
             title: 'Mã đơn hàng',
             dataIndex: '_id',
@@ -174,17 +174,17 @@ function OrderUser() {
             dataIndex: 'paymentMethod',
             key: 'paymentMethod',
             render: (method) => {
-                let icon = '💰';
+                let icon = <DollarOutlined aria-hidden="true" />;
 
                 if (method === 'MOMO') {
-                    icon = '📱';
+                    icon = <WalletOutlined aria-hidden="true" />;
                 } else if (method === 'VNPAY') {
-                    icon = '💳';
+                    icon = <CreditCardOutlined aria-hidden="true" />;
                 }
 
                 return (
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                        <span>{icon}</span> {method}
+                    <span className={cx('payment-method')}>
+                        {icon} {method}
                     </span>
                 );
             },
@@ -195,38 +195,34 @@ function OrderUser() {
             dataIndex: 'status',
             key: 'status',
             render: (status) => {
-                let color = '';
                 let text = '';
 
-                // Preset của antd (gold/blue/cyan/green/red) nằm ngoài bảng màu và chỉ đạt 2.76:1.
-                // Màu đặc của token cho chữ trắng từ 4.83:1 trở lên.
+                // Màu trạng thái đặt trong scss theo token (đạt AA ở cả chế độ sáng và tối).
                 switch (status) {
                     case 'pending':
-                        color = 'var(--color-accent)';
                         text = 'Chờ xác nhận';
                         break;
                     case 'confirmed':
-                        color = 'var(--color-secondary)';
                         text = 'Đã xác nhận';
                         break;
                     case 'shipped':
-                        color = 'var(--color-primary)';
                         text = 'Đang giao';
                         break;
                     case 'delivered':
-                        color = 'var(--color-success)';
                         text = 'Đã giao';
                         break;
                     case 'cancelled':
-                        color = 'var(--color-destructive)';
                         text = 'Đã huỷ';
                         break;
                     default:
-                        color = 'default';
                         text = status;
                 }
 
-                return <Tag color={color}>{text}</Tag>;
+                return (
+                    <Tag bordered={false} className={cx('status', `status-${status}`)}>
+                        {text}
+                    </Tag>
+                );
             },
             width: 140,
         },
@@ -236,7 +232,12 @@ function OrderUser() {
             render: (_, record) => {
                 if (record.status === 'delivered') {
                     return (
-                        <Button type="primary" onClick={() => showReviewModal(record)} icon={<StarOutlined />}>
+                        <Button
+                            type="primary"
+                            data-testid="order-review"
+                            onClick={() => showReviewModal(record)}
+                            icon={<StarOutlined />}
+                        >
                             Đánh giá
                         </Button>
                     );
@@ -245,6 +246,7 @@ function OrderUser() {
                         <Button
                             type="primary"
                             danger
+                            data-testid="order-cancel"
                             onClick={() => handleCancelOrder(record._id)}
                             icon={<CloseCircleOutlined />}
                         >
@@ -296,9 +298,7 @@ function OrderUser() {
                                                 src={`${import.meta.env.VITE_URL_IMAGE_API}${
                                                     item?.images?.split(',')[0]
                                                 }`}
-                                                // TODO(ts): BUG-29 bug có sẵn — sản phẩm trong đơn chỉ có `nameProduct`, không có `name`, nên `alt` luôn undefined (chưa sửa trong đợt migrate)
-                                                // @ts-expect-error
-                                                alt={item.name}
+                                                alt={item.nameProduct}
                                                 className={cx('product-thumbnail')}
                                             />
                                             <div className={cx('review-product-info')}>

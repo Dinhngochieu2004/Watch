@@ -1,5 +1,5 @@
 import mongoose, { Schema } from 'mongoose';
-import { ICoupon } from '../types/models';
+import type { ICoupon } from '../types/models';
 
 const modelCoupon = new Schema<ICoupon>(
     {

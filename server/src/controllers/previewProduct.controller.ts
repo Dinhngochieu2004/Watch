@@ -1,4 +1,4 @@
-import { Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import modelPreviewProduct from '../models/previewProduct.model';
 import { OK, Created } from '../core/success.response';
 import modelProduct from '../models/products.model';

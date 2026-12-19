@@ -1,15 +1,13 @@
-import { Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import modelCategory from '../models/category.model';
 import modelProduct from '../models/products.model';
 import { BadRequestError, ConflictRequestError, NotFoundError } from '../core/error.response';
 import { Created, OK } from '../core/success.response';
+import { requireObjectId, requireString } from '../utils/validate';
 
 class controllerCategory {
     async createCategory(req: Request, res: Response) {
-        const { name } = req.body;
-        if (!name) {
-            throw new BadRequestError('Vui lòng nhập đầy đủ thông tin');
-        }
+        const name = requireString(req.body.name, 'Tên danh mục');
         const category = await modelCategory.create({ name });
         new Created({
             message: 'Tạo danh mục thành công',
@@ -28,8 +26,10 @@ class controllerCategory {
     }
 
     async updateCategory(req: Request, res: Response) {
-        const { id, name } = req.body;
+        const id = requireObjectId(req.body.id, 'Mã danh mục');
+        const name = requireString(req.body.name, 'Tên danh mục');
         const category = await modelCategory.findOneAndUpdate({ _id: id, deletedAt: null }, { name }, { new: true });
+        if (!category) throw new NotFoundError('Danh mục không tồn tại');
         new OK({
             message: 'Cập nhật danh mục thành công',
             statusCode: 200,

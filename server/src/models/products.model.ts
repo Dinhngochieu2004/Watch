@@ -1,5 +1,5 @@
 import mongoose, { Schema } from 'mongoose';
-import { IProduct } from '../types/models';
+import type { IProduct } from '../types/models';
 
 const modelProduct = new Schema<IProduct>(
     {

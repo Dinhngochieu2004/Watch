@@ -1,8 +1,8 @@
-import { Request, Response, NextFunction } from 'express';
+import type { Request, Response, NextFunction } from 'express';
 import { BadUserRequestError, BadUser2RequestError } from '../core/error.response';
 import { verifyToken } from '../services/tokenSevices';
 import modelUser from '../models/users.model';
-import { AuthPayload } from '../types/auth';
+import type { AuthPayload } from '../types/auth';
 
 // TODO(ts): widened to Promise<any> because several handlers `return res.redirect(...)` or `return res.status(...).json(...)` which yields Promise<Response>; runtime is unchanged (the returned value is discarded via .catch(next))
 const asyncHandler = (fn: (req: Request, res: Response, next: NextFunction) => Promise<any>) => {

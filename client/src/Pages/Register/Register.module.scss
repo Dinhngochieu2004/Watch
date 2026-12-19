@@ -1,62 +1,40 @@
 .main {
-    width: 500px;
-    max-width: 100%;
-    min-width: 0;
-    margin: 30px auto;
-    padding: 20px;
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: var(--spacing-xl) var(--spacing-md);
     box-sizing: border-box;
 }
 
-.login-form {
-    background: rgba(255, 255, 255, 0.95);
-    padding: 32px;
-    border-radius: 16px;
-    box-shadow: 0 8px 32px rgb(28 25 23 / 0.1);
+.brand {
+    display: flex;
+    justify-content: center;
+    margin-bottom: var(--spacing-md);
+}
 
-    h2 {
+.login-form {
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    padding: var(--spacing-xl) var(--spacing-lg);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+
+    h1 {
         text-align: center;
-        margin-bottom: 24px;
-        color: var(--color-foreground);
+        margin: 0 0 var(--spacing-lg);
         font-size: 24px;
-        font-weight: 600;
     }
 
     :global {
-        .ant-input-affix-wrapper {
-            border-radius: 8px;
-            border: 1px solid var(--color-border);
-            transition: all 0.3s ease;
-
-            &:hover,
-            &:focus-within {
-                border-color: var(--color-secondary);
-                box-shadow: 0 0 0 2px rgb(161 98 7 / 0.1);
-            }
-        }
-
         .ant-input-prefix {
-            color: var(--color-secondary);
+            color: var(--color-muted-foreground);
         }
 
         .ant-btn-primary {
-            background: var(--color-accent);
-            border: none;
-            border-radius: 8px;
-            height: 45px;
+            height: 44px;
             font-size: 16px;
-            font-weight: 500;
-            margin-top: 16px;
-            transition: all 0.3s ease;
-
-            &:hover {
-                transform: translateY(-2px);
-                box-shadow: 0 4px 12px rgb(161 98 7 / 0.3);
-            }
-        }
-
-        .ant-form-item-explain-error {
-            margin-top: 4px;
-            color: var(--color-destructive);
+            font-weight: 600;
+            margin-top: var(--spacing-md);
         }
     }
 }
@@ -65,31 +43,26 @@
     width: 100%;
 }
 
-.form-footer {
-    margin-top: 16px;
+.google-box {
+    display: flex;
+    justify-content: center;
+}
 
-    .forgot-password {
-        color: var(--color-secondary);
-        transition: all 0.3s ease;
+.form-footer {
+    margin-top: var(--spacing-md);
+
+    .forgot-password,
+    .register-link {
+        color: var(--color-accent);
+        font-weight: 500;
 
         &:hover {
-            color: var(--color-primary);
+            color: var(--color-accent-hover);
             text-decoration: underline;
         }
     }
 
     .register-text {
         color: var(--color-muted-foreground);
-    }
-
-    .register-link {
-        color: var(--color-secondary);
-        font-weight: 500;
-        transition: all 0.3s ease;
-
-        &:hover {
-            color: var(--color-primary);
-            text-decoration: underline;
-        }
     }
 }

@@ -167,8 +167,8 @@ export const requestDeleteProduct = async (id: string) => {
     return res.data;
 };
 
-export const requestGetAllUser = async () => {
-    const res = await apiClient.get('/api/users');
+export const requestGetAllUser = async (page = 1, pageSize = 10) => {
+    const res = await apiClient.get('/api/users', { params: { page, pageSize } });
     return res.data;
 };
 
@@ -177,8 +177,8 @@ export const requestUpdateUserAdmin = async (data) => {
     return res.data;
 };
 
-export const requestGetOrderAdmin = async () => {
-    const res = await apiClient.get('/api/get-order-admin');
+export const requestGetOrderAdmin = async (page = 1, pageSize = 10) => {
+    const res = await apiClient.get('/api/get-order-admin', { params: { page, pageSize } });
     return res.data;
 };
 

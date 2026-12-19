@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Table, Button, Modal, Form, Input, Space, Popconfirm, message } from 'antd';
-import type { ColumnsType } from 'antd/es/table';
+import type { TableColumnsType } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import classNames from 'classnames/bind';
 import styles from './ManagerCategory.module.scss';
@@ -18,15 +18,14 @@ interface CategoryFormValues {
     name: string;
 }
 
-// Function for deleting category - would require backend route implementation
 const deleteCategory = async (id: string) => {
-    // This route would need to be implemented on the backend
     try {
         const res = await requestDeleteCategory(id);
         return res.data;
     } catch (error) {
-        console.error('Delete category API not implemented:', error);
-        message.warning('Chức năng xóa danh mục chưa được triển khai trên server');
+        // Server trả 409 khi danh mục còn sản phẩm: hiển thị đúng lý do thay vì báo "chưa triển khai"
+        const serverMessage = (error as { response?: { data?: { message?: string } } })?.response?.data?.message;
+        message.error(serverMessage ?? 'Xóa danh mục thất bại');
         throw error;
     }
 };
@@ -113,7 +112,7 @@ function ManagerCategory() {
     };
 
     // Table columns
-    const columns: ColumnsType<Category> = [
+    const columns: TableColumnsType<Category> = [
         {
             title: 'STT',
             dataIndex: 'index',
@@ -138,7 +137,7 @@ function ManagerCategory() {
                     </Button>
                     <Popconfirm
                         title="Xóa danh mục"
-                        description="Bạn có chắc chắn muốn xóa danh mục này? Tất cả sản phẩm thuộc danh mục này sẽ bị xóa"
+                        description="Bạn có chắc chắn muốn xóa danh mục này? Danh mục còn sản phẩm sẽ không xóa được"
                         onConfirm={() => handleDelete(record._id)}
                         okText="Xóa"
                         cancelText="Hủy"
@@ -185,6 +184,7 @@ function ManagerCategory() {
                         rules={[
                             {
                                 required: true,
+                                whitespace: true,
                                 message: 'Vui lòng nhập tên danh mục',
                             },
                         ]}

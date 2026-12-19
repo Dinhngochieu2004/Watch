@@ -59,7 +59,7 @@ const Chatbot = () => {
             {/* Chat Button */}
             <button
                 onClick={() => setIsOpen(true)}
-                className={`fixed bottom-25 right-6 w-16 h-16 bg-primary hover:bg-accent text-white rounded-full shadow-2xl hover:shadow-3xl transform hover:scale-110 transition-all duration-300 z-50 flex items-center justify-center group ${
+                className={`fixed bottom-25 right-6 w-16 h-16 bg-primary hover:bg-accent text-on-accent rounded-full shadow-2xl hover:shadow-3xl transform hover:scale-110 transition-all duration-300 z-50 flex items-center justify-center group ${
                     isOpen ? 'scale-0' : 'scale-100'
                 }`}
                 aria-label="Mở chat"
@@ -71,21 +71,21 @@ const Chatbot = () => {
 
             {/* Chat Window */}
             {isOpen && (
-                <div className="fixed bottom-6 right-6 w-96 h-[32rem] bg-white rounded-2xl shadow-2xl border border-border z-50 flex flex-col overflow-hidden transform animate-in slide-in-from-bottom-4 duration-300">
+                <div className="fixed bottom-6 right-4 sm:right-6 w-[calc(100%-2rem)] sm:w-96 h-[32rem] max-h-[calc(100dvh-3rem)]bg-card rounded-2xl shadow-2xl border border-border z-50 flex flex-col overflow-hidden transform animate-in slide-in-from-bottom-4 duration-300">
                     {/* Header */}
-                    <div className="bg-primary p-4 flex items-center justify-between text-white">
+                    <div className="bg-primary p-4 flex items-center justify-between text-on-primary">
                         <div className="flex items-center space-x-3">
-                            <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
+                            <div className="w-10 h-10 bg-on-primary/20 rounded-full flex items-center justify-center backdrop-blur-sm">
                                 <Bot size={20} />
                             </div>
                             <div>
-                                <h2 className="font-semibold text-lg">Hỗ trợ khách hàng</h2>
+                                <h2 className="font-semibold text-lg text-on-primary">Hỗ trợ khách hàng</h2>
                                 <p className="text-xs text-on-primary">Trực tuyến</p>
                             </div>
                         </div>
                         <button
                             onClick={() => setIsOpen(false)}
-                            className="w-8 h-8 hover:bg-white/20 rounded-full flex items-center justify-center transition-colors duration-200"
+                            className="w-8 h-8 hover:bg-on-primary/20 rounded-full flex items-center justify-center transition-colors duration-200"
                             aria-label="Đóng chat"
                         >
                             <X size={20} />
@@ -108,7 +108,7 @@ const Chatbot = () => {
                                     }`}
                                 >
                                     <div
-                                        className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-medium ${
+                                        className={`w-8 h-8 rounded-full flex items-center justify-center text-on-primary text-sm font-medium ${
                                             message.sender === 'user'
                                                 ? 'bg-accent'
                                                 : 'bg-primary'
@@ -119,8 +119,8 @@ const Chatbot = () => {
                                     <div
                                         className={`px-4 py-3 rounded-2xl shadow-sm ${
                                             message.sender === 'user'
-                                                ? 'bg-accent text-white rounded-br-sm'
-                                                : 'bg-white text-foreground rounded-bl-sm border border-border'
+                                                ? 'bg-accent text-on-accent rounded-br-sm'
+                                                : 'bg-card text-foreground rounded-bl-sm border border-border'
                                         }`}
                                     >
                                         <p className="text-sm leading-relaxed">{message.text}</p>
@@ -143,10 +143,10 @@ const Chatbot = () => {
                         {isLoading && (
                             <div className="flex justify-start animate-in slide-in-from-bottom-2 duration-300">
                                 <div className="flex items-end space-x-2 max-w-[80%]">
-                                    <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white">
+                                    <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary">
                                         <Bot size={16} />
                                     </div>
-                                    <div className="px-4 py-3 bg-white rounded-2xl rounded-bl-sm shadow-sm border border-border">
+                                    <div className="px-4 py-3 bg-card rounded-2xl rounded-bl-sm shadow-sm border border-border">
                                         <TypingIndicator />
                                     </div>
                                 </div>
@@ -156,21 +156,21 @@ const Chatbot = () => {
                     </div>
 
                     {/* Input Form */}
-                    <div className="p-4 bg-white border-t border-border">
+                    <div className="p-4 bg-card border-t border-border">
                         <div className="flex space-x-3">
                             <input
                                 type="text"
                                 value={inputMessage}
                                 onChange={(e) => setInputMessage(e.target.value)}
                                 placeholder="Nhập tin nhắn của bạn..."
-                                className="flex-1 px-4 py-3 border border-border rounded-full focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-all duration-200 bg-background hover:bg-white"
+                                className="flex-1 px-4 py-3 border border-border rounded-full focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-all duration-200 bg-background hover:bg-card"
                                 disabled={isLoading}
                                 onKeyPress={(e) => e.key === 'Enter' && handleSubmit(e)}
                             />
                             <button
                                 onClick={handleSubmit}
                                 disabled={isLoading || !inputMessage.trim()}
-                                className="w-12 h-12 bg-primary hover:bg-accent disabled:bg-border text-white rounded-full flex items-center justify-center transition-all duration-200 shadow-lg hover:shadow-xl disabled:cursor-not-allowed transform hover:scale-105 active:scale-95"
+                                className="w-12 h-12 bg-primary hover:bg-accent disabled:bg-border text-on-primary rounded-full flex items-center justify-center transition-all duration-200 shadow-lg hover:shadow-xl disabled:cursor-not-allowed transform hover:scale-105 active:scale-95"
                             >
                                 <Send size={18} className={isLoading ? 'animate-pulse' : ''} />
                             </button>

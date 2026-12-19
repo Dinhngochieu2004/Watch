@@ -1,5 +1,5 @@
 import mongoose, { Schema } from 'mongoose';
-import { ICartUser } from '../types/models';
+import type { ICartUser } from '../types/models';
 
 const modelCartUser = new Schema<ICartUser>(
     {

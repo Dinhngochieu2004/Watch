@@ -1,5 +1,5 @@
 import jwt from 'jsonwebtoken';
-import crypto from 'crypto';
+import crypto from 'node:crypto';
 import modelApiKey from '../models/apiKey.model';
 import { BadUserRequestError } from '../core/error.response';
 import { jwtDecode } from 'jwt-decode';

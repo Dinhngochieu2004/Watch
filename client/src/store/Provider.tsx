@@ -57,10 +57,6 @@ export function Provider({ children }: { children: ReactNode }) {
             setNewMessageAdmin(message);
         });
 
-        socket.on('allUserOnline', (users) => {
-            console.log(users);
-        });
-
         socket.on('newMessageUser', (message) => {
             setNewMessageUser(message);
         });
@@ -78,7 +74,7 @@ export function Provider({ children }: { children: ReactNode }) {
                 await getAuthUser();
                 await getCart();
             } catch (error) {
-                console.log(error);
+                console.error('Không tải được thông tin người dùng', error);
             }
         };
 

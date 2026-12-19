@@ -1,0 +1,35 @@
+.logo {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    color: var(--color-primary);
+}
+
+.mark {
+    flex: none;
+}
+
+.hand {
+    stroke: var(--color-accent);
+}
+
+.pin {
+    fill: var(--color-accent);
+}
+
+.word {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1;
+}
+
+.word-accent {
+    color: var(--color-accent);
+}
+
+@media (max-width: 575px) {
+    .collapse .word {
+        display: none;
+    }
+}

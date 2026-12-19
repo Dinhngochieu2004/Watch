@@ -5,11 +5,10 @@ import {
     PhoneOutlined,
     UserOutlined,
     DollarOutlined,
+    CreditCardOutlined,
     GiftOutlined,
     WalletOutlined,
 } from '@ant-design/icons';
-import Footer from '../../Components/Footer/Footer';
-import Header from '../../Components/Header/Header';
 import styles from './CheckOut.module.scss';
 import classNames from 'classnames/bind';
 import { useStore } from '../../hooks/userStore';
@@ -139,26 +138,15 @@ function CheckOut() {
 
     // Payment method icons
     const paymentIcons = {
-        COD: <DollarOutlined style={{ fontSize: '24px', color: 'var(--color-secondary)' }} />,
-        VNPAY: (
-            <img
-                style={{ width: '24px', height: '24px' }}
-                src="https://cdn.haitrieu.com/wp-content/uploads/2022/10/Icon-VNPAY-QR.png"
-                alt="VNPAY"
-                height="24"
-            />
-        ),
-        MOMO: <WalletOutlined style={{ fontSize: '24px', color: 'var(--color-accent)' }} />,
+        COD: <DollarOutlined className={cx('payment-icon')} />,
+        VNPAY: <CreditCardOutlined className={cx('payment-icon')} />,
+        MOMO: <WalletOutlined className={cx('payment-icon', 'accent')} />,
     };
 
     return (
         <div className={cx('checkout-page')}>
-            <header>
-                <Header />
-            </header>
-
-            <main className={cx('checkout-container')}>
-                <Title level={2} className={cx('checkout-title')}>
+            <div className={cx('checkout-container')}>
+                <Title level={1} className={cx('checkout-title')}>
                     Thanh Toán
                 </Title>
 
@@ -205,7 +193,7 @@ function CheckOut() {
                                         options={addressOptions.map((item) => ({
                                             value: item.description,
                                         }))}
-                                        style={{ width: '100%' }}
+                                        className={cx('full-width')}
                                         onChange={(value) => setAddress(value)}
                                     >
                                         {/* Với input tuỳ biến, size và placeholder phải đặt trên Input,
@@ -264,6 +252,7 @@ function CheckOut() {
                                             <button
                                                 key={item._id}
                                                 className={cx('coupon-item')}
+                                                data-testid="checkout-coupon"
                                                 type="button"
                                                 value={item._id}
                                                 onClick={() => {
@@ -271,7 +260,7 @@ function CheckOut() {
                                                     setCoupon(item);
                                                 }}
                                             >
-                                                <GiftOutlined style={{ marginRight: '8px' }} />
+                                                <GiftOutlined aria-hidden="true" />
                                                 Giảm {item.discount.toLocaleString('vi-VN')} VNĐ
                                             </button>
                                         ))}
@@ -314,7 +303,7 @@ function CheckOut() {
                                             onChange={(e) => setPaymentMethod(e.target.value)}
                                             className={cx('payment-group')}
                                         >
-                                            <Space direction="vertical" style={{ width: '100%' }}>
+                                            <Space direction="vertical" className={cx('payment-space')}>
                                                 <Radio value="COD" className={cx('payment-option')}>
                                                     <div className={cx('payment-content')}>
                                                         {paymentIcons.COD}
@@ -351,6 +340,7 @@ function CheckOut() {
                                     block
                                     loading={loading}
                                     className={cx('submit-button')}
+                                    data-testid="checkout-submit"
                                 >
                                     Đặt hàng
                                 </Button>
@@ -358,11 +348,7 @@ function CheckOut() {
                         </Col>
                     </Row>
                 </Form>
-            </main>
-
-            <footer>
-                <Footer />
-            </footer>
+            </div>
         </div>
     );
 }

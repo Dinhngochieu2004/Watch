@@ -5,9 +5,8 @@ import type { ICartItem } from '../types/models';
 function calculateItemPrice(price: number, quantity: number, discount: number) {
     if (discount) {
         return Number(price * quantity - (price * quantity * discount) / 100);
-    } else {
-        return Number(price * quantity);
     }
+        return Number(price * quantity);
 }
 
 /**

@@ -1,4 +1,4 @@
-import { AuthPayload } from './auth';
+import type { AuthPayload } from './auth';
 
 declare global {
     namespace Express {
@@ -7,5 +7,3 @@ declare global {
         }
     }
 }
-
-export {};

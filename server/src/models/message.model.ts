@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { IMessage } from '../types/models';
+import type { IMessage } from '../types/models';
 
 const messageSchema = new mongoose.Schema<IMessage>(
     {

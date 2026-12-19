@@ -69,7 +69,7 @@ const Messager = () => {
     return (
         <div className="h-full w-full flex font-sans antialiased ">
             {/* Sidebar */}
-            <div className="w-1/4 max-w-sm h-full flex-shrink-0">
+            <div className="w-72 max-w-[40%] min-w-56 h-full shrink-0">
                 <UserSidebar
                     listUserMessage={listUserMessage}
                     selectedUser={selectedUser}
@@ -84,7 +84,7 @@ const Messager = () => {
                 {selectedUser ? (
                     <ChatWindow selectedUser={selectedUser} messages={messages} setMessages={setMessages} />
                 ) : (
-                    <div className="flex items-center justify-center h-full text-muted-foreground">
+                    <div className="flex items-center justify-center h-full min-h-[60vh] text-muted-foreground">
                         Chọn một cuộc trò chuyện để bắt đầu
                     </div>
                 )}

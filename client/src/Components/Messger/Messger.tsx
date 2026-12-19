@@ -71,7 +71,7 @@ function Messger() {
             if (res?.metadata) setMessages((prev) => [...prev, res.metadata]);
             setInputValue('');
         } catch (error) {
-            console.log(error);
+            console.error("Messenger error:", error);
         }
     };
 
@@ -88,16 +88,16 @@ function Messger() {
     return (
         <div className="fixed bottom-6 right-6 z-50">
             {isOpen ? (
-                <div className="w-80 sm:w-96 h-[550px] bg-white rounded-2xl shadow-2xl flex flex-col transition-all duration-500 transform animate-in slide-in-from-bottom-4 border border-border">
+                <div className="w-80 sm:w-96 h-[550px] bg-card rounded-2xl shadow-2xl flex flex-col transition-all duration-500 transform animate-in slide-in-from-bottom-4 border border-border">
                     {/* Header với gradient */}
-                    <header className="bg-primary text-white p-4 rounded-t-2xl flex justify-between items-center relative overflow-hidden">
+                    <header className="bg-primary text-on-primary p-4 rounded-t-2xl flex justify-between items-center relative overflow-hidden">
                         <div className="absolute inset-0 bg-transparent"></div>
                         <div className="flex items-center gap-3 relative z-10">
                             <div className="relative">
                                 <Avatar
                                     size={40}
                                     icon={<CustomerServiceOutlined />}
-                                    className="bg-white/20 border-2 border-white/30"
+                                    className="bg-on-primary/20 border-2 border-on-primary/30"
                                 />
                                 <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-success rounded-full border-2 border-white"></div>
                             </div>
@@ -108,9 +108,10 @@ function Messger() {
                         </div>
                         <Button
                             type="text"
-                            icon={<CloseOutlined className="text-white" />}
+                            icon={<CloseOutlined />}
+                            aria-label="Đóng chat"
                             onClick={() => setIsOpen(false)}
-                            className="hover:bg-white/20 relative z-10"
+                            className="text-on-primary! hover:bg-on-primary/20! relative z-10"
                         />
                     </header>
 
@@ -139,8 +140,8 @@ function Messger() {
                                     <div
                                         className={`p-3 rounded-2xl shadow-sm transition-all duration-200 hover:shadow-md ${
                                             msg.senderId === dataUser._id
-                                                ? 'bg-primary text-white rounded-br-md'
-                                                : 'bg-white text-foreground rounded-bl-md border border-border'
+                                                ? 'bg-primary text-on-primary rounded-br-md'
+                                                : 'bg-card text-foreground rounded-bl-md border border-border'
                                         }`}
                                     >
                                         <p className="text-sm leading-relaxed">{formatMessageText(msg.text)}</p>
@@ -161,7 +162,7 @@ function Messger() {
                         {/* Typing indicator */}
                         {isTyping && (
                             <div className="flex items-end gap-3 mb-4 animate-pulse">
-                                <div className="bg-white p-3 rounded-2xl rounded-bl-md border border-border shadow-sm">
+                                <div className="bg-card p-3 rounded-2xl rounded-bl-md border border-border shadow-sm">
                                     <div className="flex gap-1">
                                         <div className="w-2 h-2 bg-border rounded-full animate-bounce"></div>
                                         <div
@@ -192,7 +193,13 @@ function Messger() {
                                     className="rounded-full border-border hover:border-accent focus:border-accent transition-colors pr-12"
                                     size="large"
                                 />
-                                <Button type="text" className="absolute right-2 top-1/2 transform -translate-y-1/2" />
+                                <Button
+                                    type="text"
+                                    icon={<SendOutlined />}
+                                    aria-label="Gửi tin nhắn"
+                                    onClick={handleSendMessage}
+                                    className="absolute! right-2 top-1/2 -translate-y-1/2"
+                                />
                             </div>
                         </div>
                     </footer>
@@ -206,11 +213,11 @@ function Messger() {
                                     setIsOpen(true);
                                     setUnreadCount(0);
                                 }}
-                                className="w-14 h-14 rounded-full bg-primary hover:bg-accent 
+                                className="w-14 h-14 rounded-full bg-primary hover:bg-accent text-on-accent
                                    flex items-center justify-center shadow-md hover:shadow-xl 
                                    transition-all duration-300 ease-in-out group"
                             >
-                                <MessageOutlined className="text-white text-xl group-hover:scale-110 transition-transform" />
+                                <MessageOutlined className="text-on-accent text-xl group-hover:scale-110 transition-transform" />
                             </button>
                         </Badge>
                     </Tooltip>

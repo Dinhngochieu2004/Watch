@@ -1,207 +1,231 @@
 .wrapper {
     width: 100%;
-    max-width: 100%;
     min-width: 0;
-    height: 70px;
     background-color: var(--color-card);
-    box-shadow: 0 0 10px 0 rgb(28 25 23 / 0.3);
-    overflow-x: hidden;
-}
-
-@media (max-width: 480px) {
-    .wrapper {
-        height: auto;
-    }
+    border-bottom: 1px solid var(--color-border);
+    box-shadow: var(--shadow-card);
 }
 
 .inner {
-    width: 80%;
-    max-width: 100%;
-    min-width: 0;
-    margin: 0px auto;
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: var(--spacing-sm) var(--spacing-md);
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 8px 0px;
     flex-wrap: wrap;
-    gap: 8px;
-    img {
-        width: 80px;
-        height: 50px;
-    }
+    gap: var(--spacing-sm) var(--spacing-md);
+}
+
+.brand {
+    display: inline-flex;
+    flex: none;
+    border-radius: var(--radius-control);
 }
 
 .search-box {
-    width: 600px;
-    max-width: 100%;
+    flex: 1 1 100%;
+    order: 3;
     min-width: 0;
-    flex: 1 1 240px;
     height: 40px;
-    border: 1px solid var(--color-border);
-    border-radius: 5px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-control);
+    background-color: var(--color-card);
     display: flex;
     align-items: center;
-    justify-content: space-between;
     position: relative;
-    input {
-        width: 100%;
+
+    &:focus-within {
+        border-color: var(--color-accent);
+        box-shadow: 0 0 0 2px var(--color-ring);
+    }
+
+    input,
+    select {
         height: 100%;
         border: none;
         outline: none;
-        padding: 0 10px;
-        border-radius: 5px;
+        background: transparent;
+        color: var(--color-foreground);
+    }
 
-        // Preflight của Tailwind cho placeholder alpha 0.5, chỉ đạt 3.72:1 trên nền trắng.
+    input {
+        flex: 1;
+        min-width: 0;
+        padding: 0 var(--spacing-sm);
+
+        // Preflight của Tailwind cho placeholder alpha 0.5, không đạt AA.
         &::placeholder {
-            color: #78716c;
+            color: var(--color-placeholder);
             opacity: 1;
         }
     }
-    button {
-        width: 60px;
-        height: 40px;
-        border: none;
-        outline: none;
-        background-color: var(--color-accent);
-        cursor: pointer;
-        color: var(--color-card);
-        font-size: 16px;
-        border-radius: 5px;
-    }
+
     select {
+        display: none;
         width: 170px;
-        height: 30px;
-        border: none;
-        outline: none;
-        padding: 0 10px;
+        padding: 0 var(--spacing-sm);
         border-right: 1px solid var(--color-border);
+        border-radius: var(--radius-control) 0 0 var(--radius-control);
     }
+
     option {
-        font-size: 15px;
-        color: var(--color-primary);
+        color: var(--color-foreground);
+        background: var(--color-card);
     }
+
+    button {
+        flex: none;
+        width: 52px;
+        height: calc(100% + 2px);
+        margin: -1px;
+        border: none;
+        background-color: var(--color-accent);
+        color: var(--color-on-accent);
+        font-size: 16px;
+        border-radius: 0 var(--radius-control) var(--radius-control) 0;
+        transition: background-color var(--transition-brand);
+
+        &:hover {
+            background-color: var(--color-accent-hover);
+        }
+    }
+}
+
+.search-result-wrapper {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    width: 100%;
+    z-index: 999;
+}
+
+.search-result {
+    max-height: 400px;
+    background-color: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-raised);
+    display: flex;
+    flex-direction: column;
+    padding: var(--spacing-sm);
+    overflow-y: auto;
+}
+
+.search-result-empty {
+    padding: var(--spacing-md);
+    background-color: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-raised);
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-muted-foreground);
+}
+
+.search-result-link {
+    display: block;
+    border-radius: var(--radius-control);
+    color: var(--color-foreground);
 }
 
 .search-result-item {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--spacing-md);
+    padding: var(--spacing-sm);
+    border-radius: var(--radius-control);
+    transition: background-color var(--transition-brand);
+
     img {
-        width: 80px;
-        height: 80px;
+        width: 64px;
+        height: 64px;
         object-fit: cover;
+        border-radius: var(--radius-control);
     }
+
     h3 {
         font-size: 14px;
         font-weight: 600;
+        margin: 0;
     }
+
     p {
         font-size: 14px;
         font-weight: 600;
+        margin: 0;
+        color: var(--color-accent);
     }
+
     &:hover {
         background-color: var(--color-muted);
-        color: var(--color-primary);
-        transition: all 0.3s ease;
-        cursor: pointer;
     }
-}
-
-.search-result-empty {
-    width: 100%;
-    height: 70px;
-    background-color: var(--color-card);
-    position: absolute;
-    top: 110%;
-    left: 0;
-    text-align: center;
-    font-size: 14px;
-    font-weight: 600;
-    border-radius: 10px;
-    border: 1px solid var(--color-border);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 999;
-}
-
-.search-result {
-    width: 100%;
-    height: 400px;
-    background-color: var(--color-card);
-    position: absolute;
-    top: 110%;
-    left: 0;
-    z-index: 999;
-    border-radius: 10px;
-    border: 1px solid var(--color-border);
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 10px;
-    overflow-y: auto;
-}
-
-#search-result-item {
-    text-decoration: none;
-    color: var(--color-primary);
-}
-
-.result-search {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    width: 100%;
-    max-height: 300px;
-    overflow-y: scroll;
-    border-radius: 5px;
-    background-color: var(--color-card);
-    box-shadow: rgb(28 25 23 / 0.15) 1.95px 1.95px 2.6px;
-    z-index: 9999;
 }
 
 .auth-box {
-    button {
-        width: 100px;
-        height: 40px;
-        border: none;
-        outline: none;
-        cursor: pointer;
-        color: var(--color-primary);
-    }
-    .button-register {
-        background-color: var(--color-accent);
-        color: var(--color-card);
-        box-shadow: rgb(28 25 23 / 0.15) 1.95px 1.95px 2.6px;
-        border-radius: 5px;
-    }
-    .button-login {
-        background-color: var(--color-card);
-        border: 1px solid var(--color-accent);
-        border-radius: 5px;
-        margin-right: 10px;
-        &:hover {
-            background-color: var(--color-accent);
-            color: var(--color-card);
-            transition: all 0.3s ease;
-        }
-    }
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
 }
 
 .cart-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-foreground);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-control);
+    transition:
+        border-color var(--transition-brand),
+        color var(--transition-brand);
+
+    &:hover {
+        border-color: var(--color-accent);
+        color: var(--color-accent);
+    }
+}
+
+.cart-label {
+    display: none;
+}
+
+.user-avatar {
+    padding: 0;
+    border: none;
+    background: transparent;
+    border-radius: 50%;
+    line-height: 0;
+}
+
+.avatar-fallback {
+    background-color: var(--color-secondary);
+    color: var(--color-on-secondary);
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-    cursor: pointer;
-    margin-right: 10px;
-    border: 1px solid var(--color-accent);
-    border-radius: 5px;
-    padding: 5px 10px;
-    font-size: 14px;
 }
 
-#link {
-    text-decoration: none;
-    color: var(--color-primary);
+// Mobile-first: từ 576px (breakpoint sm của antd) hiện bộ lọc danh mục và cho ô tìm kiếm cùng hàng.
+@media (min-width: 576px) {
+    .cart-label {
+        display: inline;
+    }
+}
+
+@media (min-width: 768px) {
+    .search-box {
+        flex: 1 1 320px;
+        order: 0;
+        max-width: 640px;
+        margin: 0 auto;
+
+        select {
+            display: block;
+        }
+    }
 }

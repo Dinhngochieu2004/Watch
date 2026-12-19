@@ -1,4 +1,4 @@
-import { Request, Response, NextFunction } from 'express';
+import type { Request, Response, NextFunction } from 'express';
 import modelProduct from '../models/products.model';
 import modelCategory from '../models/category.model';
 import modelPreviewProduct from '../models/previewProduct.model';
@@ -6,6 +6,7 @@ import modelUser from '../models/users.model';
 import modelCoupon from '../models/coupon.model';
 import { BadRequestError } from '../core/error.response';
 import { Created, OK } from '../core/success.response';
+import { requireNumber, requireObjectId } from '../utils/validate';
 import dayjs from 'dayjs';
 
 class controllerProducts {
@@ -52,9 +53,18 @@ class controllerProducts {
             !price ||
             !description ||
             !images ||
-            !stock
+            stock === undefined ||
+            stock === null ||
+            stock === ''
         ) {
             throw new BadRequestError('Vui lòng nhập đầy đủ thông tin bắt buộc');
+        }
+
+        requireObjectId(category, 'Danh mục');
+        requireNumber(price, 'Giá', { min: 1 });
+        requireNumber(stock, 'Tồn kho', { min: 0, integer: true });
+        if (discount !== undefined && requireNumber(discount, 'Giảm giá', { min: 0 }) > 100) {
+            throw new BadRequestError('Giảm giá không hợp lệ');
         }
 
         const product = await modelProduct.create({
@@ -144,7 +154,7 @@ class controllerProducts {
 
         // Add discount filter
         if (discount && discount !== '0') {
-            const discountValue = parseInt(discount as string) * 10; // Convert to percentage (1 -> 10%, 2 -> 20%, etc.)
+            const discountValue = Number.parseInt(discount as string) * 10; // Convert to percentage (1 -> 10%, 2 -> 20%, etc.)
             query.discount = discountValue;
         }
 
@@ -198,7 +208,7 @@ class controllerProducts {
 
     async updateProduct(req: Request, res: Response) {
         const { id, ...rest } = req.body;
-        if (!id) throw new BadRequestError('Thiếu id sản phẩm');
+        requireObjectId(id, 'Mã sản phẩm');
         const allowed = [
             'nameProduct', 'modelNumber', 'brand', 'collection', 'category', 'origin',
             'gender', 'glassMaterial', 'movement', 'powerReserve', 'warrantyGlobal',
@@ -207,6 +217,12 @@ class controllerProducts {
         ];
         const update: Record<string, unknown> = {};
         for (const k of allowed) if (rest[k] !== undefined) update[k] = rest[k];
+        if (update.category !== undefined) requireObjectId(update.category, 'Danh mục');
+        if (update.price !== undefined) requireNumber(update.price, 'Giá', { min: 1 });
+        if (update.stock !== undefined) requireNumber(update.stock, 'Tồn kho', { min: 0, integer: true });
+        if (update.discount !== undefined && requireNumber(update.discount, 'Giảm giá', { min: 0 }) > 100) {
+            throw new BadRequestError('Giảm giá không hợp lệ');
+        }
         const product = await modelProduct.findOneAndUpdate({ _id: id, deletedAt: null }, update, { new: true });
         if (!product) throw new BadRequestError('Không tìm thấy sản phẩm');
         new OK({

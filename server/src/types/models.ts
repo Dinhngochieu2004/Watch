@@ -1,4 +1,4 @@
-import { Types } from 'mongoose';
+import type { Types } from 'mongoose';
 
 export interface IUser {
     deletedAt?: Date | null;
@@ -126,6 +126,9 @@ export interface IPayment {
     nameCoupon?: string;
     couponConsumed?: boolean;
     transactionId?: string;
+    isPaid?: boolean;
+    paidAt?: Date;
+    refundStatus?: 'none' | 'pending' | 'done';
     createdAt?: Date;
     updatedAt?: Date;
 }

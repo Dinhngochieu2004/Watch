@@ -1,12 +1,18 @@
 import classNames from 'classnames/bind';
 import styles from './DetailProduct.module.scss';
-import Header from '../../Components/Header/Header';
-import Footer from '../../Components/Footer/Footer';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import useFetch from '../../hooks/useFetch';
-import { Rate, Button, InputNumber, Divider, message, Tag, List, Avatar } from 'antd';
+import { Rate, Button, InputNumber, Divider, message, List, Avatar, Alert } from 'antd';
 import { Comment } from '@ant-design/compatible';
-import { MinusOutlined, PlusOutlined, CheckOutlined, ShoppingCartOutlined, UserOutlined } from '@ant-design/icons';
+import {
+    MinusOutlined,
+    PlusOutlined,
+    ShoppingCartOutlined,
+    UserOutlined,
+    SafetyCertificateOutlined,
+    CarOutlined,
+    SyncOutlined,
+} from '@ant-design/icons';
 import { useEffect, useState, useRef } from 'react';
 import Loading from '../../Components/Loading/Loading';
 import CardBody from '../../Components/CardBody/CardBody';
@@ -19,7 +25,7 @@ const cx = classNames.bind(styles);
 function DetailProduct() {
     const { id } = useParams();
     const [quantity, setQuantity] = useState(1);
-    const { data, loading, error } = useFetch<ProductDetail>(`/api/get-product-by-id?id=${id}`);
+    const { data, loading, error, reFetch } = useFetch<ProductDetail>(`/api/get-product-by-id?id=${id}`);
     // TODO(ts): BUG-33 bug có sẵn — đánh giá lấy từ `get-preview-product-home` (chỉ 10 đánh giá đầu) thay vì `previewProduct` của chi tiết sản phẩm, nên đa số sản phẩm hiện "Chưa có đánh giá" (chưa sửa trong đợt migrate)
     const { data: reviewsData, loading: reviewsLoading } = useFetch<PreviewProduct[]>('/api/get-preview-product-home');
     const [selectedImage, setSelectedImage] = useState<string | null>(null);
@@ -93,46 +99,61 @@ function DetailProduct() {
         return price ? new Intl.NumberFormat('vi-VN').format(price) + 'đ' : '';
     };
 
-    if (error) return <div className={cx('error')}>Có lỗi xảy ra: {error}</div>;
+    if (error)
+        return (
+            <div className={cx('container')}>
+                <Alert
+                    type="error"
+                    showIcon
+                    message="Không thể tải sản phẩm."
+                    description={error}
+                    action={
+                        <Button type="link" data-testid="product-retry" onClick={reFetch}>
+                            Thử lại
+                        </Button>
+                    }
+                />
+            </div>
+        );
 
     return (
         <div className={cx('wrapper')} ref={productRef}>
-            <header>
-                <Header />
-            </header>
             {loading ? (
                 <Loading />
             ) : (
-                <main className={cx('product-detail')}>
+                <div className={cx('product-detail')}>
                     <div className={cx('container')}>
-                        <div className={cx('breadcrumb')}>
-                            <span>Trang chủ</span> / <span>{categoryName}</span> /{' '}
-                            <span>{product?.nameProduct}</span>
-                        </div>
+                        <nav className={cx('breadcrumb')} aria-label="Đường dẫn">
+                            <Link to="/">Trang chủ</Link> /{' '}
+                            <Link to={`/category/${product?.category}`}>{categoryName}</Link> /{' '}
+                            <span aria-current="page">{product?.nameProduct}</span>
+                        </nav>
                         <div className={cx('product-layout')}>
                             <div className={cx('product-images')}>
                                 <div className={cx('thumbnail-list')}>
                                     {product?.images &&
                                         product.images.split(',').map((image, index) => (
-                                            <div
+                                            <button
+                                                type="button"
                                                 onClick={() => setSelectedImage(image)}
                                                 key={index}
+                                                aria-label={`Xem ảnh ${index + 1}`}
+                                                aria-pressed={image === selectedImage}
+                                                data-testid="product-thumbnail"
                                                 className={cx('thumbnail-item', { active: image === selectedImage })}
                                             >
                                                 <img
                                                     src={`${import.meta.env.VITE_URL_IMAGE_API}${image}`}
                                                     alt={`${product.nameProduct} - ảnh ${index + 1}`}
                                                 />
-                                            </div>
+                                            </button>
                                         ))}
                                 </div>
                                 <div className={cx('main-image')}>
                                     {selectedImage && (
                                         <img
                                             src={`${import.meta.env.VITE_URL_IMAGE_API}${selectedImage}`}
-                                            // TODO(ts): BUG-31 bug có sẵn — sản phẩm không có trường `name` (chỉ có `nameProduct`), nên `alt` của ảnh chính luôn undefined (chưa sửa trong đợt migrate)
-                                            // @ts-expect-error
-                                            alt={product?.name}
+                                            alt={product?.nameProduct}
                                         />
                                     )}
                                 </div>
@@ -143,7 +164,7 @@ function DetailProduct() {
                                 <div className={cx('product-header')}>
                                     <div className={cx('product-meta')}>
                                         <span>
-                                            Thương hiệu: <a href="#">{product?.brand}</a>
+                                            Thương hiệu: <strong>{product?.brand}</strong>
                                         </span>
                                         <span>Model: {product?.modelNumber}</span>
                                     </div>
@@ -176,6 +197,8 @@ function DetailProduct() {
                                         <span className={cx('label')}>Số lượng:</span>
                                         <Button
                                             icon={<MinusOutlined />}
+                                            aria-label="Giảm số lượng"
+                                            data-testid="quantity-decrease"
                                             onClick={() => handleQuantityChange(Math.max(1, quantity - 1))}
                                             disabled={product?.stock <= 0}
                                         />
@@ -183,11 +206,15 @@ function DetailProduct() {
                                             min={1}
                                             max={product?.stock}
                                             value={quantity}
+                                            aria-label="Số lượng"
+                                            data-testid="quantity-input"
                                             onChange={handleQuantityChange}
                                             disabled={product?.stock <= 0}
                                         />
                                         <Button
                                             icon={<PlusOutlined />}
+                                            aria-label="Tăng số lượng"
+                                            data-testid="quantity-increase"
                                             onClick={() => handleQuantityChange(Math.min(product?.stock, quantity + 1))}
                                             disabled={product?.stock <= 0}
                                         />
@@ -199,6 +226,7 @@ function DetailProduct() {
                                             ghost
                                             icon={<ShoppingCartOutlined />}
                                             className={cx('add-to-cart')}
+                                            data-testid="add-to-cart"
                                             onClick={handleAddToCart}
                                             disabled={product?.stock <= 0}
                                         >
@@ -208,6 +236,7 @@ function DetailProduct() {
                                         <Button
                                             type="primary"
                                             className={cx('buy-now')}
+                                            data-testid="buy-now"
                                             onClick={handleBuyNow}
                                             disabled={product?.stock <= 0}
                                         >
@@ -218,15 +247,15 @@ function DetailProduct() {
 
                                 <div className={cx('policy-box')}>
                                     <div className={cx('policy-item')}>
-                                        <img src="/icons/warranty.svg" alt="Warranty" className={cx('policy-icon')} />
+                                        <SafetyCertificateOutlined className={cx('policy-icon')} aria-hidden="true" />
                                         <span>Bảo hành chính hãng 2 năm</span>
                                     </div>
                                     <div className={cx('policy-item')}>
-                                        <img src="/icons/shipping.svg" alt="Shipping" className={cx('policy-icon')} />
+                                        <CarOutlined className={cx('policy-icon')} aria-hidden="true" />
                                         <span>Miễn phí vận chuyển toàn quốc</span>
                                     </div>
                                     <div className={cx('policy-item')}>
-                                        <img src="/icons/exchange.svg" alt="Exchange" className={cx('policy-icon')} />
+                                        <SyncOutlined className={cx('policy-icon')} aria-hidden="true" />
                                         <span>Miễn phí 1 đổi 1 trong 7 ngày</span>
                                     </div>
                                 </div>
@@ -272,7 +301,7 @@ function DetailProduct() {
                                         </tr>
                                         <tr>
                                             <td>Bề dày mặt số</td>
-                                            <td>{product?.caseThickness} mm</td>
+                                            <td>{product?.caseThickness ? `${product.caseThickness} mm` : "Đang cập nhật"}</td>
                                         </tr>
                                         <tr>
                                             <td>Chống nước</td>
@@ -295,7 +324,7 @@ function DetailProduct() {
                                     renderItem={(review) => (
                                         <List.Item>
                                             <Comment
-                                                author={<a>{review.user?.name ?? 'Ẩn danh'}</a>}
+                                                author={<span>{review.user?.name ?? 'Ẩn danh'}</span>}
                                                 avatar={<Avatar icon={<UserOutlined />} />}
                                                 content={
                                                     <div>
@@ -337,11 +366,8 @@ function DetailProduct() {
                             </div>
                         </div>
                     </div>
-                </main>
+                </div>
             )}
-            <footer>
-                <Footer />
-            </footer>
         </div>
     );
 }

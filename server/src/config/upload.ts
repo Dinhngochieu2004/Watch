@@ -1,5 +1,5 @@
 import multer from 'multer';
-import path from 'path';
+import path from 'node:path';
 import type { Request } from 'express';
 
 // Uploads are served statically from /uploads, so an .html or .svg upload would run

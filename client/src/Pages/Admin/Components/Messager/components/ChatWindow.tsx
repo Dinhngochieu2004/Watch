@@ -50,7 +50,7 @@ function ChatWindow({ selectedUser, messages, setMessages }: ChatWindowProps) {
             setMessages((prevMessages) => [...prevMessages, res.metadata]);
             setInputValue('');
         } catch (error) {
-            console.log(error);
+            console.error('Gửi tin nhắn thất bại', error);
         }
     };
 

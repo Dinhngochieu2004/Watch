@@ -1,5 +1,5 @@
 import mongoose, { Schema } from 'mongoose';
-import { IApiKey } from '../types/models';
+import type { IApiKey } from '../types/models';
 
 const modelApiKey = new Schema<IApiKey>(
     {

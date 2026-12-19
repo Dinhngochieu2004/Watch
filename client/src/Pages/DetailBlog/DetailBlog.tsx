@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Typography, Breadcrumb, Avatar, Tag, Divider, Button, Card, Skeleton, Alert, BackTop } from 'antd';
+import { Typography, Breadcrumb, Avatar, Tag, Divider, Button, Card, Skeleton, Alert, FloatButton } from 'antd';
 import {
     CalendarOutlined,
     EyeOutlined,
@@ -13,8 +13,6 @@ import {
     TwitterOutlined,
     LinkedinOutlined,
 } from '@ant-design/icons';
-import Footer from '../../Components/Footer/Footer';
-import Header from '../../Components/Header/Header';
 import { requestGetBlogById, requestGetAllBlog } from '../../config/request';
 import { useParams, useNavigate } from 'react-router-dom';
 import type { Blog } from '../../types/blog';
@@ -88,7 +86,7 @@ function DetailBlog() {
         <Card
             hoverable
             className="group border-0 shadow-md hover:shadow-lg transition-all duration-300"
-            bodyStyle={{ padding: 0 }}
+            styles={{ body: { padding: 0 } }}
             onClick={() => navigate(`/blogs/${blog._id}`)}
         >
             <div className="flex">
@@ -110,15 +108,13 @@ function DetailBlog() {
     if (loading) {
         return (
             <div className="min-h-screen bg-background">
-                <Header />
-                <div className="container mx-auto px-4 py-20">
+                <div className="container mx-auto px-4 py-10">
                     <Skeleton.Input style={{ width: 300, height: 20 }} className="mb-8" />
                     <Skeleton.Input style={{ width: '100%', height: 60 }} className="mb-4" />
                     <Skeleton.Input style={{ width: 200, height: 20 }} className="mb-8" />
                     <Skeleton.Image style={{ width: '100%', height: 400 }} className="mb-8" />
                     <Skeleton active paragraph={{ rows: 10 }} />
                 </div>
-                <Footer />
             </div>
         );
     }
@@ -126,18 +122,12 @@ function DetailBlog() {
     if (error) {
         return (
             <div className="min-h-screen bg-background">
-                <Header />
-                <div className="container mx-auto px-4 py-20">
+                <div className="container mx-auto px-4 py-10">
                     <Alert message="Lỗi tải bài viết" description={error} type="error" showIcon className="mb-8" />
-                    <Button
-                        type="primary"
-                        onClick={() => navigate('/blogs')}
-                        className="bg-accent hover:bg-accent-hover"
-                    >
+                    <Button type="primary" data-testid="blog-back" onClick={() => navigate('/blogs')}>
                         Quay lại danh sách bài viết
                     </Button>
                 </div>
-                <Footer />
             </div>
         );
     }
@@ -145,8 +135,7 @@ function DetailBlog() {
     if (!blog) {
         return (
             <div className="min-h-screen bg-background">
-                <Header />
-                <div className="container mx-auto px-4 py-20">
+                <div className="container mx-auto px-4 py-10">
                     <Alert
                         message="Không tìm thấy bài viết"
                         description="Bài viết bạn đang tìm kiếm không tồn tại hoặc đã bị xóa."
@@ -154,26 +143,17 @@ function DetailBlog() {
                         showIcon
                         className="mb-8"
                     />
-                    <Button
-                        type="primary"
-                        onClick={() => navigate('/blogs')}
-                        className="bg-accent hover:bg-accent-hover"
-                    >
+                    <Button type="primary" data-testid="blog-back" onClick={() => navigate('/blogs')}>
                         Quay lại danh sách bài viết
                     </Button>
                 </div>
-                <Footer />
             </div>
         );
     }
 
     return (
         <div className="min-h-screen bg-background">
-            <header>
-                <Header />
-            </header>
-
-            <main className="pt-20">
+            <div className="pt-6">
                 <div className="container mx-auto px-4 py-12">
                     {/* Breadcrumb */}
                     <Breadcrumb
@@ -216,10 +196,10 @@ function DetailBlog() {
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
                         {/* Main Content */}
                         <div className="lg:col-span-2">
-                            <article className="bg-white rounded-lg shadow-sm overflow-hidden">
+                            <article className="bg-card border border-border rounded-lg shadow-sm overflow-hidden">
                                 {/* Header */}
                                 <div className="p-8 pb-6">
-                                    <Tag color="#a16207" className="mb-4">
+                                    <Tag color="var(--color-accent)" className="mb-4">
                                         Tin tức
                                     </Tag>
 
@@ -296,17 +276,11 @@ function DetailBlog() {
                         </div>
                     </div>
                 </div>
-            </main>
+            </div>
 
-            <footer>
-                <Footer />
-            </footer>
+            <FloatButton.BackTop />
 
-            <BackTop />
-
-            {/* TODO(ts): BUG-34 bug có sẵn — `jsx` là cú pháp styled-jsx nhưng dự án không dùng styled-jsx; React bỏ qua và cảnh báo thuộc tính boolean `jsx` (chưa sửa trong đợt migrate) */}
-            {/* @ts-expect-error */}
-            <style jsx>{`
+            <style>{`
                 .line-clamp-1 {
                     display: -webkit-box;
                     -webkit-line-clamp: 1;

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Button, Table, Modal, Form, Input, InputNumber, Select, Space, Popconfirm, Upload, message } from 'antd';
 import type { UploadFile, UploadProps } from 'antd';
-import type { ColumnsType } from 'antd/es/table';
+import type { TableColumnsType } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined, UploadOutlined } from '@ant-design/icons';
 import { Editor } from '@tinymce/tinymce-react';
 import {
@@ -133,7 +133,7 @@ function ManagerProduct() {
     // Edit a product
     const handleEdit = (record: AdminProduct) => {
         setEditingId(record._id);
-        form.setFieldsValue({ ...record, category: (record as any).category ?? (record as any).categoryId });
+        form.setFieldsValue({ ...record, category: (record as any).categoryId ?? (record as any).category });
 
         // Set image files
         if (record.images && record.images.length > 0) {
@@ -177,7 +177,7 @@ function ManagerProduct() {
     };
 
     // Table columns
-    const columns: ColumnsType<AdminProduct> = [
+    const columns: TableColumnsType<AdminProduct> = [
         {
             title: 'Tên sản phẩm',
             dataIndex: 'nameProduct',
@@ -232,7 +232,14 @@ function ManagerProduct() {
         <div className="manager-product" style={{ padding: '20px' }}>
             <div
                 className="header"
-                style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}
+                style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    gap: '12px',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    marginBottom: '20px',
+                }}
             >
                 <h1 style={{ fontSize: '20px', fontWeight: '600' }}>Quản lý sản phẩm</h1>
                 <Button type="primary" icon={<PlusOutlined />} onClick={handleAdd} size="large">
@@ -268,7 +275,7 @@ function ManagerProduct() {
                     >
                         <Select>
                             {categories.map((category) => (
-                                <Select.Option value={category._id}>{category.name}</Select.Option>
+                                <Select.Option key={category._id} value={category._id}>{category.name}</Select.Option>
                             ))}
                         </Select>
                     </Form.Item>

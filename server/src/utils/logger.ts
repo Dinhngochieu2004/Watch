@@ -6,7 +6,7 @@ function write(level: Level, message: string, error?: unknown) {
     const detail = error instanceof Error ? ` | ${error.name}: ${error.message}` : error ? ` | ${String(error)}` : '';
     const line = `${new Date().toISOString()} [${level.toUpperCase()}] ${message}${detail}`;
     const out = level === 'info' ? process.stdout : process.stderr;
-    out.write(line + '\n');
+    out.write(`${line}\n`);
 }
 
 export const logger = {

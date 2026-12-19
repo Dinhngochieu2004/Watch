@@ -18,6 +18,9 @@ const callbackLimiter = rateLimit({
 router.post('/api/create-payment', authUser, asyncHandler(controllerPayments.createPayment));
 router.get('/api/check-payment-vnpay', callbackLimiter, asyncHandler(controllerPayments.checkPaymentVnpay));
 router.get('/api/check-payment-momo', callbackLimiter, asyncHandler(controllerPayments.checkPaymentMomo));
+router.post('/api/check-payment-momo', callbackLimiter, asyncHandler(controllerPayments.ipnMomo));
+router.get('/api/vnpay-ipn', callbackLimiter, asyncHandler(controllerPayments.ipnVnpay));
+router.post('/api/mark-refunded', authAdmin, asyncHandler(controllerPayments.markRefunded));
 router.get('/api/get-payment-success', authUser, asyncHandler(controllerPayments.getPaymentSuccess));
 router.get('/api/get-order-user', authUser, asyncHandler(controllerPayments.getOrderUser));
 router.post('/api/cancel-order', authUser, asyncHandler(controllerPayments.cancelOrder));

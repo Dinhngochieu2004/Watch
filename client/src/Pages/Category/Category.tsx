@@ -1,7 +1,5 @@
 import classNames from 'classnames/bind';
 import styles from './Category.module.scss';
-import Header from '../../Components/Header/Header';
-import Footer from '../../Components/Footer/Footer';
 
 import { Alert, Button, Empty, Select } from 'antd';
 import { useEffect, useState } from 'react';
@@ -50,25 +48,19 @@ function Category() {
 
     return (
         <div className={cx('wrapper')}>
-            <header>
-                <Header />
-            </header>
-            <main className={cx('container1')}>
-                <div className={cx('banner')}>
-                    <img src="https://louris.wpbingosite.com/wp-content/uploads/2025/04/slider-2.jpg" alt="" />
-                </div>
-
+            <div className={cx('container1')}>
                 <div className={cx('inner')}>
-                    <h2 className="section-title">{title}</h2>
+                    <h1 className="section-title">{title || 'Tất cả sản phẩm'}</h1>
 
                     <div className={cx('filter')}>
                         <div className={cx('filter-title')}>
-                            <FilterOutlined /> Bộ lọc
+                            <FilterOutlined aria-hidden="true" /> Bộ lọc
                         </div>
-                        <div>
+                        <div className={cx('filter-controls')}>
                             <Select
                                 defaultValue="0"
-                                style={{ width: 300, marginRight: 10 }}
+                                aria-label="Lọc theo giá"
+                                data-testid="category-price-filter"
                                 onChange={handlePriceChange}
                                 options={[
                                     { value: '0', label: 'Chọn giá' },
@@ -81,7 +73,8 @@ function Category() {
 
                             <Select
                                 defaultValue="0"
-                                style={{ width: 300, marginRight: 10 }}
+                                aria-label="Lọc theo mức giảm giá"
+                                data-testid="category-discount-filter"
                                 onChange={handleDiscountChange}
                                 options={[
                                     { value: '0', label: 'Giảm giá' },
@@ -101,7 +94,7 @@ function Category() {
                             showIcon
                             message="Không thể tải danh sách sản phẩm."
                             action={
-                                <Button type="link" onClick={reFetch}>
+                                <Button type="link" data-testid="category-retry" onClick={reFetch}>
                                     Thử lại
                                 </Button>
                             }
@@ -116,10 +109,7 @@ function Category() {
                         <Empty description="Chưa có sản phẩm nào" />
                     )}
                 </div>
-            </main>
-            <footer>
-                <Footer />
-            </footer>
+            </div>
         </div>
     );
 }

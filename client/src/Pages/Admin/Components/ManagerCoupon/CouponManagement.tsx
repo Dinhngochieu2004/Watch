@@ -16,7 +16,7 @@ import {
     Badge,
     Progress,
 } from 'antd';
-import type { ColumnsType } from 'antd/es/table';
+import type { TableColumnsType } from 'antd';
 import {
     EditOutlined,
     DeleteOutlined,
@@ -168,7 +168,7 @@ function CouponManagement() {
                 // Nhánh thứ hai của .then chỉ chạy khi form không hợp lệ, nên lỗi API
                 // không còn bị báo nhầm thành "Validate Failed".
                 (info) => {
-                    console.log('Validate Failed:', info);
+                    console.warn('Validate Failed:', info);
                 },
             );
     };
@@ -207,7 +207,7 @@ function CouponManagement() {
             .join(', ');
     };
 
-    const columns: ColumnsType<Coupon> = [
+    const columns: TableColumnsType<Coupon> = [
         {
             title: 'Mã giảm giá',
             dataIndex: 'nameCoupon',
@@ -274,6 +274,7 @@ function CouponManagement() {
                         <Button
                             type="primary"
                             icon={<EditOutlined />}
+                            aria-label={`Chỉnh sửa mã ${record.nameCoupon}`}
                             onClick={() => showModal(record)}
                             size="middle"
                         />
@@ -282,6 +283,7 @@ function CouponManagement() {
                         <Button
                             danger
                             icon={<DeleteOutlined />}
+                            aria-label={`Xóa mã ${record.nameCoupon}`}
                             onClick={() => handleDelete(record._id)}
                             size="middle"
                         />
@@ -345,6 +347,7 @@ function CouponManagement() {
                     <Form.Item
                         name="nameCoupon"
                         label="Mã giảm giá"
+                        normalize={(value?: string) => value?.toUpperCase()}
                         rules={[
                             {
                                 required: true,

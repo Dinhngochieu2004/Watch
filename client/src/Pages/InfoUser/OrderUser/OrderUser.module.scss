@@ -2,7 +2,7 @@
     padding: 20px;
     background-color: var(--color-card);
     border-radius: 8px;
-    box-shadow: 0 2px 8px rgb(28 25 23 / 0.1);
+    box-shadow: var(--shadow-card);
 }
 
 .order-user-container h2 {
@@ -29,7 +29,7 @@
     transition: all 0.2s ease;
 
     &:hover {
-        box-shadow: 0 2px 8px rgb(28 25 23 / 0.08);
+        box-shadow: var(--shadow-card);
         transform: translateY(-2px);
     }
 }
@@ -161,4 +161,41 @@
         align-items: center !important;
         justify-content: center !important;
     }
+}
+
+.payment-method {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.status {
+    font-weight: 600;
+    background-color: var(--color-muted);
+    color: var(--color-foreground);
+}
+
+.status-pending {
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+}
+
+.status-confirmed {
+    background-color: var(--color-secondary);
+    color: var(--color-on-secondary);
+}
+
+.status-shipped {
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+.status-delivered {
+    background-color: var(--color-success);
+    color: var(--color-on-primary);
+}
+
+.status-cancelled {
+    background-color: var(--color-destructive);
+    color: var(--color-on-destructive);
 }

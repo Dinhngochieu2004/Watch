@@ -4,9 +4,10 @@
     "main": "index.js",
     "scripts": {
         "dev": "nodemon --exec tsx src/server.ts",
-        "start": "nodemon --exec tsx src/server.ts",
+        "start": "nodemon --exec \"npx kill-port 3001 && tsx src/server.ts\" src/server.ts",
         "test": "vitest run",
-        "build": "tsc"
+        "build": "tsc",
+        "lint": "biome lint src tests"
     },
     "keywords": [],
     "author": "",
@@ -26,6 +27,7 @@
         "express": "^4.21.2",
         "express-rate-limit": "^7.5.0",
         "googleapis": "^146.0.0",
+        "helmet": "^9.0.0",
         "jsonwebtoken": "^9.0.2",
         "jwt-decode": "^4.0.0",
         "mongoose": "^8.12.1",
@@ -43,6 +45,7 @@
         "@types/multer": "^2.3.0",
         "@types/node": "^20.19.43",
         "@types/supertest": "^7.2.1",
+        "@vitest/coverage-v8": "^3.2.7",
         "mongodb-memory-server": "^10.4.3",
         "nodemon": "^3.1.14",
         "supertest": "^7.3.2",

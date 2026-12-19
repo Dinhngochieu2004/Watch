@@ -13,6 +13,9 @@ import {
     BookOutlined,
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
+import { Logo } from '../../Components/Logo/Logo';
+import { ThemeToggle } from '../../Components/ThemeToggle/ThemeToggle';
+import { useTheme } from '../../hooks/useTheme';
 import styles from './index.module.scss';
 import classNames from 'classnames/bind';
 
@@ -39,6 +42,7 @@ function AdminLayout() {
     void _isMobile;
 
     const [selectedKey, setSelectedKey] = useState('dashboard');
+    const { mode } = useTheme();
 
     const {
         token: { colorBgContainer, borderRadius },
@@ -108,7 +112,7 @@ function AdminLayout() {
                 collapsed={collapsed}
                 className={cx('sidebar')}
                 width={260}
-                theme="light"
+                theme={mode}
                 breakpoint="lg"
                 onBreakpoint={(broken) => {
                     if (broken) {
@@ -119,15 +123,16 @@ function AdminLayout() {
                 <div className={cx('logo')}>
                     {!collapsed ? (
                         <div className={cx('logo-full')}>
-                            <div className={cx('logo-icon')}></div>
+                            <Logo size={32} iconOnly />
                             <h2>Admin</h2>
                         </div>
                     ) : (
-                        <div className={cx('logo-icon')}></div>
+                        <Logo size={32} iconOnly />
                     )}
                 </div>
                 <Menu
                     mode="inline"
+                    theme={mode}
                     selectedKeys={[selectedKey]}
                     onClick={({ key }) => setSelectedKey(key)}
                     items={menuItems}
@@ -158,12 +163,17 @@ function AdminLayout() {
                         {React.createElement(collapsed ? MenuUnfoldOutlined : MenuFoldOutlined, {
                             className: cx('trigger'),
                             onClick: () => setCollapsed(!collapsed),
+                            'aria-label': 'Thu gọn hoặc mở rộng menu',
+                            role: 'button',
                         })}
                         <div className={cx('header-title')}>
                             <h2>
                                 {menuItems.find((item) => item.key === selectedKey)?.label || 'Bảng điều khiển'}
                             </h2>
                         </div>
+                    </div>
+                    <div className={cx('header-right')}>
+                        <ThemeToggle />
                     </div>
                 </Header>
                 <Content className={cx('content')}>

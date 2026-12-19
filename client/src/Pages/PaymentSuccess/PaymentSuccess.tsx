@@ -1,13 +1,11 @@
 import classNames from 'classnames/bind';
 import styles from './PaymentSuccess.module.scss';
-import { Result, Button, Descriptions, Card, Typography, Space, Tag, Table } from 'antd';
+import { Result, Button, Descriptions, Card, Typography, Space, Tag, Table, Alert, Spin } from 'antd';
+import type { TableColumnsType } from 'antd';
 import { CheckCircleFilled, ShoppingOutlined, HomeOutlined } from '@ant-design/icons';
-import Header from '../../Components/Header/Header';
-import Footer from '../../Components/Footer/Footer';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { requestGetPaymentSuccess } from '../../config/request';
-import type { ColumnsType } from 'antd/es/table';
 import type { PaymentSuccessData, PaymentSuccessProduct } from '../../types/order';
 
 const { Title, Text } = Typography;
@@ -22,6 +20,7 @@ type PaymentInfoState = Omit<PaymentSuccessData, 'status' | 'paymentMethod'> & {
 function PaymentSuccess() {
     const navigate = useNavigate();
 
+    const [pageState, setPageState] = useState<'loading' | 'error' | 'ready'>('loading');
     const [paymentInfo, setPaymentInfo] = useState<PaymentInfoState>({
         orderId: '',
         fullName: '',
@@ -46,8 +45,10 @@ function PaymentSuccess() {
                 const res = await requestGetPaymentSuccess(id);
                 // Thiếu metadata thì giữ null, không để paymentInfo.orderId nổ.
                 setPaymentInfo(res?.metadata ?? null);
+                setPageState('ready');
             } catch (error) {
                 console.error('Error fetching payment data:', error);
+                setPageState('error');
             }
         };
         fetchData();
@@ -104,7 +105,7 @@ function PaymentSuccess() {
         return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
     };
 
-    const productColumns: ColumnsType<PaymentSuccessProduct> = [
+    const productColumns: TableColumnsType<PaymentSuccessProduct> = [
         {
             title: 'Sản phẩm',
             dataIndex: 'nameProduct',
@@ -143,13 +144,37 @@ function PaymentSuccess() {
         },
     ];
 
+    if (pageState === 'loading') {
+        return (
+            <div className={cx('payment-success-container')}>
+                <Spin size="large" aria-label="Đang tải đơn hàng" />
+            </div>
+        );
+    }
+
+    if (pageState === 'error') {
+        return (
+            <div className={cx('payment-success-container')}>
+                <div className={cx('success-content')}>
+                    <Alert
+                        type="error"
+                        showIcon
+                        message="Không thể tải thông tin đơn hàng."
+                        description="Đơn hàng của bạn vẫn được ghi nhận. Vui lòng kiểm tra lại trong mục Đơn hàng của tôi."
+                        action={
+                            <Button type="link" data-testid="payment-orders" onClick={() => navigate('/orders')}>
+                                Xem đơn hàng
+                            </Button>
+                        }
+                    />
+                </div>
+            </div>
+        );
+    }
+
     return (
         <div className={cx('payment-success')}>
-            <header>
-                <Header />
-            </header>
-
-            <main className={cx('payment-success-container')}>
+            <div className={cx('payment-success-container')}>
                 <div className={cx('success-content')}>
                     <Result
                         status="success"
@@ -166,7 +191,7 @@ function PaymentSuccess() {
                     />
 
                     <Card className={cx('order-info')} title="Thông tin đơn hàng">
-                        <Descriptions bordered layout="horizontal" column={1} labelStyle={{ width: '150px' }}>
+                        <Descriptions bordered layout="horizontal" column={1} styles={{ label: { width: '150px' } }}>
                             <Descriptions.Item label="Người nhận">{paymentInfo.fullName}</Descriptions.Item>
                             <Descriptions.Item label="Số điện thoại">{paymentInfo.phone}</Descriptions.Item>
                             <Descriptions.Item label="Địa chỉ">{paymentInfo.address}</Descriptions.Item>
@@ -193,16 +218,18 @@ function PaymentSuccess() {
                     </Card>
 
                     <div className={cx('action-buttons')}>
-                        <Button type="primary" size="large" icon={<ShoppingOutlined />} onClick={() => navigate('/')}>
+                        <Button
+                            type="primary"
+                            size="large"
+                            icon={<ShoppingOutlined />}
+                            data-testid="payment-home"
+                            onClick={() => navigate('/')}
+                        >
                             Về trang chủ
                         </Button>
                     </div>
                 </div>
-            </main>
-
-            <footer>
-                <Footer />
-            </footer>
+            </div>
         </div>
     );
 }

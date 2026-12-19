@@ -3,7 +3,6 @@ import { Form, Input, Button, Card, Typography, message } from 'antd';
 import { MailOutlined, LockOutlined, SafetyCertificateOutlined } from '@ant-design/icons';
 import classNames from 'classnames/bind';
 import styles from './ForgotPassword.module.scss';
-import Header from '../../Components/Header/Header';
 import { requestForgotPassword, requestResetPassword } from '../../config/request';
 import { useNavigate } from 'react-router-dom';
 
@@ -32,16 +31,13 @@ function ForgotPassword() {
     const handleSendOTP = async (values: ForgotPasswordValues) => {
         try {
             setLoading(true);
-            // TODO: Call API to send OTP
-            console.log(values);
-
             await requestForgotPassword({ email: values.email });
             message.success('Mã xác thực đã được gửi đến email của bạn');
             setEmail(values.email);
             setStep(2);
             setLoading(false);
         } catch (error) {
-            message.error(error.response.data.message);
+            message.error(error?.response?.data?.message ?? 'Có lỗi xảy ra, vui lòng thử lại');
             setLoading(false);
         }
     };
@@ -65,7 +61,7 @@ function ForgotPassword() {
                 setLoading(false);
             }, 1000);
         } catch (error) {
-            message.error(error.response.data.message);
+            message.error(error?.response?.data?.message ?? 'Có lỗi xảy ra, vui lòng thử lại');
             setLoading(false);
         }
     };
@@ -79,10 +75,16 @@ function ForgotPassword() {
                     { type: 'email', message: 'Email không hợp lệ' },
                 ]}
             >
-                <Input prefix={<MailOutlined />} placeholder="Nhập email của bạn" size="large" />
+                <Input
+                    prefix={<MailOutlined />}
+                    placeholder="Nhập email của bạn"
+                    size="large"
+                    autoComplete="email"
+                    data-testid="forgot-email"
+                />
             </Form.Item>
             <Form.Item>
-                <Button type="primary" htmlType="submit" block size="large" loading={loading}>
+                <Button type="primary" htmlType="submit" block size="large" loading={loading} data-testid="forgot-send">
                     Gửi mã xác thực
                 </Button>
             </Form.Item>
@@ -98,7 +100,13 @@ function ForgotPassword() {
                     { len: 6, message: 'Mã OTP phải có 6 số' },
                 ]}
             >
-                <Input prefix={<SafetyCertificateOutlined />} placeholder="Nhập mã OTP" size="large" />
+                <Input
+                    prefix={<SafetyCertificateOutlined />}
+                    placeholder="Nhập mã OTP"
+                    size="large"
+                    autoComplete="one-time-code"
+                    data-testid="forgot-otp"
+                />
             </Form.Item>
             <Form.Item
                 name="password"
@@ -127,7 +135,7 @@ function ForgotPassword() {
                 <Input.Password prefix={<LockOutlined />} placeholder="Xác nhận mật khẩu mới" size="large" />
             </Form.Item>
             <Form.Item>
-                <Button type="primary" htmlType="submit" block size="large" loading={loading}>
+                <Button type="primary" htmlType="submit" block size="large" loading={loading} data-testid="forgot-reset">
                     Đặt lại mật khẩu
                 </Button>
             </Form.Item>
@@ -136,12 +144,9 @@ function ForgotPassword() {
 
     return (
         <div className={cx('wrapper')}>
-            <header>
-                <Header />
-            </header>
             <div className={cx('content')}>
                 <Card className={cx('card')}>
-                    <Title level={2} className={cx('title')}>
+                    <Title level={1} className={cx('title')}>
                         Quên mật khẩu
                     </Title>
                     <Text className={cx('description')}>
